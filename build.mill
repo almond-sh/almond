@@ -1270,7 +1270,8 @@ object dev extends Module {
   }
 
   /** The almond-scalafmt JupyterLab extension, built from the sources `ALMOND_SCALAFMT_EXTENSION`
-    * points at, if it's set. The dev.jupyter* commands starting JupyterLab enable it.
+    * points at, if it's set. The dev.jupyter* commands starting JupyterLab enable it, in place of
+    * the PyPI release of the extension, that the lab dependency group installs.
     *
     * Persistent, so that the dependencies of the extension stay around across builds.
     */

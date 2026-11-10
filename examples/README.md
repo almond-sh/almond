@@ -30,7 +30,9 @@ that one instead of the downloaded one.
 
 The dev.jupyter* commands starting JupyterLab also install the `lab` dependency group,
 with JupyterLab extensions (the
-[variable inspector](https://github.com/jupyterlab-contrib/jupyterlab-variableInspector)),
+[variable inspector](https://github.com/jupyterlab-contrib/jupyterlab-variableInspector),
+[almond-scalafmt](https://github.com/almond-sh/almond-scalafmt), and plotly, for the charts of
+plotly-scala),
 and the `ai` one, with [Jupyter AI](https://jupyter-ai.readthedocs.io/). The ACP agents its Claude and
 Codex personas talk to are npm packages, described by `acp-agents/package.json`, with
 exact versions pinned in `acp-agents/package-lock.json`. The build installs them with
@@ -45,6 +47,11 @@ indentation, completions shown while typing, …). The dev.jupyter* commands cop
 `overrides.d` directory of the JupyterLab application settings, in the uv-managed
 environment, and `docker/Dockerfile` copies it to the same
 place in the Docker images.
+
+The "full" Docker images (the `full` target of the `Dockerfile`, published with tags ending
+with `-full`) get the same setup as the JupyterLab of the dev.jupyter* commands: the Python
+packages of the main dependencies and of the `lab` and `ai` groups, at the versions of
+`uv.lock`, and the ACP agents of `acp-agents`, with kernels started with `--variable-inspector`.
 
 To update the pinned Python versions, run
 ```text

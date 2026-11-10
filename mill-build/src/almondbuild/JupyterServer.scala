@@ -146,7 +146,8 @@ object JupyterServer {
   def kernelGroups = Seq("xeus")
 
   /** Dependency groups of `examples/pyproject.toml` installed for JupyterLab: JupyterLab extensions
-    * (the variable inspector, …), Jupyter AI, and the kernels of [[kernelGroups]]
+    * (the variable inspector, almond-scalafmt, plotly), Jupyter AI, and the kernels of
+    * [[kernelGroups]]
     */
   def labGroups = Seq("lab", "ai") ++ kernelGroups
 
