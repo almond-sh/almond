@@ -41,7 +41,7 @@ object LabExtension {
   /** The directory the extension in `dir` gets built to, relative to `dir`, from the
     * `jupyterlab.outputDir` field of its `package.json`
     */
-  def outputDir(dir: os.Path): os.SubPath = {
+  def outputDir(dir: os.Path): os.RelPath = {
     val packageJson = dir / "package.json"
     if (!os.isFile(packageJson))
       sys.error(
@@ -50,7 +50,8 @@ object LabExtension {
       )
     ujson.read(os.read(packageJson)).obj.get("jupyterlab")
       .flatMap(_.obj.get("outputDir"))
-      .map(value => os.SubPath(value.str.stripPrefix("./")))
+      // can go up, in monorepos (like jupyterlab-lsp)
+      .map(value => os.RelPath(value.str.stripPrefix("./")))
       .getOrElse {
         sys.error(
           s"No jupyterlab.outputDir field in $packageJson: " +

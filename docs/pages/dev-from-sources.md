@@ -187,6 +187,51 @@ After changing the extension sources, run the command again: it rebuilds the ext
 `dev.jupyter` restarts JupyterLab with it. Reload JupyterLab from your
 browser to pick it up.
 
+### Use JupyterLab and jupyterlab-lsp from their sources
+
+To work on JupyterLab itself, or on [jupyterlab-lsp](https://github.com/jupyter-lsp/jupyterlab-lsp),
+clone them under `work`:
+```text
+$ git clone https://github.com/jupyterlab/jupyterlab.git work/jupyterlab
+$ git clone https://github.com/jupyter-lsp/jupyterlab-lsp.git work/jupyterlab-lsp
+```
+The `dev.jupyter*` commands then use them, if these directories exist. Point the
+`ALMOND_JUPYTERLAB` and `ALMOND_JUPYTERLAB_LSP` environment variables at other
+checkouts to use those instead (absolute paths, or paths relative to the almond
+sources), or set them to an empty value not to use them.
+
+JupyterLab gets built in its checkout (with `jlpm install` and `jlpm run build`), and
+runs in dev mode, serving the application built from the packages of the checkout.
+It's installed, in editable mode, in a Python environment of its own (a uv project
+under `out/dev/sourcesPythonProject.dest`), along with the dependencies of
+`examples/pyproject.toml`. jupyterlab-lsp gets copied under
+`out/dev/jupyterLabLspExtension.dest`, and built there, against the packages of the
+JupyterLab checkout, which are linked from it (or against its own dependencies, if
+JupyterLab isn't used from its sources). Its extension is then enabled in
+JupyterLab, like the scalafmt one above. Building them requires Node.js on the `PATH`.
+
+The commands rebuild JupyterLab and jupyterlab-lsp whenever their sources change,
+committed or not (except for ignored files and changes in submodules).
+
+When jupyterlab-lsp is used from its sources, the kernels the commands install get
+`--lsp`, and answer the LSP requests of jupyterlab-lsp. These are actually handled by
+[Plasmon](https://github.com/plasmon-scala/plasmon): the kernels use the latest native
+launcher of Plasmon, from [its nightly release](https://github.com/alexarchambault/plasmon/releases/tag/nightly),
+that they download via the coursier cache when they first need Plasmon (and check for
+updates once a day). Each kernel then writes the code of its cells under a session
+directory, like Ammonite does, starts a BSP server for its session, and runs Plasmon,
+connected to that BSP server.
+
+"Jump to definition" often leads outside of the `notebooks` directory, the root
+directory of JupyterLab, to the sources of dependencies Plasmon extracts under the
+session directory of the kernel. JupyterLab only opens files under its root directory,
+but jupyterlab-lsp gets around that via a `.lsp_symlink` symbolic link to `/` in it (see
+[its README](https://github.com/jupyter-lsp/jupyterlab-lsp#installation)). So when
+jupyterlab-lsp is used, the commands create `notebooks/.lsp_symlink`, and start
+JupyterLab with `--ContentsManager.allow_hidden=True`, so that it serves that hidden
+link. Note that this makes all the files of the machine readable and writable via the
+JupyterLab server, like its terminals and kernels already allow.
+
 ## Get the command to run JupyterLab yourself
 
 ```text
