@@ -12,7 +12,10 @@ import almond.interpreter.lsp.{LanguageServer, LspCommTarget}
 import almond.interpreter.util.AsyncInterpreterOps
 import almond.logger.LoggerContext
 import almond.lsp.{
+  JupyterLabDocumentModel,
   Lsp4jLanguageServer,
+  AlmondLspFeatures,
+  AlmondLanguageServer,
   SessionSources,
   SourceLayout
 }
@@ -314,7 +317,13 @@ final class ScalaInterpreter(
     if (params.lsp)
       LspCommTarget.register(
         new Lsp4jLanguageServer(
-          () => ???,
+          () =>
+            new AlmondLanguageServer(
+              lspSources,
+              AlmondLspFeatures.Unimplemented,
+              Seq(new JupyterLabDocumentModel),
+              logCtx
+            ),
           logCtx
         ),
         commHandler0,
@@ -587,7 +596,13 @@ final class ScalaInterpreter(
       supported_features =
         (if (debugger0.nonEmpty) List("debugger") else Nil) ++
           (if (params.lsp) List(LanguageServer.supportedFeature) else Nil),
-      debugger = debugger0.nonEmpty
+      debugger = debugger0.nonEmpty,
+      lsp =
+        if (params.lsp)
+          Some(KernelInfo.Lsp(cell_separator_prefix =
+            Some(JupyterLabDocumentModel.cellSeparatorPrefix)
+          ))
+        else None
     )
   }
 
