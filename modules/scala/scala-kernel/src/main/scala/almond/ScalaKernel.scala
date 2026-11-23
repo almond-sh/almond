@@ -248,7 +248,11 @@ object ScalaKernel extends CaseApp[Options] {
           .getOrElse(AmmInterpreter.defaultPkgName),
         logCode = options.logCode,
         debugger = options.runtimeDebugger,
-        lsp = options.lsp
+        lsp = options.lsp,
+        sessionDirectory = options.sessionDirectory
+          .filter(_.trim.nonEmpty)
+          .map(os.Path(_, os.pwd)),
+        bspSocket = options.bspSocket.filter(_.trim.nonEmpty).map(os.Path(_, os.pwd))
       ),
       logCtx = logCtx
     )
