@@ -215,8 +215,10 @@ committed or not (except for ignored files and changes in submodules).
 
 When jupyterlab-lsp is used from its sources, the kernels the commands install get
 `--lsp`, and answer the LSP requests of jupyterlab-lsp. These are actually handled by
-[Plasmon](https://github.com/plasmon-scala/plasmon): the kernels use the latest native
-launcher of Plasmon, from [its nightly release](https://github.com/alexarchambault/plasmon/releases/tag/nightly),
+[Plasmon](https://github.com/plasmon-scala/plasmon). If it's cloned under `work/plasmon`
+(or if `ALMOND_PLASMON` points at another checkout of it), the commands build its JVM
+launcher, and pass it to the kernels with `--plasmon`. Else, the kernels use the latest
+native launcher of Plasmon, from [its nightly release](https://github.com/alexarchambault/plasmon/releases/tag/nightly),
 that they download via the coursier cache when they first need Plasmon (and check for
 updates once a day). Each kernel then writes the code of its cells under a session
 directory, like Ammonite does, starts a BSP server for its session, and runs Plasmon,

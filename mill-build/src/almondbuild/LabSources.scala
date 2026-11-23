@@ -24,6 +24,41 @@ object LabSources {
     */
   def jupyterLabLspEnvVar = "ALMOND_JUPYTERLAB_LSP"
 
+  /** Environment variable pointing at a Plasmon checkout (absolute path, or relative to the
+    * workspace), `work/plasmon` by default, if it exists. Set it to an empty value not to use
+    * Plasmon. The kernels of the dev.jupyter* commands rely on it to answer LSP requests.
+    */
+  def plasmonEnvVar = "ALMOND_PLASMON"
+
+  /** Builds the JVM launcher of Plasmon from the checkout `dir`, with Mill output in `outDir`, and
+    * returns it
+    *
+    * The launcher references its dependencies by their absolute paths in the coursier cache: that
+    * cache is put under `outDir` too, so that the launcher goes on working as long as `outDir` is
+    * around (the default cache, in the home directory, may be gone from one container to the next,
+    * say).
+    */
+  def buildPlasmon(dir: os.Path, outDir: os.Path): os.Path = {
+    System.err.println(s"Building Plasmon from $dir")
+    // no daemon, which would stay around once the launcher is built
+    val res = os.proc(dir / "mill", "--no-daemon", "show", "server.launcher").call(
+      cwd = dir,
+      env = Map(
+        "MILL_OUTPUT_DIR" -> outDir.toString,
+        "COURSIER_CACHE"  -> (outDir / "coursier-cache").toString,
+        // rather than at the root of the file system it's on, the almond workspace say
+        "npm_config_store_dir" -> (outDir / "pnpm-store").toString,
+        // what pnpm reads from version 11 on
+        "pnpm_config_store_dir" -> (outDir / "pnpm-store").toString
+      ),
+      stdin = "",
+      stderr = os.Inherit
+    )
+    // like "ref:v0:<hash>:/path/to/launcher"
+    val ref = ujson.read(res.out.text()).str
+    os.Path(ref.split(":", 4).last)
+  }
+
   /** The checkout `envVar` points at, or `default` if it's not set and exists */
   def checkout(
     env: Map[String, String],

@@ -1352,6 +1352,30 @@ object dev extends Module {
     }
   }
 
+  /** The Plasmon checkout the kernels of the dev.jupyter* commands answer LSP requests with, if any
+    * (see [[LabSources.plasmonEnvVar]]), along with a fingerprint of its sources
+    */
+  def plasmonSources = Task.Input {
+    LabSources
+      .checkout(
+        Task.env,
+        LabSources.plasmonEnvVar,
+        BuildCtx.workspaceRoot,
+        os.sub / "work" / "plasmon"
+      )
+      .map(dir => (dir.toString, LabSources.fingerprint(dir)))
+  }
+
+  /** The JVM launcher of Plasmon, built from [[plasmonSources]] if any
+    *
+    * Persistent, so that the Mill output of Plasmon stays around across builds.
+    */
+  def plasmon = Task(persistent = true) {
+    plasmonSources().map { case (dir, _) =>
+      PathRef(LabSources.buildPlasmon(os.Path(dir), Task.dest / "out"))
+    }
+  }
+
   /** The JupyterLab extensions built from sources the dev.jupyter* commands starting JupyterLab
     * enable
     */
@@ -1379,12 +1403,12 @@ object dev extends Module {
   }
 
   /** Options of the kernels the JupyterLab commands run, enabling LSP support if jupyterlab-lsp is
-    * built from sources, with Plasmon answering LSP requests: its latest nightly launcher, that the
-    * kernels download themselves
+    * built from sources, with Plasmon answering LSP requests: built from sources if it can be, else
+    * its latest nightly launcher, that the kernels download themselves
     */
   private def lspKernelOptions = Task.Anon {
     if (jupyterLabLspExtension().isEmpty) Nil
-    else Seq("--lsp")
+    else Seq("--lsp") ++ plasmon().map(p => s"--plasmon=${p.path}")
   }
 
   /** The Scala versions the JupyterLab commands run kernels for: those of
