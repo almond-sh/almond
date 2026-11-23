@@ -66,7 +66,8 @@ final case class ScalaInterpreterParams(
   evaluatorHookOpt: Option[HookEvaluator.Hook] = None,
   logCode: Boolean = false,
   // whether to support the JupyterLab debugger (requires the kernel to run with a JDWP agent)
-  debugger: Boolean = false
+  debugger: Boolean = false,
+  lsp: Boolean = false
 )
 
 object ScalaInterpreterParams {
