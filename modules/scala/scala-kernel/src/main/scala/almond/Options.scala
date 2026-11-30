@@ -383,7 +383,9 @@ final case class Options(
       "`--debugger=false` to disable it. When installing the kernel, this makes the kernel spec " +
       "run the kernel with a JDWP agent, that the kernel attaches a debugger to, and tells " +
       "front-ends that the kernel supports debugging. On Java 9 and later, the agent only listens " +
-      "on a (loopback) port when the debugger gets enabled, until the kernel connects to it."
+      "on a (loopback) port when the debugger gets enabled, until the kernel connects to it. " +
+      "With the [newer launcher](#newer-launcher-options), the launcher starts the actual kernel " +
+      "with a JDWP agent, on the JVM picked by notebooks."
   )
     debugger: Option[Boolean] = None,
   @Group(OptionGroups.jupyter)

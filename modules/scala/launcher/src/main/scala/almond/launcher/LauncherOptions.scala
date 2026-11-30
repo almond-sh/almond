@@ -2,6 +2,7 @@ package almond.launcher
 
 import almond.OutputStyle
 import almond.channels.zeromq.ZeromqThreads
+import almond.debugger.JdwpOptions
 import almond.kernel.install.{OptionGroups, Options => InstallOptions}
 import almond.launcher.directives.CustomGroup
 import caseapp._
@@ -30,6 +31,9 @@ final case class LauncherOptions(
   @Group(OptionGroups.jupyter)
   @HelpMessage("Whether to enable variable inspector")
     variableInspector: Option[Boolean] = None,
+  @Group(OptionGroups.jupyter)
+  @HelpMessage("Whether to enable support for the JupyterLab debugger (experimental, enabled by default on Java >= 17)")
+    debugger: Option[Boolean] = None,
   @Group(OptionGroups.toree)
   @HelpMessage("Add experimental support for Toree magics")
     toreeMagics: Option[Boolean] = None,
@@ -216,6 +220,14 @@ final case class LauncherOptions(
   }
 
   def quiet0 = quiet.getOrElse(true)
+
+  /** Whether the debugger is enabled: if asked, else if we run on Java >= 17
+    *
+    * Unlike the actual kernel, we pass the JDWP agent options to the actual kernel ourselves, so
+    * this doesn't depend on how we were installed.
+    */
+  def debugger0: Boolean =
+    debugger.getOrElse(JdwpOptions.enabledByDefault(JdwpOptions.currentJavaMajorVersion))
 
   def outputStyleOrExit(): Option[OutputStyle] =
     outputStyle.map { input =>

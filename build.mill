@@ -485,6 +485,9 @@ trait Launcher extends AlmondSimpleModule with BootstrapLauncher with PropertyFi
     Deps.jna,
     Deps.scalaparse
   )
+  def compileMvnDeps = super.compileMvnDeps() ++ Seq(
+    Deps.jsoniterScalaMacros
+  )
 
   def propertyFilePath = "almond/launcher/launcher.properties"
   def propertyExtra = Task {

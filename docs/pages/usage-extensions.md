@@ -63,5 +63,6 @@ of cells) is skipped when stepping.
 The first time the debugger is enabled, the kernel fetches its debug adapter, based on
 [scala-debug-adapter](https://github.com/scalacenter/scala-debug-adapter).
 
-Only the kernels for a specific Scala version support it for now, not the kernel picking its
-Scala version from the first cell of notebooks.
+With the kernel picking its Scala version from the first cell of notebooks, the debugger can be
+enabled once that kernel has started, after running a cell. Before that, no code runs, so there's
+nothing to debug.

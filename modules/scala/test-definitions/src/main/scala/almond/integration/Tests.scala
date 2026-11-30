@@ -3052,15 +3052,55 @@ object Tests {
       )
     }
 
+  /** Sends a request of the Jupyter debugger protocol, and returns the content of its reply */
+  private def debugRequest(
+    conv: Conversation,
+    seq: Int,
+    command: String,
+    arguments: ujson.Obj = ujson.Obj()
+  ): ujson.Obj = {
+    val request = ujson.Obj(
+      "type"      -> "request",
+      "seq"       -> seq,
+      "command"   -> command,
+      "arguments" -> arguments
+    )
+    val reply = conv.request(
+      Channel.Control,
+      Debug.requestType,
+      RawJson(ujson.write(request).getBytes(StandardCharsets.UTF_8)),
+      timeout = 2.minutes
+    )
+    expect(reply.header.msg_type == Debug.replyType.messageType)
+    val content = ujson.Obj.from(ujson.read(reply.content.value).obj)
+    expect(content("command").str == command)
+    expect(content("request_seq").num.toInt == seq)
+    content
+  }
+
   /** Drives the debugger of a kernel like JupyterLab does, via the Jupyter debugger protocol
     *
     * This sets a breakpoint in a cell, runs it, inspects the stack and the variables of the paused
     * cell, steps, and resumes it. It then checks that a second debug session works, and that
     * disconnecting while a cell is paused (like JupyterLab does when users turn off its debugger)
     * resumes it.
+    *
+    * With the launcher, this also checks that it answers the debugInfo request front-ends send upon
+    * connecting, before the actual kernel starts.
     */
   def debugger()(implicit sessionId: SessionId, runner: Runner): Unit =
     runner.withSession("--debugger") { implicit session =>
+      if (runner.differedStartUp)
+        Conversation() { conv =>
+          val info = debugRequest(conv, 1, "debugInfo")
+          expect(info("success").bool)
+          expect(!info("body")("isStarted").bool)
+          expect(info("body")("hashMethod").str == "Murmur2")
+          // nothing to debug before the actual kernel starts
+          val init = debugRequest(conv, 2, "initialize", ujson.Obj("adapterID" -> "almond"))
+          expect(!init("success").bool)
+        }
+
       execute("val warmup = 1", "warmup: Int = 1")
 
       Conversation() { conv =>
@@ -3072,25 +3112,10 @@ object Tests {
         var seq = 0
         def dap(command: String, arguments: ujson.Obj = ujson.Obj()): ujson.Obj = {
           seq += 1
-          val request = ujson.Obj(
-            "type"      -> "request",
-            "seq"       -> seq,
-            "command"   -> command,
-            "arguments" -> arguments
-          )
-          val reply = conv.request(
-            Channel.Control,
-            Debug.requestType,
-            RawJson(ujson.write(request).getBytes(StandardCharsets.UTF_8)),
-            timeout = 2.minutes
-          )
-          expect(reply.header.msg_type == Debug.replyType.messageType)
-          val content = ujson.read(reply.content.value).obj
-          if (!content.get("success").contains(ujson.True))
+          val content = debugRequest(conv, seq, command, arguments)
+          if (!content.value.get("success").contains(ujson.True))
             sys.error(s"Debug request $command failed: $content")
-          expect(content("command").str == command)
-          expect(content("request_seq").num.toInt == seq)
-          ujson.Obj.from(content)
+          content
         }
         def event(name: String): ujson.Obj =
           conv.await(s"$name debug event", 2.minutes) {
