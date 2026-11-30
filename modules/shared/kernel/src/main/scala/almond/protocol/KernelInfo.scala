@@ -76,10 +76,14 @@ object KernelInfo {
     * @param document_roots
     *   directories whose files (other than notebooks) the language server of the kernel handles
     *   too, like the sources of dependencies that definitions lead to
+    * @param document_languages
+    *   languages of the files under `document_roots`, as language identifiers of LSP (`scala`,
+    *   `java`, …), that the frontend should send to the language server of the kernel
     */
   final case class Lsp(
     cell_separator_prefix: Option[String] = None,
-    document_roots: List[String] = Nil
+    document_roots: List[String] = Nil,
+    document_languages: List[String] = Nil
   )
 
   def requestType = MessageType[Unit]("kernel_info_request")

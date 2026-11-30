@@ -25,6 +25,7 @@ object FileDocumentsTests extends TestSuite {
   private final class Files extends FileFeatures {
     val calls                                        = mutable.ListBuffer.empty[String]
     def roots                                        = Seq(os.root / "session")
+    def languages                                    = Seq("scala")
     def didOpen(path: os.Path, text: String): Unit   = calls += s"open $path"
     def didChange(path: os.Path, text: String): Unit = calls += s"change $path $text"
     def didClose(path: os.Path): Unit                = calls += s"close $path"

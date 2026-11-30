@@ -867,7 +867,8 @@ final class ScalaInterpreter(
             cell_separator_prefix = Some(JupyterLabDocumentModel.cellSeparatorPrefix),
             // where the sources of dependencies that definitions lead to are, that the
             // language server handles too
-            document_roots = lspFeatures.files.toList.flatMap(_.roots).map(_.toString)
+            document_roots = lspFeatures.files.toList.flatMap(_.roots).map(_.toString),
+            document_languages = lspFeatures.files.toList.flatMap(_.languages).distinct
           ))
         else None
     )

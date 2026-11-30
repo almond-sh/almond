@@ -14,6 +14,10 @@ trait FileFeatures {
   /** Directories whose files these features handle */
   def roots: Seq[os.Path]
 
+  /** Languages of the files under [[roots]], as language identifiers of LSP (`scala`, `java`, …)
+    */
+  def languages: Seq[String]
+
   def accepts(path: os.Path): Boolean =
     roots.exists(path.startsWith)
 

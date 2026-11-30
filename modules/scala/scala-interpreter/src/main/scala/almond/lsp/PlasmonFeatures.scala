@@ -595,6 +595,8 @@ final class PlasmonFeatures(
 
   private object sessionFiles extends FileFeatures {
     def roots: Seq[os.Path] = Seq(workspace)
+    // the sources of dependencies can be Java ones
+    def languages: Seq[String] = Seq("scala", "java")
 
     /** Versions of the files opened in Plasmon, by URI */
     private val versions = TrieMap.empty[String, Int]

@@ -187,13 +187,15 @@ object ProtocolTests extends TestSuite {
           supported_features = List("lsp"),
           lsp = Some(KernelInfo.Lsp(
             cell_separator_prefix = Some("//!!"),
-            document_roots = List("/tmp/session")
+            document_roots = List("/tmp/session"),
+            document_languages = List("scala", "java")
           ))
         )
         val json0 = writeToString(info0)
         assert(
           json0.contains(
-            """"lsp":{"cell_separator_prefix":"//!!","document_roots":["/tmp/session"]}"""
+            """"lsp":{"cell_separator_prefix":"//!!","document_roots":["/tmp/session"],""" +
+              """"document_languages":["scala","java"]}"""
           )
         )
         assert(readFromString(json0)(KernelInfo.codec) == info0)
