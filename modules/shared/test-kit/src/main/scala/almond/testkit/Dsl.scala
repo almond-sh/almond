@@ -14,6 +14,7 @@ import io.github.alexarchambault.testutil.TestOutput
 import java.nio.charset.StandardCharsets
 import java.util.UUID
 
+import scala.concurrent.duration.FiniteDuration
 import scala.util.Properties
 
 object Dsl {
@@ -33,6 +34,10 @@ object Dsl {
 
   trait Session {
     def run(streams: ClientStreams): Unit
+
+    /** Like [[run]], for exchanges that might take longer than those of [[run]] */
+    def run(streams: ClientStreams, timeout: FiniteDuration): Unit =
+      run(streams)
 
     def helperIORuntime: IORuntime
 

@@ -24,6 +24,16 @@ abstract class KernelTestsDefinitions extends AlmondFunSuite {
       }
     }
 
+  // The launcher of two-step start-ups doesn't support --debugger yet
+  if (!kernelLauncher.isTwoStepStartup)
+    test0("debugger") { implicit forceVersion =>
+      // The debugger is only enabled by default from Java 17 on
+      kernelLauncher.withKernelOnJava(17) { implicit runner =>
+        implicit val sessionId: SessionId = SessionId()
+        almond.integration.Tests.debugger()
+      }
+    }
+
   test0("interrupt ignored by user code") { implicit forceVersion =>
     kernelLauncher.withKernel { implicit runner =>
       implicit val sessionId: SessionId = SessionId()
