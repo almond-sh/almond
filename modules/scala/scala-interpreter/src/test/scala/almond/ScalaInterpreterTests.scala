@@ -204,6 +204,127 @@ object ScalaInterpreterTests extends TestSuite {
         assert(textOpt == expectedTextOpt)
       }
 
+      test("history") {
+        val interpreter = newInterpreter()
+        assert(interpreter.execute("val a = 1").success)
+        assert(interpreter.execute("   ").success)
+        assert(interpreter.execute("val hidden = 99", storeHistory = false).success)
+        assert(!interpreter.execute("val broken: Int = \"nope\"").success)
+        assert(interpreter.execute("val b = a + 1").success)
+
+        val tailReply = interpreter.history(
+          almond.protocol.History.Request(
+            output = false,
+            raw = true,
+            hist_access_type = almond.protocol.History.AccessType.Tail,
+            n = Some(500)
+          )
+        )
+        assert(
+          tailReply == almond.protocol.History.Reply.Simple(
+            List(
+              (1, 1, "val a = 1"),
+              (1, 2, "val broken: Int = \"nope\""),
+              (1, 3, "val b = a + 1")
+            )
+          )
+        )
+
+        val withOutputReply = interpreter.history(
+          almond.protocol.History.Request(
+            output = true,
+            raw = true,
+            hist_access_type = almond.protocol.History.AccessType.Tail,
+            n = Some(500)
+          )
+        )
+        assert(
+          withOutputReply == almond.protocol.History.Reply.WithOutput(
+            List(
+              (1, 1, ("val a = 1", "a: Int = 1")),
+              (1, 2, ("val broken: Int = \"nope\"", "")),
+              (1, 3, ("val b = a + 1", "b: Int = 2"))
+            )
+          )
+        )
+
+        val rangeReply = interpreter.history(
+          almond.protocol.History.Request(
+            output = false,
+            raw = true,
+            hist_access_type = almond.protocol.History.AccessType.Range,
+            session = Some(0),
+            start = Some(2),
+            stop = Some(4)
+          )
+        )
+        assert(
+          rangeReply == almond.protocol.History.Reply.Simple(
+            List(
+              (1, 2, "val broken: Int = \"nope\""),
+              (1, 3, "val b = a + 1")
+            )
+          )
+        )
+
+        val searchReply = interpreter.history(
+          almond.protocol.History.Request(
+            output = false,
+            raw = true,
+            hist_access_type = almond.protocol.History.AccessType.Search,
+            pattern = Some("val ? = *")
+          )
+        )
+        assert(
+          searchReply == almond.protocol.History.Reply.Simple(
+            List(
+              (1, 1, "val a = 1"),
+              (1, 3, "val b = a + 1")
+            )
+          )
+        )
+      }
+
+      test("history respects initialCellCount and execute hooks") {
+        val interpreter = new ScalaInterpreter(
+          params = interpreterParams.copy(initialCellCount = 2),
+          logCtx = logCtx
+        )
+        interpreter.jupyterApi.addExecuteHook { code =>
+          if (code.startsWith("//magic ")) Right(code.stripPrefix("//magic "))
+          else Right(code)
+        }
+        assert(interpreter.execute("//magic val x = 42").success)
+
+        val rawReply = interpreter.history(
+          almond.protocol.History.Request(
+            output = false,
+            raw = true,
+            hist_access_type = almond.protocol.History.AccessType.Tail,
+            n = Some(10)
+          )
+        )
+        assert(
+          rawReply == almond.protocol.History.Reply.Simple(
+            List((1, 3, "//magic val x = 42"))
+          )
+        )
+
+        val transformedReply = interpreter.history(
+          almond.protocol.History.Request(
+            output = false,
+            raw = false,
+            hist_access_type = almond.protocol.History.AccessType.Tail,
+            n = Some(10)
+          )
+        )
+        assert(
+          transformedReply == almond.protocol.History.Reply.Simple(
+            List((1, 3, "val x = 42"))
+          )
+        )
+      }
+
       test("exception") {
         val code = """sys.error("foo\nbar")"""
         val res  = interpreter.execute(code)

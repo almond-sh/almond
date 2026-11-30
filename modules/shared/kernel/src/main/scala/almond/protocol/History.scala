@@ -83,8 +83,24 @@ object History {
     implicit val withOutputReplyCodec: JsonValueCodec[Reply.WithOutput] =
       JsonCodecMaker.make[Reply.WithOutput](CodecMakerConfig.withTransientEmpty(false))
 
+    final case class Probe(history: List[(Int, Int, RawJson)] = Nil)
+    implicit val probeCodec: JsonValueCodec[Probe] =
+      JsonCodecMaker.make
+
     new JsonValueCodec[Reply] {
-      def decodeValue(in: JsonReader, default: Reply): Reply = ???
+      def decodeValue(in: JsonReader, default: Reply): Reply = {
+        in.setMark()
+        val probe = probeCodec.decodeValue(in, probeCodec.nullValue)
+        in.rollbackToMark()
+        val isWithOutput = probe.history.headOption.exists {
+          case (_, _, raw) =>
+            raw.value.headOption.contains('['.toByte)
+        }
+        if (isWithOutput)
+          withOutputReplyCodec.decodeValue(in, withOutputReplyCodec.nullValue)
+        else
+          simpleReplyCodec.decodeValue(in, simpleReplyCodec.nullValue)
+      }
       def encodeValue(reply: Reply, out: JsonWriter): Unit =
         reply match {
           case s: Reply.Simple =>

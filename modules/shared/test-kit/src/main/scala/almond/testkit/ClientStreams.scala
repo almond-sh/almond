@@ -5,7 +5,7 @@ import almond.interpreter.Message
 import almond.interpreter.messagehandlers.MessageHandler
 import almond.protocol.Codecs.stringCodec
 import almond.protocol.Execute.DisplayData
-import almond.protocol.{Complete, Execute, Inspect, IopubWelcome, MessageType, RawJson}
+import almond.protocol.{Complete, Execute, History, Inspect, IopubWelcome, MessageType, RawJson}
 import cats.effect.IO
 import cats.effect.std.Queue
 import cats.effect.unsafe.IORuntime
@@ -316,6 +316,16 @@ final case class ClientStreams(
       .collect {
         case Left((Channel.Requests, m)) if m.header.msg_type == Complete.replyType.messageType =>
           m.decodeAs[Complete.Reply].toOption.map(_.content).toSeq
+      }
+      .flatten
+      .toVector
+
+  def historyReplies: Seq[History.Reply] =
+    generatedMessages
+      .iterator
+      .collect {
+        case Left((Channel.Requests, m)) if m.header.msg_type == History.replyType.messageType =>
+          m.decodeAs[History.Reply].toOption.map(_.content).toSeq
       }
       .flatten
       .toVector

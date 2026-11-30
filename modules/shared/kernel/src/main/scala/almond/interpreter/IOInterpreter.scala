@@ -2,7 +2,7 @@ package almond.interpreter
 
 import almond.interpreter.api.{CommHandler, ExecuteResult, OutputHandler}
 import almond.interpreter.input.InputManager
-import almond.protocol.{Execute, KernelInfo}
+import almond.protocol.{Execute, History, KernelInfo}
 import cats.effect.IO
 import fs2.concurrent.SignallingRef
 
@@ -43,6 +43,12 @@ trait IOInterpreter {
 
   def inspect(code: String, pos: Int, detailLevel: Int): IO[Option[Inspection]] =
     IO.pure(None)
+
+  def history(request: History.Request): IO[History.Reply] =
+    IO.pure(
+      if (request.output) History.Reply.WithOutput(Nil)
+      else History.Reply.Simple(Nil)
+    )
 
   def executionCount: IO[Int]
 

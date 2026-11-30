@@ -3,7 +3,7 @@ package almond.interpreter
 import almond.interpreter.api.{CommHandler, ExecuteResult, OutputHandler}
 import almond.interpreter.input.InputManager
 import almond.interpreter.util.CancellableFuture
-import almond.protocol.{Execute, KernelInfo}
+import almond.protocol.{Execute, History, KernelInfo}
 
 trait Interpreter {
 
@@ -154,6 +154,12 @@ trait Interpreter {
     */
   final def inspect(code: String, pos: Int): Option[Inspection] =
     inspect(code, pos, detailLevel = 0)
+
+  /** Answers a `history_request` message.
+    */
+  def history(request: History.Request): History.Reply =
+    if (request.output) History.Reply.WithOutput(Nil)
+    else History.Reply.Simple(Nil)
 
   /** Whether this kernel handles custom messages (see [[CommHandler]]).
     */

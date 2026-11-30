@@ -410,6 +410,54 @@ object ScalaKernelTests extends TestSuite {
       almond.integration.Tests.history()
     }
 
+    test("history_request") {
+      implicit val sessionId: Dsl.SessionId = Dsl.SessionId()
+      runner.withSession() { implicit session =>
+        assert(Dsl.history() == History.Reply.Simple(Nil))
+
+        Dsl.execute("val a = 1", "a: Int = 1")
+        Dsl.execute("val b = a + 2", "b: Int = 3")
+        Dsl.execute("val a = 1", "a: Int = 1")
+
+        // JupyterLab ConsoleHistory scratchpad request
+        val tail = Dsl.history(
+          History.Request(
+            output = false,
+            raw = true,
+            hist_access_type = History.AccessType.Tail,
+            n = Some(500)
+          )
+        )
+        assert(
+          tail == History.Reply.Simple(
+            List(
+              (1, 1, "val a = 1"),
+              (1, 2, "val b = a + 2"),
+              (1, 3, "val a = 1")
+            )
+          )
+        )
+
+        val uniqueSearch = Dsl.history(
+          History.Request(
+            output = false,
+            raw = true,
+            hist_access_type = History.AccessType.Search,
+            pattern = Some("val *"),
+            unique = true
+          )
+        )
+        assert(
+          uniqueSearch == History.Reply.Simple(
+            List(
+              (1, 2, "val b = a + 2"),
+              (1, 3, "val a = 1")
+            )
+          )
+        )
+      }
+    }
+
     test("update vars") {
       if (AlmondCompilerLifecycleManager.isAtLeast_2_12_7 && TestUtil.isScala2) {
 

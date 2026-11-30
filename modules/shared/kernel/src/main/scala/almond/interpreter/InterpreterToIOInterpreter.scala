@@ -4,7 +4,7 @@ import almond.interpreter.api.{CommHandler, ExecuteResult, OutputHandler}
 import almond.interpreter.input.InputManager
 import almond.interpreter.util.Cancellable
 import almond.logger.LoggerContext
-import almond.protocol.{Execute, KernelInfo}
+import almond.protocol.{Execute, History, KernelInfo}
 import cats.effect.IO
 import cats.effect.unsafe.IORuntime
 import cats.syntax.apply._
@@ -100,6 +100,9 @@ final class InterpreterToIOInterpreter(
 
   val kernelInfo: IO[KernelInfo] =
     IO(interpreter.kernelInfo())
+
+  override def history(request: History.Request): IO[History.Reply] =
+    IO(interpreter.history(request))
 
   private val completionCheckCancellable = new Cancellable[String, Option[IsCompleteResult]](
     {

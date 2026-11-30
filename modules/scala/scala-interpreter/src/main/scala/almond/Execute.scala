@@ -15,7 +15,7 @@ import almond.internals.{
   HtmlAnsiOutputStream,
   UpdatableResults
 }
-import almond.interpreter.{ExecuteError, Message}
+import almond.interpreter.{ExecuteError, HistoryEntry, Message}
 import almond.interpreter.api.{CommHandler, DisplayData, ExecuteResult, OutputHandler}
 import almond.interpreter.input.InputManager
 import almond.launcher.directives.CustomGroup
@@ -70,7 +70,8 @@ final class Execute(
   private var interruptedStackTraceOpt0 = Option.empty[Array[StackTraceElement]]
   private var currentThreadOpt0         = Option.empty[Thread]
 
-  private var history0 = new History(Vector())
+  @volatile private var history0        = new History(Vector())
+  @volatile private var historyEntries0 = Vector.empty[HistoryEntry]
 
   private val input0 = new FunctionInputStream(
     UTF_8,
@@ -147,6 +148,9 @@ final class Execute(
 
   def history: History =
     history0
+
+  def historyEntries: Vector[HistoryEntry] =
+    historyEntries0
 
   def printer: Printer =
     printer0
@@ -663,12 +667,16 @@ final class Execute(
       sys.exit(0)
     }
 
-    val lineBefore = currentLine0
+    val lineBefore    = currentLine0
+    val recordHistory = storeHistory && code.trim.nonEmpty
+    val historyLine   = lineBefore + 1
 
     if (storeHistory) {
       storage.fullHistory() = storage.fullHistory() :+ code
       history0 = history0 :+ code
     }
+    if (recordHistory)
+      historyEntries0 = historyEntries0 :+ HistoryEntry(1, historyLine, code)
 
     val finalCodeOrResult =
       if (executeHooks.isEmpty) Success(Right(code))
@@ -779,37 +787,64 @@ final class Execute(
     if (storeHistory && code.trim.nonEmpty && currentLine0 == lineBefore)
       currentLine0 += 1
 
-    if (postRunHooks.isEmpty) {
-      withInputManager(inputManager, done = true)(())
-      result
-    }
-    else {
-      val maybeRes = withOutputHandler(outputHandler) {
-        interruptible(jupyterApi) {
-          withInputManager(inputManager, done = true) {
-            withClientStdin {
-              capturingOutput {
-                postRunHooks.foldLeft[Try[ExecuteResult]](Success(result)) {
-                  (res, hook) =>
-                    res.flatMap { res0 =>
-                      Try {
-                        hook.process(res0)
+    val finalResult =
+      if (postRunHooks.isEmpty) {
+        withInputManager(inputManager, done = true)(())
+        result
+      }
+      else {
+        val maybeRes = withOutputHandler(outputHandler) {
+          interruptible(jupyterApi) {
+            withInputManager(inputManager, done = true) {
+              withClientStdin {
+                capturingOutput {
+                  postRunHooks.foldLeft[Try[ExecuteResult]](Success(result)) {
+                    (res, hook) =>
+                      res.flatMap { res0 =>
+                        Try {
+                          hook.process(res0)
+                        }
                       }
-                    }
+                  }
                 }
               }
             }
           }
         }
+
+        maybeRes match {
+          case Success(res) => res
+          case Failure(ex) =>
+            log.error(s"exception when running post run hooks (${ex.getMessage})", ex)
+            Execute.error(colors0(), Some(ex), "")
+        }
       }
 
-      maybeRes match {
-        case Success(res) => res
-        case Failure(ex) =>
-          log.error(s"exception when running post run hooks (${ex.getMessage})", ex)
-          Execute.error(colors0(), Some(ex), "")
+    if (recordHistory) {
+      val transformedCode = finalCodeOrResult match {
+        case Success(Right(finalCode)) => finalCode
+        case _                         => code
+      }
+      val outputOpt = finalResult match {
+        case s: ExecuteResult.Success =>
+          s.data.detailedData
+            .get(DisplayData.ContentType.text)
+            .flatMap(_.asString)
+            .filter(_.nonEmpty)
+        case _ =>
+          None
+      }
+      if (transformedCode != code || outputOpt.nonEmpty) {
+        val entries = historyEntries0
+        if (entries.nonEmpty && entries.last.line == historyLine)
+          historyEntries0 = entries.updated(
+            entries.length - 1,
+            HistoryEntry(1, historyLine, code, transformedCode, outputOpt)
+          )
       }
     }
+
+    finalResult
   }
 }
 
