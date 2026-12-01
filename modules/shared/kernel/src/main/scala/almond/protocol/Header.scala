@@ -50,6 +50,9 @@ final class Header(
       date == that.date &&
       rawContentOpt == that.rawContentOpt
     }
+
+  override def hashCode: Int =
+    (msg_id, username, session, msg_type, version, date, rawContentOpt).##
 }
 
 object Header {
