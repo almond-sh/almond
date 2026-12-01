@@ -45,12 +45,15 @@ variable tracking altogether.
 The [JupyterLab debugger](https://jupyterlab.readthedocs.io/en/latest/user/debugger.html), that
 comes with JupyterLab, can debug the code of cells: set breakpoints by clicking on the left of
 the lines of cells, step through code, and look at the call stack and at the values of
-variables. It's enabled by default for kernels running on Java 17 or later. Pass
+variables. It's enabled by default for kernels running on Java 17 to 23. Pass
 [`--debugger=false`](install-options.md#--debugger) when installing the kernel to disable it, like
 ```text
 $ cs launch --use-bootstrap almond -- --install --debugger=false
 ```
-or `--debugger` to enable it on older Java versions.
+or `--debugger` to enable it on other Java versions. From Java 24, it's not enabled by default,
+as the JDWP agent then slows down exceptions until the debugger gets enabled (JDK 24 removed
+the option we otherwise rely on to start it on demand, and the alternative we rely on instead
+checks every exception thrown).
 The kernel then runs with a JDWP agent, and needs to run on a JDK (rather than a JRE). On Java 9
 and later, the agent only listens (on a random port of the loopback interface) when the debugger
 gets enabled, until the kernel connects to it, and the kernel then keeps that connection open: no

@@ -32,7 +32,7 @@ final case class LauncherOptions(
   @HelpMessage("Whether to enable variable inspector")
     variableInspector: Option[Boolean] = None,
   @Group(OptionGroups.jupyter)
-  @HelpMessage("Whether to enable support for the JupyterLab debugger (experimental, enabled by default on Java >= 17)")
+  @HelpMessage("Whether to enable support for the JupyterLab debugger (experimental, enabled by default on Java 17 to 23)")
     debugger: Option[Boolean] = None,
   @Group(OptionGroups.toree)
   @HelpMessage("Add experimental support for Toree magics")
@@ -221,7 +221,7 @@ final case class LauncherOptions(
 
   def quiet0 = quiet.getOrElse(true)
 
-  /** Whether the debugger is enabled: if asked, else if we run on Java >= 17
+  /** Whether the debugger is enabled: if asked, else if we run on Java 17 to 23
     *
     * Unlike the actual kernel, we pass the JDWP agent options to the actual kernel ourselves, so
     * this doesn't depend on how we were installed.

@@ -546,7 +546,7 @@ variables from the start, or `--variable-inspector=false` to disable it.
 
 #### `--debugger`
 
-Whether to enable support for the [JupyterLab debugger](https://jupyterlab.readthedocs.io/en/latest/user/debugger.html) (experimental). Enabled by default when the kernel runs on Java 17 or later, pass `--debugger=false` to disable it. When installing the kernel, this makes the kernel spec run the kernel with a JDWP agent, that the kernel attaches a debugger to, and tells front-ends that the kernel supports debugging. On Java 9 and later, the agent only listens on a (loopback) port when the debugger gets enabled, until the kernel connects to it. With the [newer launcher](#newer-launcher-options), the launcher starts the actual kernel with a JDWP agent, on the JVM picked by notebooks.
+Whether to enable support for the [JupyterLab debugger](https://jupyterlab.readthedocs.io/en/latest/user/debugger.html) (experimental). Enabled by default when the kernel runs on Java 17 to 23, pass `--debugger=false` to disable it, or `--debugger` to enable it on other Java versions. When installing the kernel, this makes the kernel spec run the kernel with a JDWP agent, that the kernel attaches a debugger to, and tells front-ends that the kernel supports debugging. On Java 9 and later, the agent only listens on a (loopback) port when the debugger gets enabled, until the kernel connects to it. With the [newer launcher](#newer-launcher-options), the launcher starts the actual kernel with a JDWP agent, on the JVM picked by notebooks.
 
 #### `--scalafmt`
 
