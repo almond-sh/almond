@@ -337,7 +337,8 @@ final case class Kernel(
             zeromqThreads.context,
             registration,
             params,
-            logCtx
+            logCtx,
+            maxMessageSize = zeromqThreads.maxMessageSize
           )
         case None =>
           IO.unit

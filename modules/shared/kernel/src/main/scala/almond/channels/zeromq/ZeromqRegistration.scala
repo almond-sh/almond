@@ -37,6 +37,7 @@ object ZeromqRegistration {
     registration: Registration,
     params: ConnectionParameters,
     logCtx: LoggerContext,
+    maxMessageSize: Option[Long] = Some(ZeromqThreads.defaultMaxMessageSize),
     timeout: FiniteDuration = 30.seconds
   ): IO[Unit] = IO.blocking {
 
@@ -48,6 +49,9 @@ object ZeromqRegistration {
     try {
       socket.setLinger(1000)
       socket.setReceiveTimeOut(timeout.toMillis.toInt)
+      // like the kernel sockets (see ZeromqSocketImpl)
+      for (size <- maxMessageSize)
+        socket.setMaxMsgSize(size)
       log.debug(s"Sending connection info to ${registration.registrationUri}")
       socket.connect(registration.registrationUri)
 
