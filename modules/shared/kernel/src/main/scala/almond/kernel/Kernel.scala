@@ -1,6 +1,7 @@
 package almond.kernel
 
-import java.nio.file.{Files, Path, Paths}
+import java.nio.file.{AtomicMoveNotSupportedException, Files, Path, Paths, StandardCopyOption}
+import java.nio.file.attribute.PosixFilePermissions
 
 import almond.channels.zeromq.{ZeromqRegistration, ZeromqThreads}
 import almond.channels.{Channel, Connection, ConnectionParameters, Message => RawMessage}
@@ -307,9 +308,36 @@ final case class Kernel(
     p
   }
 
+  /** Overwrites the connection file atomically, so that clients reading it at the same time never
+    * see it truncated or partially written
+    */
   private def overwriteConnectionFile(path: Path, params: ConnectionParameters): Unit = {
-    val b = writeToArray(JsonConnection.fromParams(params))(JsonConnection.codec)
-    Files.write(path, b)
+    val b       = writeToArray(JsonConnection.fromParams(params))(JsonConnection.codec)
+    val dir     = path.toAbsolutePath.getParent
+    val isPosix = dir.getFileSystem.supportedFileAttributeViews.contains("posix")
+    // created readable by its owner only, as it contains the key, before getting the permissions
+    // of the former file
+    val tmp =
+      if (isPosix)
+        Files.createTempFile(
+          dir,
+          ".connection-",
+          ".json",
+          PosixFilePermissions.asFileAttribute(PosixFilePermissions.fromString("rw-------"))
+        )
+      else
+        Files.createTempFile(dir, ".connection-", ".json")
+    try {
+      Files.write(tmp, b)
+      if (isPosix && Files.exists(path))
+        Files.setPosixFilePermissions(tmp, Files.getPosixFilePermissions(path))
+      try Files.move(tmp, path, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
+      catch {
+        case _: AtomicMoveNotSupportedException =>
+          Files.move(tmp, path, StandardCopyOption.REPLACE_EXISTING)
+      }
+    }
+    finally Files.deleteIfExists(tmp)
   }
 
   /** Actions to run once the kernel channels are bound
