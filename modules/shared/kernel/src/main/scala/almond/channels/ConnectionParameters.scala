@@ -8,6 +8,7 @@ import almond.logger.LoggerContext
 import almond.util.Secret
 import cats.effect.IO
 
+import scala.collection.mutable.ListBuffer
 import scala.concurrent.duration.Duration
 
 final case class ConnectionParameters(
@@ -99,22 +100,17 @@ final case class ConnectionParameters(
 object ConnectionParameters {
 
   def randomPorts(): (Int, Int, Int, Int, Int) = {
-    val s0    = new ServerSocket(0)
-    val s1    = new ServerSocket(0)
-    val s2    = new ServerSocket(0)
-    val s3    = new ServerSocket(0)
-    val s4    = new ServerSocket(0)
-    val port0 = s0.getLocalPort
-    val port1 = s1.getLocalPort
-    val port2 = s2.getLocalPort
-    val port3 = s3.getLocalPort
-    val port4 = s4.getLocalPort
-    s0.close()
-    s1.close()
-    s2.close()
-    s3.close()
-    s4.close()
-    (port0, port1, port2, port3, port4)
+    // all sockets kept open until we got the 5 ports, so that these are distinct
+    val sockets = new ListBuffer[ServerSocket]
+    try {
+      for (_ <- 1 to 5)
+        sockets += new ServerSocket(0)
+      val ports = sockets.map(_.getLocalPort)
+      (ports(0), ports(1), ports(2), ports(3), ports(4))
+    }
+    finally
+      for (s <- sockets)
+        s.close()
   }
 
   def randomLocal(): ConnectionParameters = {
