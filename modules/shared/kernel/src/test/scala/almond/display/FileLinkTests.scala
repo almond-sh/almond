@@ -13,7 +13,18 @@ object FileLinkTests extends TestSuite {
 
     test("relative link") {
       val res = html(FileLink("data/out.csv"))
-      assert(res == """<a href="data/out.csv" target='_blank'>data/out.csv</a><br>""")
+      assert(
+        res ==
+          """<a href="data/out.csv" target='_blank' rel='noopener noreferrer'>data/out.csv</a><br>"""
+      )
+    }
+
+    test("characters to encode") {
+      val res = html(FileLink("my data/out[1] 50%25 \ud83d\ude00.csv"))
+      assert(res.startsWith(
+        """<a href="my%20data/out[1]%2050%25%20%F0%9F%98%80.csv" """
+      ))
+      assert(res.contains(">my data/out[1] 50%25 \ud83d\ude00.csv</a>"))
     }
 
     test("http and https links") {
