@@ -5,6 +5,7 @@ import ammonite.util.Name
 import ammonite.util.Util.newLine
 
 import java.io.{OutputStream, PrintWriter}
+import java.nio.charset.StandardCharsets.UTF_8
 
 import scala.reflect.internal.util.{BatchSourceFile, OffsetPosition, Position}
 import scala.tools.nsc
@@ -49,7 +50,7 @@ object ScalaInterpreterCompletions {
     }
     val pressy = compilerManager0.pressy.compiler
     val currentFile = new BatchSourceFile(
-      ammonite.compiler.Compiler.makeFile(allCode.getBytes, name = "Current.sc"),
+      ammonite.compiler.Compiler.makeFile(allCode.getBytes(UTF_8), name = "Current.sc"),
       allCode
     )
 

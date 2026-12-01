@@ -1,5 +1,6 @@
 package almond.amm
 
+import java.nio.charset.StandardCharsets
 import java.nio.file.{Files, Path}
 
 import almond.{Execute, JupyterApiImpl, ReplApiImpl, ScalaInterpreter}
@@ -139,8 +140,7 @@ object AmmInterpreter {
           val suffix = if (idx <= 0) "" else s"-$idx"
           PredefInfo(
             Name("FilePredef" + suffix),
-            // read with the local charset…
-            new String(Files.readAllBytes(path)),
+            new String(Files.readAllBytes(path), StandardCharsets.UTF_8),
             hardcoded = false,
             Some(path.toAbsolutePath.normalize)
           )

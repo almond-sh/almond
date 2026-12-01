@@ -10,6 +10,7 @@ import scala.meta.dialects
 import scala.meta.internal.mtags.MtagsEnrichments._
 import scala.meta.internal.semanticdb.scalac.SemanticdbOps
 
+import java.nio.charset.StandardCharsets.UTF_8
 import java.util.concurrent.TimeUnit
 
 import scala.collection.compat._
@@ -95,7 +96,7 @@ final class ScalaInterpreterInspections(
     val index   = prefix.length + pos
 
     val currentFile = new scala.reflect.internal.util.BatchSourceFile(
-      ammonite.compiler.Compiler.makeFile(allCode.getBytes, name = "Current.sc"),
+      ammonite.compiler.Compiler.makeFile(allCode.getBytes(UTF_8), name = "Current.sc"),
       allCode
     )
 
