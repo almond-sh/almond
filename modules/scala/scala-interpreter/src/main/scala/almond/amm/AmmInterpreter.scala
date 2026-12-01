@@ -13,8 +13,26 @@ import dependency.ModuleMatcher
 
 import scala.jdk.CollectionConverters._
 import scala.language.reflectiveCalls
+import scala.util.control.NonFatal
 
 object AmmInterpreter {
+
+  /** A temporary directory for the compiler output, deleted with its content when the JVM exits
+    *
+    * Not relying on File#deleteOnExit, that os.temp.dir uses by default, as it doesn't delete
+    * non-empty directories.
+    */
+  private def tempOutputDir(): os.Path = {
+    val dir = os.temp.dir(prefix = "almond-output", deleteOnExit = false)
+    Runtime.getRuntime.addShutdownHook(
+      new Thread("almond-output-cleanup") {
+        override def run(): Unit =
+          try os.remove.all(dir)
+          catch { case NonFatal(_) => }
+      }
+    )
+    dir
+  }
 
   // Ammonite's predef imports, but the ones of mainargs, that our Ammonite fork doesn't put on the
   // class path of users any more (these are only used by the @main methods of Ammonite scripts)
@@ -169,7 +187,7 @@ object AmmInterpreter {
       )
       val outputDir0 = outputDir match {
         case Left(path)   => Some(path.toNIO)
-        case Right(true)  => Some(os.temp.dir(prefix = "almond-output").toNIO)
+        case Right(true)  => Some(tempOutputDir().toNIO)
         case Right(false) => None
       }
       val ammInterp0: ammonite.interp.Interpreter =
