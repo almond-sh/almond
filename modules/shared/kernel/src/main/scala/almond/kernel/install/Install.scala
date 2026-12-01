@@ -17,13 +17,16 @@ object Install {
 
   import com.github.plokhotnyuk.jsoniter_scala.core._
 
+  private def listDir(dir: Path): Seq[Path] = {
+    val stream = Files.list(dir)
+    try stream.iterator().asScala.toVector
+    finally stream.close()
+  }
+
   // Doesn't follow symbolic links: these get deleted, not what they point to
   private def deleteRecursively(f: Path): Unit = {
     if (Files.isDirectory(f, LinkOption.NOFOLLOW_LINKS))
-      Files.list(f)
-        .iterator()
-        .asScala
-        .foreach(deleteRecursively)
+      listDir(f).foreach(deleteRecursively)
 
     Files.deleteIfExists(f)
   }
@@ -103,10 +106,7 @@ object Install {
       else
         // not deleting dir itself - on Windows, sometimes running into java.nio.file.AccessDeniedException in
         // createDirectories below else
-        Files.list(dir)
-          .iterator()
-          .asScala
-          .foreach(deleteRecursively)
+        listDir(dir).foreach(deleteRecursively)
 
     Files.createDirectories(dir)
 
@@ -162,11 +162,17 @@ object Install {
   }
 
   private def mainClass(jar: String): String = {
-    val zf  = new ZipFile(new File(jar))
-    val ent = zf.getEntry("META-INF/MANIFEST.MF")
-    if (ent == null)
-      sys.error(s"No manifest found in $jar")
-    val mf   = new Manifest(zf.getInputStream(ent))
+    val zf = new ZipFile(new File(jar))
+    val mf =
+      try {
+        val ent = zf.getEntry("META-INF/MANIFEST.MF")
+        if (ent == null)
+          sys.error(s"No manifest found in $jar")
+        val is = zf.getInputStream(ent)
+        try new Manifest(is)
+        finally is.close()
+      }
+      finally zf.close()
     val attr = mf.getMainAttributes()
     Option(attr.getValue(Attributes.Name.MAIN_CLASS)).getOrElse {
       sys.error(s"No main class found in $jar")
