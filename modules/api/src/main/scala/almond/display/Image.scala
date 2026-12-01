@@ -5,6 +5,8 @@ import java.io.{ByteArrayInputStream, ByteArrayOutputStream, IOException}
 import java.net.{HttpURLConnection, URL, URLConnection}
 import java.util.{Base64, Locale}
 
+import almond.interpreter.api.DisplayData
+
 import javax.imageio.ImageIO
 
 import scala.util.Try
@@ -74,6 +76,19 @@ final class Image private (
     Map() ++
       width.map("width" -> _) ++
       height.map("height" -> _)
+
+  // Not fetching the content of URLs to be embedded, only to replace it with empty strings, when
+  // we already know its MIME type
+  override protected def emptyDisplayData(): DisplayData =
+    (byteArrayOrUrl, format) match {
+      case (Left(_), Some(format0)) if embed =>
+        DisplayData()
+          .add(format0.contentType, "")
+          .withDetailedMetadata(metadata().map { case (k, v) => (k, DisplayData.Value.String(v)) })
+          .withId(displayId)
+      case _ =>
+        super.emptyDisplayData()
+    }
 
   def data(): Map[String, String] =
     byteArrayOrUrl match {

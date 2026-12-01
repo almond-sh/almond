@@ -5,6 +5,8 @@ import java.net.{HttpURLConnection, URL, URLConnection}
 import java.nio.charset.{Charset, StandardCharsets}
 import java.util.Locale
 
+import almond.interpreter.api.DisplayData
+
 import scala.util.Try
 
 abstract class TextDisplay extends UpdatableDisplay {
@@ -23,6 +25,15 @@ abstract class TextDisplay extends UpdatableDisplay {
 
   def withContent(code: String): UpdatableDisplay
   def withUrl(url: String): UpdatableDisplay
+
+  // Not fetching the content of URLs, only to replace it with empty strings
+  override protected def emptyDisplayData(): DisplayData =
+    contentOrUrl match {
+      case Left(_) =>
+        UpdatableDisplay.emptied(withContent("").displayData().withId(displayId))
+      case Right(_) =>
+        super.emptyDisplayData()
+    }
 
   // like the code creating this display, e.g. Html("<b>foo</b>") or Html.from("https://…"),
   // so that variables holding displays print nicely (variable inspector, …)
