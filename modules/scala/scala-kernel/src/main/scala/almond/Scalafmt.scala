@@ -32,17 +32,16 @@ final class Scalafmt(
     ScalafmtInterface.create(Thread.currentThread().getContextClassLoader)
 
   private val confFilesMap = new ConcurrentHashMap[String, Path]
-  private def confFile(conf: String): Path = {
-    val confFile = Files.createTempFile("test-scalafmt", ".conf")
-    confFile.toFile.deleteOnExit()
-    Files.write(confFile, conf.getBytes(StandardCharsets.UTF_8))
-    val previousOrNull = confFilesMap.putIfAbsent(conf, confFile)
-    if (previousOrNull == null) confFile
-    else {
-      Files.delete(confFile)
-      previousOrNull
-    }
-  }
+  private def confFile(conf: String): Path =
+    confFilesMap.computeIfAbsent(
+      conf,
+      { conf0 =>
+        val confFile = Files.createTempFile("test-scalafmt", ".conf")
+        confFile.toFile.deleteOnExit()
+        Files.write(confFile, conf0.getBytes(StandardCharsets.UTF_8))
+        confFile
+      }
+    )
 
   private val defaultDummyPath = Paths.get("/foo.sc")
 
