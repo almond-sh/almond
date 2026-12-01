@@ -95,13 +95,15 @@ object SourcePath {
           .toSeq
           .flatMap(_.split(File.pathSeparator))
           .filter(_.nonEmpty)
-      l.map(_.stripSuffix("/") + "/")
+      // Path#startsWith compares whole path elements, with the platform separator, unlike
+      // String#startsWith
+      l.map(Paths.get(_).toAbsolutePath.normalize)
     }
 
     def isJdkJar(url: URL): Boolean =
       url.getProtocol == "file" && {
-        val path = new File(url.toURI).getAbsolutePath
-        javaDirs.exists(path.startsWith)
+        val path = Paths.get(url.toURI).toAbsolutePath.normalize
+        javaDirs.exists(path.startsWith(_))
       }
 
     def classpath(cl: ClassLoader): List[java.net.URL] =
@@ -112,7 +114,9 @@ object SourcePath {
           case u: java.net.URLClassLoader => u.getURLs.toList
           case cl0 if cl0.toString.startsWith("jdk.internal.loader.ClassLoaders$AppClassLoader") =>
             Option(sys.props("java.class.path"))
-              .map(_.split(File.pathSeparator).map(Paths.get(_).toUri.toURL).toList)
+              .map(
+                _.split(File.pathSeparator).filter(_.nonEmpty).map(Paths.get(_).toUri.toURL).toList
+              )
               .getOrElse(Nil)
           case _ => Nil
         }
