@@ -5,6 +5,7 @@ import almond.channels.relay.RelayServer
 import almond.channels.zeromq.{ReusePort, ZeromqThreads}
 import almond.cslogger.NotebookCacheLogger
 import almond.directives.KernelOptions
+import almond.display.HtmlUtils
 import almond.interpreter.KernelSession
 import almond.interpreter.api.{DisplayData, OutputHandler}
 import almond.interpreter.messagehandlers.MessageHandler
@@ -649,8 +650,8 @@ object Launcher extends CaseApp[LauncherOptions] {
           val toPrint =
             s"Launching Scala $scalaVersion kernel" + jvmOpt.fold("")(jvm => s" with JVM $jvm")
           val toPrintHtml =
-            s"Launching Scala <code>$scalaVersion</code> kernel" +
-              jvmOpt.fold("")(jvm => s" with JVM <code>$jvm</code>")
+            s"Launching Scala <code>${HtmlUtils.escape(scalaVersion)}</code> kernel" +
+              jvmOpt.fold("")(jvm => s" with JVM <code>${HtmlUtils.escape(jvm)}</code>")
           outputHandler.display(
             DisplayData()
               .add(DisplayData.ContentType.text, toPrint)
