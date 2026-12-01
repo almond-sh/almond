@@ -1,7 +1,7 @@
 package almond.api.helpers
 
 import java.io.{BufferedInputStream, IOException}
-import java.net.{URL, URLConnection}
+import java.net.{HttpURLConnection, URL, URLConnection}
 import java.nio.file.{Files, Paths}
 import java.util.Base64
 
@@ -134,22 +134,34 @@ object Display {
       id: String = UpdatableDisplay.generateId()
     )(implicit outputHandler: OutputHandler): Display = {
       val connection = new URL(url).openConnection()
-      connection.setConnectTimeout(5000)
-      connection.connect()
-      val contentType = format.map(_.contentType).getOrElse(connection.getContentType)
-      val (mimeType, value) = if (embed) {
-        if (!imageTypes.contains(contentType))
-          throw new IOException("Unknown or unsupported content type: " + contentType)
-        val input    = new BufferedInputStream(connection.getInputStream)
-        val rawImage = Iterator.continually(input.read).takeWhile(_ != -1).map(_.toByte).toArray
-        contentType -> Base64.getEncoder.encodeToString(rawImage)
-      }
-      else {
-        val dimensionAttrs = (width.map("width" -> _).toSeq ++ height.map("height" -> _).toSeq)
-          .map { case (k, v) => s"""$k="${HtmlUtils.escape(v)}"""" }
-          .mkString(" ")
-        ContentType.html -> s"<img src='${HtmlUtils.escape(url)}' $dimensionAttrs/>"
-      }
+      val (contentType, (mimeType, value)) =
+        try {
+          connection.setConnectTimeout(5000)
+          connection.connect()
+          val contentType = format.map(_.contentType).getOrElse(connection.getContentType)
+          val mimeTypeAndValue = if (embed) {
+            if (!imageTypes.contains(contentType))
+              throw new IOException("Unknown or unsupported content type: " + contentType)
+            val input = new BufferedInputStream(connection.getInputStream)
+            val rawImage =
+              try Iterator.continually(input.read).takeWhile(_ != -1).map(_.toByte).toArray
+              finally input.close()
+            contentType -> Base64.getEncoder.encodeToString(rawImage)
+          }
+          else {
+            val dimensionAttrs =
+              (width.map("width" -> _).toSeq ++ height.map("height" -> _).toSeq)
+                .map { case (k, v) => s"""$k="${HtmlUtils.escape(v)}"""" }
+                .mkString(" ")
+            ContentType.html -> s"<img src='${HtmlUtils.escape(url)}' $dimensionAttrs/>"
+          }
+          (contentType, mimeTypeAndValue)
+        }
+        finally
+          connection match {
+            case c: HttpURLConnection => c.disconnect()
+            case _                    =>
+          }
       DisplayData()
         .add(mimeType, value)
         .withDetailedMetadata(dimensionMetadata(width, height))
