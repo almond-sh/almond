@@ -47,7 +47,8 @@ final case class InterpreterMessageHandlers(
     */
   private val executingCount = new AtomicInteger
 
-  private def isExecuting: IO[Boolean] =
+  /** Whether an execute request is being processed */
+  def isExecuting: IO[Boolean] =
     IO(executingCount.get() > 0)
 
   /** Handles messages on the shell channel, that don't publish statuses while a cell is running */

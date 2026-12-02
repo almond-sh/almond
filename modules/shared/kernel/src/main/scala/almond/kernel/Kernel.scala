@@ -90,7 +90,8 @@ final case class Kernel(
             commHandler.commTargetManager,
             session,
             kernelThreads.queueEc,
-            logCtx
+            logCtx,
+            interpreterMessageHandler.isExecuting
           )
             .messageHandler
       }

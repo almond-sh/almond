@@ -1556,6 +1556,26 @@ object ScalaKernelTests extends TestSuite {
         Interrupt.replyType.messageType
       )
     }
+
+    test("comm info request while a cell is running") {
+      implicit val sessionId: Dsl.SessionId = Dsl.SessionId()
+      val commInfoMsgId                     = UUID.randomUUID().toString
+      requestWhileCellRunning(
+        Message(
+          Header(
+            msg_id = commInfoMsgId,
+            username = "test",
+            session = sessionId.sessionId,
+            msg_type = CommInfo.requestType.messageType,
+            version = Some(Protocol.versionStr)
+          ),
+          CommInfo.Request()
+        ).on(Channel.Requests),
+        commInfoMsgId,
+        Channel.Requests,
+        CommInfo.replyType.messageType
+      )
+    }
   }
 
   /** Sends `request` while a cell is running, and checks that the kernel answers it without

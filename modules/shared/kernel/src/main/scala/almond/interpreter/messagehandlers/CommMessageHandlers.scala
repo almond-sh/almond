@@ -1,11 +1,13 @@
 package almond.interpreter.messagehandlers
 
-import almond.channels.Channel
-import almond.interpreter.KernelSession
+import almond.channels.{Channel, Message => RawMessage}
+import almond.interpreter.{KernelSession, Message}
 import almond.interpreter.comm.CommTargetManager
 import almond.logger.LoggerContext
-import almond.protocol.{Comm, CommInfo}
+import almond.protocol.{Comm, CommInfo, MessageType}
 import cats.effect.IO
+import cats.effect.std.Queue
+import com.github.plokhotnyuk.jsoniter_scala.core.JsonValueCodec
 
 import scala.concurrent.ExecutionContext
 import almond.protocol.RawJson
@@ -14,11 +16,30 @@ final case class CommMessageHandlers(
   commManager: CommTargetManager,
   session: KernelSession,
   queueEc: ExecutionContext,
-  logCtx: LoggerContext
+  logCtx: LoggerContext,
+  isExecuting: IO[Boolean] = IO.pure(false)
 ) {
 
+  /** Comm messages can be processed while a cell is running (widget interactions, …). In that case,
+    * these don't publish busy / idle statuses, which would wrongly report the kernel as idle while
+    * the cell is still running.
+    */
+  private def handler[T: JsonValueCodec](messageType: MessageType[T])(
+    handle: (Message[T], Queue[IO, (Channel, RawMessage)]) => IO[Unit]
+  ): MessageHandler =
+    MessageHandler.blockingWithStatus(
+      Set(Channel.Requests),
+      messageType,
+      session,
+      queueEc,
+      logCtx,
+      _ => isExecuting.map(!_)
+    ) { (_, message, queue) =>
+      handle(message, queue)
+    }
+
   def commOpenHandler: MessageHandler =
-    MessageHandler.blocking(Channel.Requests, Comm.openType, session, queueEc, logCtx) {
+    handler(Comm.openType) {
       (message, queue) =>
         commManager.target(message.content.target_name) match {
           case None =>
@@ -43,7 +64,7 @@ final case class CommMessageHandlers(
     }
 
   def commMessageHandler: MessageHandler =
-    MessageHandler.blocking(Channel.Requests, Comm.messageType, session, queueEc, logCtx) {
+    handler(Comm.messageType) {
       (message, _) =>
         commManager.fromId(message.content.comm_id) match {
           case None => // FIXME Log error
@@ -59,7 +80,7 @@ final case class CommMessageHandlers(
     }
 
   def commCloseHandler: MessageHandler =
-    MessageHandler.blocking(Channel.Requests, Comm.closeType, session, queueEc, logCtx) {
+    handler(Comm.closeType) {
       (message, _) =>
         commManager.removeId(message.content.comm_id) match {
           case None => // FIXME Log error
@@ -70,7 +91,7 @@ final case class CommMessageHandlers(
     }
 
   def commInfoHandler: MessageHandler =
-    MessageHandler.blocking(Channel.Requests, CommInfo.requestType, session, queueEc, logCtx) {
+    handler(CommInfo.requestType) {
       (message, queue) =>
 
         val commsIO =
