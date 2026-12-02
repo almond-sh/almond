@@ -162,6 +162,8 @@ object Image extends Display.Builder[Array[Byte], Image] {
       try {
         conn = url.openConnection()
         conn.setConnectTimeout(5000) // allow users to tweak that?
+        // timeout of individual reads, so that a stalled server doesn't hang the cell forever
+        conn.setReadTimeout(30000)
         val b = TextDisplay.readFully(conn.getInputStream)
         val contentTypeOpt0 = conn match {
           case conn0: HttpURLConnection =>

@@ -75,6 +75,8 @@ object TextDisplay {
       try {
         conn = url.openConnection()
         conn.setConnectTimeout(5000) // allow users to tweak that?
+        // timeout of individual reads, so that a stalled server doesn't hang the cell forever
+        conn.setReadTimeout(30000)
         val b = readFully(conn.getInputStream)
         val charsetOpt0 = conn match {
           case conn0: HttpURLConnection =>
