@@ -1536,6 +1536,98 @@ object ScalaKernelTests extends TestSuite {
       }
       assert(kernelInfoStatuses.isEmpty)
     }
+
+    test("interrupt while a cell is running") {
+      implicit val sessionId: Dsl.SessionId = Dsl.SessionId()
+      val interruptMsgId                    = UUID.randomUUID().toString
+      requestWhileCellRunning(
+        Message(
+          Header(
+            msg_id = interruptMsgId,
+            username = "test",
+            session = sessionId.sessionId,
+            msg_type = Interrupt.requestType.messageType,
+            version = Some(Protocol.versionStr)
+          ),
+          Interrupt.Request
+        ).on(Channel.Control),
+        interruptMsgId,
+        Channel.Control,
+        Interrupt.replyType.messageType
+      )
+    }
+  }
+
+  /** Sends `request` while a cell is running, and checks that the kernel answers it without
+    * publishing busy / idle statuses for it, which would wrongly report the kernel as idle while
+    * the cell is still running.
+    */
+  private def requestWhileCellRunning(
+    request: (Channel, almond.channels.Message),
+    requestMsgId: String,
+    replyChannel: Channel,
+    replyType: String
+  )(implicit sessionId: Dsl.SessionId): Unit = {
+
+    val interpreter = new ScalaInterpreter(
+      params = interpreterParams,
+      logCtx = logCtx
+    )
+
+    val kernel = Kernel.create(interpreter, interpreterEc, threads, cancellablesEc, logCtx)
+      .unsafeRunTimedOrThrow(threads.ioRuntime)
+
+    val sleepMsgId = UUID.randomUUID().toString
+
+    // Only send the request once the cell is running
+    val latch0 = new java.util.concurrent.CountDownLatch(1)
+    latch = latch0
+
+    val input = Stream(
+      executeMessage(
+        "almond.ScalaKernelTests.latch.countDown(); Thread.sleep(3000L)",
+        sleepMsgId
+      )
+    ) ++
+      Stream.exec(IO.blocking(latch0.await())) ++
+      Stream(request)
+
+    def isExecuteReply(c: Channel, m: Message[RawJson]) =
+      c == Channel.Requests && m.header.msg_type == "execute_reply" &&
+      m.parent_header.exists(_.msg_id == sleepMsgId)
+    def isReply(c: Channel, m: Message[RawJson]) =
+      c == replyChannel && m.header.msg_type == replyType &&
+      m.parent_header.exists(_.msg_id == requestMsgId)
+
+    // Some requests (interrupt) can make the cell end before they're answered, so we wait for both
+    // replies
+    val remainingReplies = new java.util.concurrent.atomic.AtomicInteger(2)
+    val stopWhen: (Channel, Message[RawJson]) => IO[Boolean] =
+      (c, m) =>
+        IO {
+          (isExecuteReply(c, m) || isReply(c, m)) && remainingReplies.decrementAndGet() == 0
+        }
+
+    val streams = ClientStreams.create(input, stopWhen, ioRuntime = threads.ioRuntime)
+
+    kernel.run(streams.source, streams.sink, Nil)
+      .unsafeRunTimedOrThrow(threads.ioRuntime)
+
+    val fromKernel = streams.generatedMessages.toVector.collect {
+      case Left((c, m)) => (c, m)
+    }
+    assert(fromKernel.exists { case (c, m) => isReply(c, m) })
+    assert(fromKernel.exists { case (c, m) => isExecuteReply(c, m) })
+
+    val requestStatuses = fromKernel.collect {
+      case (Channel.Publish, m)
+          if m.header.msg_type == Status.messageType.messageType &&
+          m.parent_header.exists(_.msg_id == requestMsgId) =>
+        com.github.plokhotnyuk.jsoniter_scala.core
+          .readFromArray(m.content.value)(Status.codec)
+          .execution_state
+    }
+    assert(requestStatuses.isEmpty)
   }
 
   val evaluatorHookThreadLocal = ThreadLocal.withInitial(() => "")

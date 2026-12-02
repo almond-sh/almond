@@ -4,7 +4,7 @@ import almond.channels.{Channel, Message => RawMessage}
 import almond.interpreter.api.{CommHandler, DisplayData, ExecuteResult, OutputHandler}
 import almond.interpreter.comm.DefaultCommHandler
 import almond.interpreter.input.InputHandler
-import almond.interpreter.messagehandlers.MessageHandler.{blocking, blocking0, blockingWithStatus}
+import almond.interpreter.messagehandlers.MessageHandler.{blocking0, blockingWithStatus}
 import almond.interpreter.util.DisplayDataOps._
 import almond.interpreter.util.Uninterruptible
 import almond.interpreter.{IOInterpreter, IsCompleteResult, KernelSession, Message}
@@ -337,7 +337,16 @@ final case class InterpreterMessageHandlers(
     }
 
   def interruptHandler: MessageHandler =
-    blocking(Channel.Control, Interrupt.requestType, session, queueEc, logCtx) { (message, queue) =>
+    // Interrupt requests are typically sent while a cell is running. Like other requests, they
+    // don't publish busy / idle statuses in that case, which would wrongly report the kernel as idle.
+    blockingWithStatus(
+      Set(Channel.Control),
+      Interrupt.requestType,
+      session,
+      queueEc,
+      logCtx,
+      publishStatus = _ => isExecuting.map(!_)
+    ) { (_, message, queue) =>
 
       for {
         _ <- interpreter.interrupt
