@@ -17,10 +17,11 @@ import cats.effect.unsafe.IORuntime
 import cats.syntax.apply._
 import fs2.concurrent.SignallingRef
 
+import java.util.concurrent.ConcurrentLinkedQueue
 import java.util.concurrent.atomic.AtomicInteger
 
-import scala.collection.mutable.ListBuffer
 import scala.concurrent.ExecutionContext
+import scala.jdk.CollectionConverters._
 
 final case class InterpreterMessageHandlers(
   interpreter: IOInterpreter,
@@ -80,7 +81,8 @@ final case class InterpreterMessageHandlers(
     queue: Queue[IO, Either[Throwable, (Channel, RawMessage)]]
   ): IO[Unit] = {
 
-    val payloads = new ListBuffer[String]
+    // added to from the thread running user code, hence the concurrent collection
+    val payloads = new ConcurrentLinkedQueue[RawJson]
     val handler = new QueueOutputHandler(
       message,
       session,
@@ -91,9 +93,7 @@ final case class InterpreterMessageHandlers(
     )
 
     def payloadsAsJson(): List[RawJson] =
-      payloads.toList.map { str =>
-        readFromString(str)(RawJson.codec)
-      }
+      payloads.asScala.toList
 
     lazy val inputManagerOpt = inputHandlerOpt.map { h =>
       h.inputManager(message, (c, m) => queue.offer(Right((c, m))))
@@ -397,7 +397,7 @@ object InterpreterMessageHandlers {
     session: KernelSession,
     queue: Queue[IO, Either[Throwable, (Channel, RawMessage)]],
     commHandlerOpt: Option[CommHandler],
-    payloads: ListBuffer[String],
+    payloads: ConcurrentLinkedQueue[RawJson],
     ioRuntime: IORuntime
   ) extends OutputHandler {
 
@@ -455,8 +455,18 @@ object InterpreterMessageHandlers {
 
     def messageIdOpt: Option[String] = Some(message.header.msg_id)
 
-    def addPayload(payload: String): Unit =
-      payloads += payload
+    // Parsed right away, so that malformed payloads are reported to the code adding them, rather
+    // than making us fail to send the execute_reply later on
+    def addPayload(payload: String): Unit = {
+      import com.github.plokhotnyuk.jsoniter_scala.core.{JsonReaderException, readFromString}
+      val json =
+        try readFromString(payload)(RawJson.codec)
+        catch {
+          case e: JsonReaderException =>
+            throw new IllegalArgumentException(s"Malformed JSON payload: ${e.getMessage}", e)
+        }
+      payloads.add(json)
+    }
   }
 
 }
