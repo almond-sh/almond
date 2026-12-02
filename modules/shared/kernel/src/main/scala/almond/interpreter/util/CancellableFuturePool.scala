@@ -54,6 +54,15 @@ final class CancellableFuturePool(
     p.future
   }
 
+  /** Wraps an already computed value in a [[CancellableFuture]]
+    *
+    * `result` is evaluated by the caller, before this method is even called, so the returned future
+    * is pretty much already completed, and cancelling it has no effect in practice.
+    */
+  @deprecated(
+    "Evaluates result before being called, use lazyCancellableFuture instead",
+    "0.15.1"
+  )
   def cancellableFuture[T](result: T): CancellableFuture[T] = {
 
     @volatile var completionThreadOpt = Option.empty[Thread]
@@ -67,7 +76,12 @@ final class CancellableFuturePool(
 
     def cancel(): Unit =
       for (t <- completionThreadOpt)
-        t.stop()
+        // Thread#stop throws UnsupportedOperationException from Java 20 on
+        try t.stop()
+        catch {
+          case _: UnsupportedOperationException =>
+            t.interrupt()
+        }
 
     CancellableFuture(future(result0()), () => cancel())
   }
