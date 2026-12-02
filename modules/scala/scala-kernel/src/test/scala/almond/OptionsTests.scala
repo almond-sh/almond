@@ -37,5 +37,11 @@ object OptionsTests extends TestSuite {
       val expected = Map(Module.of("org", s"foo_$sbv") -> "1.0")
       assert(map == expected)
     }
+
+    test("auto-version of almond-spark follows --default-almond-spark-version") {
+      val map = Options(defaultAlmondSparkVersion = Some("1.2.3")).autoVersionsMap()
+      val res = map.get(Module.of("sh.almond", s"almond-spark_$sbv"))
+      assert(res == Some("1.2.3"))
+    }
   }
 }

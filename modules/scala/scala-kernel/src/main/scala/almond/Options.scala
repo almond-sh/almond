@@ -682,7 +682,7 @@ final case class Options(
     val default =
       if (defaultAutoVersions)
         Map(
-          Module.of("sh.almond", s"almond-spark_$sbv")     -> Properties.ammoniteSparkVersion,
+          Module.of("sh.almond", s"almond-spark_$sbv")     -> ammSparkVersion,
           Module.of("sh.almond", s"ammonite-spark_$sbv")   -> Properties.ammoniteSparkVersion,
           Module.of("sh.almond", s"json-api-jackson_$sbv") -> Properties.jsonApiJacksonVersion,
           Module.of("sh.almond", s"almond-scalapy_$sbv")   -> almondScalapyVersion,
