@@ -3,6 +3,7 @@ package almond.display
 import java.io.{ByteArrayOutputStream, InputStream}
 import java.net.{HttpURLConnection, URL, URLConnection}
 import java.nio.charset.{Charset, StandardCharsets}
+import java.util.Locale
 
 import scala.util.Try
 
@@ -55,6 +56,18 @@ object TextDisplay {
     buffer.toByteArray
   }
 
+  // Content-Type header values look like "text/html; charset=utf-8", and may lack a charset
+  // parameter, quote its value, or have a charset name that's invalid or unsupported here
+  private[almond] def charsetFromContentType(contentType: String): Option[Charset] =
+    contentType
+      .split(';')
+      .iterator
+      .drop(1)
+      .map(_.trim)
+      .find(_.toLowerCase(Locale.ROOT).startsWith("charset="))
+      .map(_.drop("charset=".length).trim.stripPrefix("\"").stripSuffix("\""))
+      .flatMap(name => Try(Charset.forName(name)).toOption)
+
   def urlContent(url: URL): String = {
 
     var conn: URLConnection = null
@@ -65,14 +78,7 @@ object TextDisplay {
         val b = readFully(conn.getInputStream)
         val charsetOpt0 = conn match {
           case conn0: HttpURLConnection =>
-            conn0
-              .getContentType
-              .split(';')
-              .map(_.trim)
-              .find(_.startsWith("charset="))
-              .map(_.stripPrefix("charset="))
-              .filter(Charset.isSupported)
-              .map(Charset.forName)
+            Option(conn0.getContentType).flatMap(charsetFromContentType)
           case _ =>
             None
         }
