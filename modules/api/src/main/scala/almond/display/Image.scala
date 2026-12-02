@@ -3,7 +3,7 @@ package almond.display
 import java.awt.image.RenderedImage
 import java.io.{ByteArrayInputStream, ByteArrayOutputStream, IOException}
 import java.net.{HttpURLConnection, URL, URLConnection}
-import java.util.Base64
+import java.util.{Base64, Locale}
 
 import javax.imageio.ImageIO
 
@@ -165,7 +165,10 @@ object Image extends Display.Builder[Array[Byte], Image] {
         val b = TextDisplay.readFully(conn.getInputStream)
         val contentTypeOpt0 = conn match {
           case conn0: HttpURLConnection =>
+            // keep only the media type, dropping parameters ("image/png; foo=bar" -> "image/png")
             Option(conn0.getContentType)
+              .map(_.takeWhile(_ != ';').trim.toLowerCase(Locale.ROOT))
+              .filter(_.nonEmpty)
           case _ =>
             None
         }

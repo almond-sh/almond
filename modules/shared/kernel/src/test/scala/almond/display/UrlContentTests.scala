@@ -59,5 +59,31 @@ object UrlContentTests extends TestSuite {
         assert(res == text)
       }
     }
+
+    test("Image") {
+      // 1x1 GIF
+      val gif = java.util.Base64.getDecoder.decode(
+        "R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw=="
+      )
+
+      def data(contentType: Option[String]): Map[String, String] =
+        withServer(contentType, gif)(url => Image.from(url).withEmbed().data())
+
+      val expected = Map("image/gif" -> java.util.Base64.getEncoder.encodeToString(gif))
+
+      test("content type") {
+        assert(data(Some("image/gif")) == expected)
+      }
+      test("content type with parameters") {
+        assert(data(Some("Image/GIF; charset=binary")) == expected)
+      }
+      test("no content type") {
+        assert(data(None) == expected)
+      }
+      test("unsupported content type") {
+        val ex = assertThrows[java.io.IOException](data(Some("image/svg+xml")))
+        assert(ex.getMessage.contains("image/svg+xml"))
+      }
+    }
   }
 }
