@@ -38,7 +38,7 @@ class FunctionInputStream(internalCharset: Charset, f: => Option[String]) extend
 
   def read(): Int =
     maybeFetchNewBuffer()
-      .fold(-1)(_.get())
+      .fold(-1)(_.get() & 0xff)
 
   override def read(b: Array[Byte], off: Int, len: Int): Int =
     // InputStream.read does these 3 checks upfront too
