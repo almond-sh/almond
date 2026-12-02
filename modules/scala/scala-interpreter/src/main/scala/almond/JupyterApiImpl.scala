@@ -120,22 +120,27 @@ final class JupyterApiImpl(
     }
   }
 
+  // accessed from cells, and from the thread handling interrupts (runPostInterruptHooks)
   private val postInterruptHooks0 = new mutable.ListBuffer[(String, Any => Any)]
   def addPostInterruptHook(name: String, hook: Any => Any): Boolean =
-    !postInterruptHooks0.map(_._1).contains(name) && {
-      postInterruptHooks0.append((name, hook))
-      true
+    postInterruptHooks0.synchronized {
+      !postInterruptHooks0.map(_._1).contains(name) && {
+        postInterruptHooks0.append((name, hook))
+        true
+      }
     }
-  def removePostInterruptHook(name: String): Boolean = {
-    val idx = postInterruptHooks0.map(_._1).indexOf(name)
-    idx >= 0 && {
-      postInterruptHooks0.remove(idx)
-      true
+  def removePostInterruptHook(name: String): Boolean =
+    postInterruptHooks0.synchronized {
+      val idx = postInterruptHooks0.map(_._1).indexOf(name)
+      idx >= 0 && {
+        postInterruptHooks0.remove(idx)
+        true
+      }
     }
-  }
-  def postInterruptHooks(): Seq[(String, Any => Any)] = postInterruptHooks0.toList
+  def postInterruptHooks(): Seq[(String, Any => Any)] =
+    postInterruptHooks0.synchronized(postInterruptHooks0.toList)
   def runPostInterruptHooks(): Unit =
-    try Function.chain(postInterruptHooks0.map(_._2)).apply(())
+    try Function.chain(postInterruptHooks().map(_._2)).apply(())
     catch {
       case NonFatal(e) =>
         log.warn("Caught exception while running post-interrupt hooks", e)
