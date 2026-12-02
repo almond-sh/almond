@@ -2,7 +2,7 @@ package almond
 
 import java.io.{File, FileOutputStream, PrintStream}
 
-import almond.amm.AmmInterpreter
+import almond.amm.{AlmondCompilerLifecycleManager, AmmInterpreter}
 import almond.api.JupyterApi
 import almond.channels.relay.{RelayConnection, RelayFile}
 import almond.channels.zeromq.ZeromqThreads
@@ -296,7 +296,7 @@ object ScalaKernel extends CaseApp[Options] {
           threads.kernelThreads.queueEc,
           logCtx,
           session,
-          Scalafmt.defaultDialectFor(interpreter.ammInterp.compilerBuilder.scalaVersion)
+          Scalafmt.defaultDialectFor(AlmondCompilerLifecycleManager.compilerVersion)
         )
         scalafmt.messageHandler
       }
