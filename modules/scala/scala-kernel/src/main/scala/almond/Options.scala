@@ -586,8 +586,10 @@ final case class Options(
       sv.split('.').head
   }
 
+  // Not scala.util.Properties.versionNumberString, that's the version of the Scala library,
+  // like 2.13.x for Scala 3 versions earlier than 3.8
   private lazy val scalaParams =
-    ScalaParameters(scala.util.Properties.versionNumberString)
+    ScalaParameters(almond.amm.AlmondCompilerLifecycleManager.compilerVersion)
 
   /** The configuration of an inline-configuration dependency (like `org:name:version:config`).
     *
