@@ -205,7 +205,9 @@ final class ZeromqSocketImpl(
         IO.unit
     }
 
-    val t = IO {
+    // IO.defer rather than IO, so that connecting / binding and subscribing run on ec too
+    // (evalOn only applies to the IO it's called on, not to the ones it returns)
+    val t = IO.defer {
       if (opened)
         IO.pure(pickedRandomPort)
       else
@@ -216,7 +218,7 @@ final class ZeromqSocketImpl(
     }
 
     delayedCondition(!closed, "Channel is closed")(
-      t.evalOn(ec).flatMap(t0 => t0)
+      t.evalOn(ec)
     )
   }
 
