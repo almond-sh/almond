@@ -74,6 +74,11 @@ final class CaptureImpl(
       }
     }
     finally {
+      // PrintStream auto-flushing doesn't flush bytes written one by one with write(Int)
+      // (unless they're new lines), so we flush here what may remain, so that it doesn't
+      // get lost or end up in the output of the next block
+      out.flush()
+      err.flush()
       out0 = null
       err0 = null
     }
