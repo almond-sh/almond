@@ -1054,6 +1054,38 @@ object ScalaInterpreterTests extends TestSuite {
         assert(text.contains(""""varType":"(x : Int, y : String)""""))
       }
     }
+    test("futures outside of cell results") {
+      // With background variable updates, futures in cell results are rendered as placeholders,
+      // that get updated upon completion. Elsewhere, they should be printed as-is.
+      val interpreter = new ScalaInterpreter(
+        params = interpreterParams.copy(
+          updateBackgroundVariablesEcOpt = Some(new almond.util.SequentialExecutionContext)
+        ),
+        logCtx = logCtx
+      )
+      def texts(outputHandler: MockOutputHandler): Seq[String] =
+        outputHandler.displayed()
+          .map(_.detailedData.get("text/plain").flatMap(_.asString).getOrElse(""))
+
+      val initCode = "_root_.almond.api.JupyterAPIHolder.value.VariableInspector.init()"
+      assert(interpreter.execute(initCode).success)
+      assert(interpreter.execute("val f = scala.concurrent.Future.successful(2)").success)
+
+      val dictListCode  = "_root_.almond.api.JupyterAPIHolder.value.VariableInspector.dictList()"
+      val outputHandler = new MockOutputHandler
+      assert(interpreter.execute(dictListCode, outputHandler = Some(outputHandler)).success)
+      val Seq(list) = texts(outputHandler)
+      assert(list.contains(
+        """"varName":"f","varSize":"","varShape":"","varContent":"Future(Success(2))""""
+      ))
+
+      assert(interpreter.execute(
+        "PrettyPrint(f).display()",
+        outputHandler = Some(outputHandler)
+      ).success)
+      val Seq(prettyPrinted) = texts(outputHandler)
+      assert(prettyPrinted == "Future(Success(2))")
+    }
 
     test("shutdown") {
       test("without any execution") {

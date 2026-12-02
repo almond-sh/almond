@@ -1,6 +1,7 @@
 package almond.internals
 
 import almond.api.JupyterApi
+import almond.api.internal.UpdatableFutures
 import ammonite.repl.api.ReplAPI
 
 import scala.concurrent.{ExecutionContext, Future}
@@ -18,7 +19,8 @@ object UpdatableFuture {
       val p = previous()
       p.copy(
         additionalHandlers = p.additionalHandlers.orElse {
-          case f: Future[_] =>
+          // Placeholders only get replaced in cell results, see UpdatableFutures
+          case f: Future[_] if UpdatableFutures.placeholdersEnabled =>
             implicit val ec0 = ec
 
             val messageColor = Some(p.colorLiteral)

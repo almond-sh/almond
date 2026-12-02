@@ -1,6 +1,7 @@
 package almond.display
 
 import almond.api.FullJupyterApi
+import almond.api.internal.UpdatableFutures
 import ammonite.repl.api.ReplAPI
 import ammonite.util.Ref
 import pprint.PPrinter
@@ -32,10 +33,13 @@ final class PrettyPrint private (
     copy(fadeIn = fadeInOpt)
 
   private def text: String =
-    pprinter().tokenize(
-      value,
-      height = pprinter().defaultHeight
-    ).map(_.render).mkString
+    // The placeholders of futures would only be replaced in cell results, not here
+    UpdatableFutures.withoutPlaceholders {
+      pprinter().tokenize(
+        value,
+        height = pprinter().defaultHeight
+      ).map(_.render).mkString
+    }
 
   private def fadeIn0 = fadeIn.exists(identity)
 
