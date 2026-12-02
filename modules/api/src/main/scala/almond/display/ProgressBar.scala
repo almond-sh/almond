@@ -59,13 +59,13 @@ final class ProgressBar private (
 
     val bar = progress match {
       case None =>
-        val ellipsis       = (total - 2).min(3).max(0)
-        val remaining      = (total - 2 - ellipsis).max(0)
+        val ellipsis       = (textWidth - 2).min(3).max(0)
+        val remaining      = (textWidth - 2 - ellipsis).max(0)
         val remainingLeft  = remaining / 2
         val remainingRight = remaining - remainingLeft
         "[" + (" " * remainingLeft) + ("." * ellipsis) + (" " * remainingRight) + "]"
       case Some(p) =>
-        val remaining = (total - 2).max(0)
+        val remaining = (textWidth - 2).max(0)
         val filled    = ((p * remaining) / total).max(0)
         val empty     = (remaining - filled).max(0)
         "[" + ("#" * filled) + (" " * empty) + "]"
