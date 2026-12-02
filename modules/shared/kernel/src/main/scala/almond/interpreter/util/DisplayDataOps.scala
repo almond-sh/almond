@@ -3,7 +3,7 @@ package almond.interpreter.util
 import java.nio.charset.StandardCharsets
 
 import almond.interpreter.api.DisplayData
-import almond.protocol.Codecs.{stringCodec, unitCodec}
+import almond.protocol.Codecs.stringCodec
 import almond.protocol.RawJson
 
 import scala.collection.immutable.ListMap
@@ -43,7 +43,7 @@ object DisplayDataOps {
   import com.github.plokhotnyuk.jsoniter_scala.core._
 
   private def isJson(s: String): Boolean =
-    Try(readFromString(s)(unitCodec)).isSuccess
+    Try(readFromString(s)(RawJson.codec)).isSuccess
 
   private def asJsonString(s: String): Array[Byte] =
     writeToArray(s)(stringCodec)
