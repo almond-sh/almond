@@ -141,7 +141,8 @@ object LauncherParameters {
         jvm = params.jvm,
         javaOptions = params.javaOptions,
         scala = params.scala,
-        javaCmd = params.javaCmd
+        javaCmd = params.javaCmd,
+        kernelOptions = params.kernelOptions
       )
   }
 
