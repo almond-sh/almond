@@ -43,5 +43,21 @@ object OptionsTests extends TestSuite {
       val res = map.get(Module.of("sh.almond", s"almond-spark_$sbv"))
       assert(res == Some("1.2.3"))
     }
+
+    test("malformed force property") {
+      val ex = assertThrows[RuntimeException] {
+        Options(forceProperty = List("foo")).forceProperties()
+      }
+      assert(ex.getMessage == "Malformed --force-property argument 'foo' (expected key=value)")
+    }
+
+    test("malformed link") {
+      val ex = assertThrows[RuntimeException] {
+        Options(link = List("https://foo.com")).extraLinks()
+      }
+      assert(
+        ex.getMessage == "Malformed --link argument 'https://foo.com' (expected url|description)"
+      )
+    }
   }
 }

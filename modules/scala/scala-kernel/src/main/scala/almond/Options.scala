@@ -720,12 +720,13 @@ final case class Options(
   def forceProperties(): Map[String, String] =
     forceProperty
       .filter(_.nonEmpty)
-      .map(_.split("=", 2))
-      .map {
-        case Array(k, v) =>
-          k -> v
-        case other =>
-          sys.error(s"Malformed link: $other")
+      .map { s =>
+        s.split("=", 2) match {
+          case Array(k, v) =>
+            k -> v
+          case _ =>
+            sys.error(s"Malformed --force-property argument '$s' (expected key=value)")
+        }
       }
       .toMap
 
@@ -742,12 +743,13 @@ final case class Options(
 
   def extraLinks(): Seq[KernelInfo.Link] =
     link
-      .map(_.split(Pattern.quote("|"), 2))
-      .map {
-        case Array(url, desc) =>
-          KernelInfo.Link(desc, url)
-        case other =>
-          sys.error(s"Malformed link: $other")
+      .map { s =>
+        s.split(Pattern.quote("|"), 2) match {
+          case Array(url, desc) =>
+            KernelInfo.Link(desc, url)
+          case _ =>
+            sys.error(s"Malformed --link argument '$s' (expected url|description)")
+        }
       }
 
   def predefFiles(): Seq[Path] =
