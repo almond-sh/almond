@@ -632,6 +632,41 @@ object KernelTests extends TestSuite {
       assert(replyCounts == expectedReplyCounts)
     }
 
+    test("execute_result metadata") {
+
+      val sessionId  = UUID.randomUUID().toString
+      val exitHeader = Header.random("test", Execute.requestType, sessionId)
+
+      val stopWhen: (Channel, Message[RawJson]) => IO[Boolean] =
+        (_, m) =>
+          IO.pure(
+            m.header.msg_type == "execute_reply" &&
+            m.parent_header.exists(_.msg_id == exitHeader.msg_id)
+          )
+
+      val input = Stream(
+        Message(
+          exitHeader,
+          Execute.Request("echo-with-metadata:foo")
+        ).on(Channel.Requests)
+      )
+
+      val streams = ClientStreams.create(input, stopWhen, ioRuntime = threads.ioRuntime)
+
+      val t = Kernel.create(new TestInterpreter, interpreterEc, threads, cancellablesEc, logCtx)
+        .flatMap(_.run(streams.source, streams.sink, Nil))
+
+      val res = t.unsafeRunTimed(10.seconds)(threads.ioRuntime)
+      assert(res.nonEmpty)
+
+      val executeResult = streams.singleReply(Channel.Publish, Execute.resultType)
+      val metadata = executeResult.content.metadata.map {
+        case (k, v) => k -> new String(v.value, StandardCharsets.UTF_8)
+      }
+      val expectedMetadata = Map("text/plain" -> """{"a": 2}""")
+      assert(metadata == expectedMetadata)
+    }
+
     test("history request") {
 
       val stopWhen: (Channel, Message[RawJson]) => IO[Boolean] =

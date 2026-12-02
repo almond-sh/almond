@@ -158,7 +158,7 @@ final case class InterpreterMessageHandlers(
           val result = Execute.Result(
             countAfter,
             v.data.jsonData,
-            Map.empty,
+            v.data.jsonMetadata,
             transient = Execute.DisplayData.Transient(v.data.idOpt)
           )
           message
