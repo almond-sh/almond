@@ -34,6 +34,12 @@ final class RelayServer private (serverSocket: ServerSocket, key: Array[Byte])
     * Peers that don't send the right key within `handshakeTimeout` are disconnected. Handshakes run
     * concurrently, so that peers that don't send anything don't delay the kernel.
     *
+    * At most `maxPendingHandshakes` handshakes run at once: beyond that, the oldest pending one is
+    * dropped, so that other local users opening many connections can't make us start an unbounded
+    * number of threads. The kernel sends its key as soon as it's connected, so its handshake is
+    * never pending for long, and dropping the oldest handshakes rather than refusing new
+    * connections ensures peers holding connections open can't prevent the kernel from connecting.
+    *
     * @param keepWaiting
     *   called regularly, accepting stops when it returns false (when the kernel exited, typically)
     * @return
@@ -41,12 +47,28 @@ final class RelayServer private (serverSocket: ServerSocket, key: Array[Byte])
     */
   def accept(
     keepWaiting: () => Boolean,
-    handshakeTimeout: FiniteDuration = 30.seconds
+    handshakeTimeout: FiniteDuration = 30.seconds,
+    maxPendingHandshakes: Int = 16
   ): Option[Socket] = {
 
     val accepted = new AtomicReference[Socket]
+    // guarded by itself
+    val pending = new java.util.ArrayDeque[Socket]
+
+    def closeQuietly(socket: Socket): Unit =
+      try socket.close()
+      catch {
+        case NonFatal(_) =>
+      }
 
     def handshake(socket: Socket): Unit = {
+      val evicted = pending.synchronized {
+        pending.addLast(socket)
+        if (pending.size > maxPendingHandshakes) Some(pending.removeFirst())
+        else None
+      }
+      // makes its handshake thread exit (reading from a closed socket throws)
+      evicted.foreach(closeQuietly)
       val t = new Thread("almond-relay-handshake") {
         setDaemon(true)
         override def run(): Unit =
@@ -55,7 +77,12 @@ final class RelayServer private (serverSocket: ServerSocket, key: Array[Byte])
             val received = new Array[Byte](key.length)
             // not buffering, so that we don't read anything past the key
             new DataInputStream(socket.getInputStream).readFully(received)
-            if (MessageDigest.isEqual(received, key) && accepted.compareAndSet(null, socket)) {
+            // false if the socket was evicted meanwhile
+            val wasPending = pending.synchronized(pending.remove(socket))
+            if (
+              wasPending && MessageDigest.isEqual(received, key) &&
+              accepted.compareAndSet(null, socket)
+            ) {
               socket.setSoTimeout(0)
               // wakes up the accept loop
               serverSocket.close()
@@ -67,6 +94,8 @@ final class RelayServer private (serverSocket: ServerSocket, key: Array[Byte])
             case NonFatal(_) =>
               socket.close()
           }
+          finally
+            pending.synchronized(pending.remove(socket))
       }
       t.start()
     }
@@ -82,8 +111,16 @@ final class RelayServer private (serverSocket: ServerSocket, key: Array[Byte])
     try
       while (accepted.get() == null && !serverSocket.isClosed && keepWaiting())
         acceptOnce()
-    finally
+    finally {
       close()
+      // don't leave the threads of handshakes still pending around
+      val remaining = pending.synchronized {
+        val l = pending.toArray(new Array[Socket](0)).toList
+        pending.clear()
+        l
+      }
+      remaining.foreach(closeQuietly)
+    }
 
     Option(accepted.get())
   }

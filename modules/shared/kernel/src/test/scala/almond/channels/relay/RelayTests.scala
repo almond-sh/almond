@@ -76,6 +76,40 @@ object RelayTests extends TestSuite {
       assert(kernelConn.tryRead(Channel.channels, 1.second).unsafeRunSync() == Some(Left(())))
     }
 
+    test("bounded pending handshakes") {
+      val server    = RelayServer.create()
+      val relayFile = server.relayFile
+
+      val accepting = scala.concurrent.Future(
+        server.accept(() => true, maxPendingHandshakes = 2)
+      )(scala.concurrent.ExecutionContext.global)
+
+      def silentPeer() = {
+        val s = new Socket(InetAddress.getLoopbackAddress, relayFile.port)
+        s.setSoTimeout(10000)
+        s
+      }
+
+      // the third pending handshake evicts the first one
+      val first = silentPeer()
+      Thread.sleep(200L)
+      val others = Seq.fill(2)(silentPeer())
+      assert(first.getInputStream.read() == -1)
+
+      // peers holding connections open don't prevent the kernel from connecting
+      val kernelConn = RelayConnection.connect(relayFile).unsafeRunSync()
+      val socket = scala.concurrent.Await.result(accepting, 10.seconds)
+        .getOrElse(sys.error("No kernel connected"))
+
+      // handshakes still pending are dropped once the kernel connected
+      for (peer <- others)
+        assert(peer.getInputStream.read() == -1)
+
+      (first +: others).foreach(_.close())
+      socket.close()
+      kernelConn.close(partial = false, lingerDuration = 1.second).unsafeRunSync()
+    }
+
     test("stop waiting") {
       val server = RelayServer.create()
       val res    = server.accept(() => false)
