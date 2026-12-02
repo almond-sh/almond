@@ -33,16 +33,7 @@ trait VariableInspectorApiImpl extends JupyterApi {
     classTagT: ClassTag[T]
   ): Unit =
     if (variableInspectorEnabled() && classTagT != classTag[Unit]) {
-      val strValue = strValueOpt.getOrElse {
-        variableInspectorImplPPrinter()
-          .tokenize(
-            value,
-            height = 1,
-            initialOffset = 0
-          )
-          .map(_.render)
-          .mkString
-      }
+      // Values are only pretty-printed when the variables are listed, in variableInspectorDictList
       val variable = Variable(name, () => strValueOpt.toLeft(value), tprint)
       variables.add(variable)
     }
