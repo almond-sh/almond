@@ -855,6 +855,71 @@ object ScalaKernelTests extends TestSuite {
         )
     }
 
+    test("toree AddDeps repository") {
+
+      val repoDir = os.temp.dir(prefix = "almond-toree-adddeps-repo")
+      def removeRepoDir(): Unit =
+        try os.remove.all(repoDir)
+        catch {
+          // the interpreter class loader keeps the JAR open, so Windows can't delete it
+          case _: java.nio.file.FileSystemException if scala.util.Properties.isWin =>
+        }
+      val resourceName = "almond-toree-adddeps-test.txt"
+
+      try {
+        val baseDir = repoDir / "almond" / "test" / "toree-adddeps-test" / "0.1"
+        os.makeDir.all(baseDir)
+        os.write(
+          baseDir / "toree-adddeps-test-0.1.pom",
+          """<?xml version="1.0" encoding="UTF-8"?>
+            |<project>
+            |  <modelVersion>4.0.0</modelVersion>
+            |  <groupId>almond.test</groupId>
+            |  <artifactId>toree-adddeps-test</artifactId>
+            |  <version>0.1</version>
+            |</project>
+            |""".stripMargin
+        )
+        val jarContent = {
+          val baos = new ByteArrayOutputStream
+          val zos  = new java.util.zip.ZipOutputStream(baos)
+          zos.putNextEntry(new java.util.zip.ZipEntry(resourceName))
+          zos.write("foo".getBytes(StandardCharsets.UTF_8))
+          zos.closeEntry()
+          zos.close()
+          baos.toByteArray
+        }
+        os.write(baseDir / "toree-adddeps-test-0.1.jar", jarContent)
+
+        val interpreter = new ScalaInterpreter(
+          params = interpreterParams.copy(
+            toreeMagics = true
+          ),
+          logCtx = logCtx
+        )
+
+        val kernel = Kernel.create(interpreter, interpreterEc, threads, cancellablesEc, logCtx)
+          .unsafeRunTimedOrThrow(threads.ioRuntime)
+
+        implicit val sessionId: Dsl.SessionId = Dsl.SessionId()
+
+        val repo = repoDir.toNIO.toUri.toASCIIString
+        kernel.execute(
+          s"%AddDeps almond.test toree-adddeps-test 0.1 --repository $repo",
+          // Ammonite echoes the import $repo, with the backquoted repository blanked out
+          "import $repo.$" + " " * (repo.length + 1) +
+            (if (scalaVersion.startsWith("2.")) "; " else ";"),
+          ignoreStreams =
+            true // ignoring coursier messages (that it prints when downloading things)
+        )
+        kernel.execute(
+          s"""val found = getClass.getClassLoader.getResource("$resourceName") != null""",
+          "found: Boolean = true"
+        )
+      }
+      finally removeRepoDir()
+    }
+
     test("toree AddJar file") {
       implicit val sessionId: Dsl.SessionId = Dsl.SessionId()
       almond.integration.Tests.toreeAddJarFile(scalaVersion, sameCell = false)

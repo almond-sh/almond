@@ -19,9 +19,10 @@ object LineMagicHandlers {
     def handle(name: String, values: Seq[String]): Either[JupyterApi.ExecuteHookResult, String] =
       values match {
         case Seq(org, name, ver, other @ _*) =>
-          val params     = parseParams(other.toList, Params())
-          val depSuffix  = if (params.transitive) "" else ",intransitive"
-          val repoSuffix = params.repositories.map(repo => s"; import $$repo.`$repo`").mkString
+          val params    = parseParams(other.toList, Params())
+          val depSuffix = if (params.transitive) "" else ",intransitive"
+          // repositories need to be added before the dependency is resolved
+          val repoPrefix = params.repositories.map(repo => s"import $$repo.`$repo`; ").mkString
 
           if (params.trace)
             System.err.println(s"Warning: ignoring unsupported %AddDeps argument --trace")
@@ -32,7 +33,7 @@ object LineMagicHandlers {
               s"Warning: ignoring unsupported %AddDeps argument --abort-on-resolution-errors"
             )
 
-          Right(s"import $$ivy.`$org:$name:$ver$depSuffix`$repoSuffix")
+          Right(s"${repoPrefix}import $$ivy.`$org:$name:$ver$depSuffix`")
         case _ =>
           System.err.println(
             s"Warning: ignoring malformed %AddDeps Toree magic (expected '%AddDeps org name version [optional-arguments*]')"
