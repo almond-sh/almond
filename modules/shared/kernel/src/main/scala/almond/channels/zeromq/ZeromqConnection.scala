@@ -28,6 +28,7 @@ import zmq.ZError
 
 import scala.concurrent.Promise
 import scala.concurrent.duration.{Deadline, Duration, DurationInt, FiniteDuration}
+import scala.util.control.NonFatal
 
 final class ZeromqConnection(
   params: ConnectionParameters,
@@ -161,13 +162,17 @@ final class ZeromqConnection(
     for (socket <- Seq(requests0, control0, publish0, stdin0))
       socket.channel.setSelectorChooser(ReusePort.selectorChooser)
 
-  private val heartBeatPortPromiseAndUri = {
+  // URI to bind the heartbeat socket to, without port, if we pick a random port for it
+  private val heartBeatRandomPortUriOpt = {
     lazy val parsedUri = new URI(params.heartbeatUri)
     if (bind && bindToRandomPorts && parsedUri.getPort <= 0)
-      Some((Promise[Int](), ZeromqSocketImpl.removePort(parsedUri).toASCIIString))
+      Some(ZeromqSocketImpl.removePort(parsedUri).toASCIIString)
     else
       None
   }
+  // completed by the heartbeat thread once its socket is bound (with the port it picked, if any),
+  // or failed if it couldn't be bound, so that open can wait for it and report errors
+  private val heartBeatBound = Promise[Option[Int]]()
   private val heartBeatThreadOpt: Option[Thread] =
     if (bind)
       Some(
@@ -181,30 +186,44 @@ final class ZeromqConnection(
               case _: ClosedByInterruptException                                                  =>
             }
 
-            val heartbeat = threads.context.socket(repReq)
+            var heartbeat: ZMQ.Socket = null
 
-            heartbeat.setLinger(1000)
-            if (threads.reusePort)
-              heartbeat.setSelectorChooser(ReusePort.selectorChooser)
-            for (size <- threads.maxMessageSize)
-              heartbeat.setMaxMsgSize(size)
-            heartBeatPortPromiseAndUri match {
-              case Some((promise, uri0)) =>
-                val port = ZeromqSocketImpl.bindToRandomPort(heartbeat, uri0)
-                promise.success(port)
-              case None =>
-                heartbeat.bind(params.heartbeatUri)
-            }
+            try {
+              heartbeat = threads.context.socket(repReq)
 
-            try
+              heartbeat.setLinger(1000)
+              if (threads.reusePort)
+                heartbeat.setSelectorChooser(ReusePort.selectorChooser)
+              for (size <- threads.maxMessageSize)
+                heartbeat.setMaxMsgSize(size)
+              val portOpt = heartBeatRandomPortUriOpt match {
+                case Some(uri0) =>
+                  Some(ZeromqSocketImpl.bindToRandomPort(heartbeat, uri0))
+                case None =>
+                  if (!heartbeat.bind(params.heartbeatUri))
+                    throw new Exception(s"Cannot bind heartbeat channel ${params.heartbeatUri}")
+                  None
+              }
+              heartBeatBound.success(portOpt)
+
               while (true) {
                 val msg = heartbeat.recv()
                 heartbeat.send(msg) // FIXME Ignoring return value, that indicates success or not
               }
-            catch ignoreExceptions
-            finally
-              try heartbeat.close()
-              catch ignoreExceptions
+            }
+            catch {
+              // errors happening before the socket is bound are reported to open
+              case NonFatal(e) if heartBeatBound.tryFailure(e) =>
+              case e if ignoreExceptions.isDefinedAt(e)        =>
+            }
+            finally {
+              heartBeatBound.tryFailure(
+                new Exception(s"Heartbeat thread exited before binding ${params.heartbeatUri}")
+              )
+              if (heartbeat != null)
+                try heartbeat.close()
+                catch ignoreExceptions
+            }
           }
         }
       )
@@ -446,12 +465,12 @@ final class ZeromqConnection(
       }
     }.evalOn(threads.selectorOpenCloseEces)
 
-    val maybeHeartBeatPort = heartBeatPortPromiseAndUri match {
-      case Some((promise, _)) =>
-        IO.fromFuture(IO.pure(promise.future)).map(port => Seq(None -> port))
-      case None =>
-        IO.pure(Nil)
-    }
+    // waits for the heartbeat socket to be bound, and gets its port if it was picked randomly
+    val maybeHeartBeatPort =
+      if (heartBeatThreadOpt.isEmpty) IO.pure(Nil)
+      else
+        IO.fromFuture(IO.pure(heartBeatBound.future))
+          .map(portOpt => portOpt.toSeq.map(port => None -> port))
 
     for {
       _          <- log0
