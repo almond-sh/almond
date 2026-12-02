@@ -2,7 +2,7 @@ package almond.internals
 
 import java.io.{OutputStream, PrintStream}
 import java.nio.{Buffer, ByteBuffer, CharBuffer}
-import java.nio.charset.{Charset, CoderResult}
+import java.nio.charset.{Charset, CodingErrorAction, CoderResult}
 
 class FunctionOutputStream(
   inputBufferSize: Int,
@@ -13,7 +13,13 @@ class FunctionOutputStream(
 
   // not thread-safe
 
-  private val decoder = internalCharset.newDecoder()
+  // Replace invalid input rather than reporting it: reporting would throw without consuming
+  // the faulty bytes, so that every subsequent flush would throw too, and the stream would
+  // be stuck for good
+  private val decoder = internalCharset
+    .newDecoder()
+    .onMalformedInput(CodingErrorAction.REPLACE)
+    .onUnmappableCharacter(CodingErrorAction.REPLACE)
 
   private val inArray  = Array.ofDim[Byte](inputBufferSize)
   private val outArray = Array.ofDim[Char](outputBufferSize)
