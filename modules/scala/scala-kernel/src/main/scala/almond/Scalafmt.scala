@@ -114,8 +114,22 @@ final class Scalafmt(
       rawResult.stripSuffix("\n")
 
   def messageHandler: MessageHandler =
-    MessageHandler.blocking(Channel.Requests, Format.requestType, kernelSession, queueEc, logCtx) {
-      (msg, queue) =>
+    messageHandler(IO.pure(false))
+
+  /** @param isExecuting
+    *   whether a cell is running - no busy / idle statuses are published if so, as these would
+    *   wrongly report the kernel as idle while the cell is still running
+    */
+  def messageHandler(isExecuting: IO[Boolean]): MessageHandler =
+    MessageHandler.blockingWithStatus(
+      Set(Channel.Requests),
+      Format.requestType,
+      kernelSession,
+      queueEc,
+      logCtx,
+      _ => isExecuting.map(!_)
+    ) {
+      (_, msg, queue) =>
         log.info(s"format message: $msg")
         def response(key: String, code: String, formatted: Either[String, String]) =
           msg

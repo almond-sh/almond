@@ -669,7 +669,7 @@ object Launcher extends CaseApp[LauncherOptions] {
           kernelThreads,
           cancellablesEc,
           logCtx,
-          MessageHandler.empty,
+          _ => MessageHandler.empty,
           Set.empty,
           session
         )

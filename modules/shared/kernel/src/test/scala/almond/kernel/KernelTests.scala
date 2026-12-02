@@ -166,7 +166,7 @@ object KernelTests extends TestSuite {
           threads,
           cancellablesEc,
           logCtx,
-          MessageHandler.empty,
+          _ => MessageHandler.empty,
           Set.empty,
           kernelSession
         )
@@ -256,7 +256,7 @@ object KernelTests extends TestSuite {
           threads,
           cancellablesEc,
           logCtx,
-          blockingHandler,
+          _ => blockingHandler,
           Set.empty,
           KernelSession.create()
         )

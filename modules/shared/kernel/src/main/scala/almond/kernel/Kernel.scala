@@ -45,7 +45,7 @@ final case class Kernel(
   inputHandler: InputHandler,
   kernelThreads: KernelThreads,
   logCtx: LoggerContext,
-  extraHandler: MessageHandler,
+  extraHandler: IO[Boolean] => MessageHandler,
   noExecuteInputFor: Set[String]
 ) {
 
@@ -115,7 +115,7 @@ final case class Kernel(
         .orElse(interpreterMessageHandler.otherHandlers)
         .orElse(debugMessageHandler)
         .orElse(commMessageHandler)
-        .orElse(extraHandler)
+        .orElse(extraHandler(interpreterMessageHandler.isExecuting))
 
       // for w/e reason, these seem not to be processed on time by the Jupyter classic UI
       // (don't know about lab, nteract seems fine, unless it just marks kernels as starting by itself)
@@ -713,13 +713,18 @@ final case class Kernel(
 
 object Kernel {
 
+  /** @param extraHandler
+    *   handler for messages not handled by the kernel itself, given whether a cell is running.
+    *   Handlers shouldn't publish busy / idle statuses while a cell is running, which would wrongly
+    *   report the kernel as idle.
+    */
   def create(
     interpreter: Interpreter,
     interpreterEc: ExecutionContext,
     kernelThreads: KernelThreads,
     cancellableEc: ExecutionContext,
     logCtx: LoggerContext,
-    extraHandler: MessageHandler,
+    extraHandler: IO[Boolean] => MessageHandler,
     noExecuteInputFor: Set[String],
     session: KernelSession
   ): IO[Kernel] =
@@ -751,7 +756,7 @@ object Kernel {
       kernelThreads,
       cancellableEc,
       logCtx,
-      MessageHandler.empty,
+      _ => MessageHandler.empty,
       Set.empty,
       KernelSession.create()
     )
@@ -760,7 +765,7 @@ object Kernel {
     interpreter: IOInterpreter,
     kernelThreads: KernelThreads,
     logCtx: LoggerContext,
-    extraHandler: MessageHandler,
+    extraHandler: IO[Boolean] => MessageHandler,
     noExecuteInputFor: Set[String],
     session: KernelSession
   ): IO[Kernel] =

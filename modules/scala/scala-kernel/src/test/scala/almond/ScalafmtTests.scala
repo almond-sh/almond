@@ -4,6 +4,7 @@ import java.util.concurrent.Executors
 
 import almond.channels.{Channel, Message => RawMessage}
 import almond.interpreter.{KernelSession, Message}
+import almond.interpreter.messagehandlers.MessageHandler
 import almond.logger.{Level, LoggerContext}
 import almond.protocol.{Header, RawJson}
 import almond.protocol.custom.Format
@@ -38,12 +39,21 @@ object ScalafmtTests extends TestSuite {
   private def messages(
     scalafmt: Scalafmt,
     request: Format.Request
+  ): Seq[(Channel, Message[RawJson])] =
+    allMessages(scalafmt.messageHandler, request).filter {
+      case (Channel.Publish, m) if m.header.msg_type == Status.messageType.messageType => false
+      case _                                                                           => true
+    }
+
+  private def allMessages(
+    handler: MessageHandler,
+    request: Format.Request
   ): Seq[(Channel, Message[RawJson])] = {
     val msg = Message(
       Header.random("jovian", Format.requestType),
       RawJson(writeToArray(request))
     )
-    val messages = scalafmt.messageHandler.handle(Channel.Requests, msg) match {
+    handler.handle(Channel.Requests, msg) match {
       case None          => sys.error("format request left untouched")
       case Some(Left(e)) => throw new Exception("Error testing format request", e)
       case Some(Right(stream)) =>
@@ -59,10 +69,6 @@ object ScalafmtTests extends TestSuite {
               }
               (c, decoded)
           }
-    }
-    messages.filter {
-      case (Channel.Publish, m) if m.header.msg_type == Status.messageType.messageType => false
-      case _                                                                           => true
     }
   }
 
@@ -232,6 +238,20 @@ object ScalafmtTests extends TestSuite {
       val resp = formatOne("val broken = (")
       assert(resp.code.isEmpty)
       assert(resp.error.exists(_.nonEmpty))
+    }
+
+    test("statuses") {
+      def statuses(isExecuting: Boolean): Seq[String] =
+        allMessages(
+          scalafmt.messageHandler(IO.pure(isExecuting)),
+          Format.Request(ListMap("cmd1" -> snippet1))
+        ).collect {
+          case (Channel.Publish, m) if m.header.msg_type == Status.messageType.messageType =>
+            readFromArray(m.content.value)(Status.codec).execution_state
+        }
+      assert(statuses(isExecuting = false) == Seq("busy", "idle"))
+      // publishing an idle status while a cell is running would wrongly report the kernel as idle
+      assert(statuses(isExecuting = true).isEmpty)
     }
 
     test("invalid configuration") {
