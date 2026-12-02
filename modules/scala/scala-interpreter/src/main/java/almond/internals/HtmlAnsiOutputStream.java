@@ -29,10 +29,7 @@ import java.io.IOException;
 import java.io.OutputStream;
 import java.nio.charset.Charset;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * A optimized/edited {@link HtmlAnsiOutputStream} for ansi 2.x and above. <br>
@@ -40,20 +37,6 @@ import java.util.concurrent.ConcurrentHashMap;
  * @author <a href="http://code.dblock.org">Daniel Doubrovkine</a>
  */
 public class HtmlAnsiOutputStream extends AnsiOutputStream {
-
-    private static final Map<OutputStream, AnsiToHtmlProcessor> streamsAndProcessors = new ConcurrentHashMap<>();
-
-    /**
-     * Creates a new {@link AnsiToHtmlProcessor} for the provided {@link OutputStream}, <br>
-     * and adds both to the {@link #streamsAndProcessors} map. <br>
-     * This is done to have working multithreading and diminish the need of a getProcessor() method <br>
-     * in the {@link AnsiOutputStream}.
-     */
-    private static synchronized AnsiToHtmlProcessor createAnsiToHtmlProcessorForOutput(OutputStream out){
-        AnsiToHtmlProcessor processor = new AnsiToHtmlProcessor(out);
-        streamsAndProcessors.put(out, processor);
-        return processor;
-    }
 
     @Override
     public void close() throws IOException {
@@ -72,6 +55,12 @@ public class HtmlAnsiOutputStream extends AnsiOutputStream {
     private static final byte[] BYTES_GT = "&gt;".getBytes();
 
     public HtmlAnsiOutputStream(OutputStream os) {
+        this(os, new AnsiToHtmlProcessor(os));
+    }
+
+    // The processor needs a reference back to this stream, which can't be passed
+    // to it before the super constructor call, so it's set right after.
+    private HtmlAnsiOutputStream(OutputStream os, AnsiToHtmlProcessor processor) {
         super(os,
                 new WidthSupplier() {
                     @Override
@@ -80,14 +69,14 @@ public class HtmlAnsiOutputStream extends AnsiOutputStream {
                     }
                 },
                 AnsiMode.Default,
-                createAnsiToHtmlProcessorForOutput(os),
+                processor,
                 AnsiType.Native,
                 AnsiColors.Colors16,
                 Charset.defaultCharset(),
                 null,
                 null,
                 true);
-        streamsAndProcessors.get(os).setHtmlAnsiOutputStream(this);
+        processor.setHtmlAnsiOutputStream(this);
     }
 
     private final List<String> closingAttributes = new ArrayList<>();
