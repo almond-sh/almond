@@ -108,7 +108,10 @@ class LauncherInterpreter(
         else {
           params = newParams
           kernelOptions = newKernelOptions
-          lineCount0 += 1
+          // Like in the actual kernel, only non-empty cells stored in history get an execution
+          // count (see almond.Execute in the Scala interpreter)
+          if (storeHistory && code.trim.nonEmpty)
+            lineCount0 += 1
           ExecuteResult.Success(DisplayData.empty)
         }
     }
