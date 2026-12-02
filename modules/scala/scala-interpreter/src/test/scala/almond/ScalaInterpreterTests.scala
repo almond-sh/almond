@@ -1017,26 +1017,19 @@ object ScalaInterpreterTests extends TestSuite {
       assert(interpreter.execute("private lazy val privLazy = 4").success)
       assert(interpreter.execute("private def privDef = 5").success)
       assert(interpreter.execute("val `with$dollar` = 6").success)
-      // wildcard vals don't compile in Scala 3 cells
-      if (TestUtil.isScala2) {
-        // the pattern val gets assigned to a synthetic val, like x$1
-        assert(interpreter.execute("val (b, _) = (2, 3)").success)
-        // defines a val named _ in Scala 2.12
-        assert(interpreter.execute("val _ = 7").success)
-      }
+      // the pattern val gets assigned to a synthetic val, like x$1, in Scala 2
+      assert(interpreter.execute("val (b, _) = (2, 3)").success)
+      // defines a val named _ in Scala 2.12
+      assert(interpreter.execute("val _ = 7").success)
       val outputHandler = new MockOutputHandler
       val dictListCode  = "_root_.almond.api.JupyterAPIHolder.value.VariableInspector.dictList()"
       assert(interpreter.execute(dictListCode, outputHandler = Some(outputHandler)).success)
       val text = outputHandler.displayed()
         .flatMap(_.detailedData.get("text/plain").flatMap(_.asString))
         .mkString
-      val expected =
-        """[{"varName":"a","varSize":"","varShape":"","varContent":"1","varType":"Int","isMatrix":false}""" +
-          (if (TestUtil.isScala2)
-             """,{"varName":"b","varSize":"","varShape":"","varContent":"2","varType":"Int","isMatrix":false}"""
-           else "") +
-          "]"
-      assert(text == expected)
+      assert(
+        text == """[{"varName":"a","varSize":"","varShape":"","varContent":"1","varType":"Int","isMatrix":false},{"varName":"b","varSize":"","varShape":"","varContent":"2","varType":"Int","isMatrix":false}]"""
+      )
     }
     test("variable inspector named tuples") {
       if (TestUtil.hasNamedTuples) {
