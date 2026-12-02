@@ -55,7 +55,19 @@ final case class Kernel(
 
     val exitSignal = SignallingRef[IO, Boolean](false)
 
-    Stream.eval(exitSignal).flatMap { exitSignal0 =>
+    // Like otherQueue, for messages on the control and stdin channels. These are processed
+    // independently of the messages of otherQueue (from the shell channel), so that a slow handler
+    // there (completion, comm message running user code, …) doesn't prevent interrupting or
+    // shutting down the kernel, nor answering an input request of the running cell.
+    val newQueue = Queue.unbounded[IO, Option[Stream[IO, (Channel, RawMessage)]]]
+
+    val init = for {
+      exitSignal0  <- exitSignal
+      controlQueue <- newQueue
+      inputQueue   <- newQueue
+    } yield (exitSignal0, controlQueue, inputQueue)
+
+    Stream.eval(init).flatMap { case (exitSignal0, controlQueue, inputQueue) =>
 
       val interpreterMessageHandler = InterpreterMessageHandlers(
         interpreter,
@@ -155,8 +167,14 @@ final case class Kernel(
                       IO.unit
 
                     case Some(output) =>
-                      // process stdin messages and send response back straightaway
-                      otherQueue.offer(Some(output))
+                      // process these messages and send their responses back straightaway,
+                      // in order on each channel, but independently of the other channels
+                      val queue = channel match {
+                        case Channel.Control => controlQueue
+                        case Channel.Input   => inputQueue
+                        case _               => otherQueue
+                      }
+                      queue.offer(Some(output))
                   }
 
                 case Some(output) =>
@@ -169,7 +187,10 @@ final case class Kernel(
         // Put poison pill (null) at the end of executeQueue when all input messages have been scattered
         val scatterMessages0: Stream[IO, Nothing] = {
           val bracket = Stream.bracket(IO.unit) { _ =>
-            executeQueue.offer(None).flatMap(_ => otherQueue.offer(None))
+            executeQueue.offer(None) *>
+              otherQueue.offer(None) *>
+              controlQueue.offer(None) *>
+              inputQueue.offer(None)
           }
           bracket.flatMap(_ => Stream.exec(scatterMessages.compile.drain))
         }
@@ -179,14 +200,24 @@ final case class Kernel(
           .takeWhile(_.nonEmpty)
           .flatMap(s => s.map(_._2).getOrElse[Stream[IO, (Channel, RawMessage)]](Stream.empty))
 
-        // Responses for the other messages
-        val otherReplies = Stream.repeatEval(otherQueue.take)
-          .takeWhile(_.nonEmpty)
-          .flatMap(s => s.getOrElse[Stream[IO, (Channel, RawMessage)]](Stream.empty))
+        // Responses for the other messages, processed sequentially for each queue
+        def queueReplies(queue: Queue[IO, Option[Stream[IO, (Channel, RawMessage)]]]) =
+          Stream.repeatEval(queue.take)
+            .takeWhile(_.nonEmpty)
+            .flatMap(s => s.getOrElse[Stream[IO, (Channel, RawMessage)]](Stream.empty))
+        val otherReplies   = queueReplies(otherQueue)
+        val controlReplies = queueReplies(controlQueue)
+        val inputReplies   = queueReplies(inputQueue)
 
-        // Merge scatterMessages0 (messages scattered straightaway), executeReplies (responses of execute messages, that are processed sequentially
-        // via executeQueue), and otherReplies (responses of other messages, that are processed in parallel)
-        scatterMessages0.merge(executeReplies).merge(otherReplies)
+        // Merge scatterMessages0 (messages scattered straightaway), executeReplies (responses of
+        // execute messages, that are processed sequentially via executeQueue), and the responses of
+        // the other messages (processed sequentially on each channel, but in parallel with
+        // execute messages and with the messages of the other channels)
+        scatterMessages0
+          .merge(executeReplies)
+          .merge(otherReplies)
+          .merge(controlReplies)
+          .merge(inputReplies)
       }
 
       // Put poison pill (null) at the end of backgroundMessagesQueue when all input messages have been processed

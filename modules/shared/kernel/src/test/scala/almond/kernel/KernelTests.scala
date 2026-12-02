@@ -17,6 +17,7 @@ import almond.protocol.{
   History,
   Input,
   Inspect,
+  Interrupt,
   KernelInfo,
   MessageType,
   RawJson,
@@ -29,7 +30,7 @@ import almond.util.ThreadUtil.{
   attemptShutdownExecutionContext,
   singleThreadedExecutionContextExecutorService
 }
-import cats.effect.IO
+import cats.effect.{Deferred, IO}
 import com.github.plokhotnyuk.jsoniter_scala.core.JsonValueCodec
 import fs2.Stream
 import utest._
@@ -214,6 +215,100 @@ object KernelTests extends TestSuite {
       )
 
       assert(msgTypes == expectedMsgTypes)
+    }
+
+    // Runs a kernel with a handler for a shell message, that blocks until the client stops
+    // (`stopWhen` returns true), and checks that it stops in time
+    def withBlockedShell(
+      input: Stream[IO, (Channel, almond.channels.Message)],
+      stopWhen: (Channel, Message[RawJson]) => Boolean,
+      handler: MessageHandler = MessageHandler.discard { case _ => }
+    ): ClientStreams = {
+
+      val release = Deferred[IO, Unit].unsafeRunSync()(threads.ioRuntime)
+
+      val blockingHandler =
+        MessageHandler(Channel.Requests, MessageType[Unit]("test_blocking_request")) { _ =>
+          Stream.exec(release.get)
+        }
+
+      val blockingRequest = Message(
+        Header.random("test", MessageType[Unit]("test_blocking_request")),
+        ()
+      ).streamOn(Channel.Requests)
+
+      val stopWhen0: (Channel, Message[RawJson]) => IO[Boolean] =
+        (channel, m) =>
+          if (stopWhen(channel, m)) release.complete(()).as(true)
+          else IO.pure(false)
+
+      val streams = ClientStreams.create(
+        blockingRequest ++ input,
+        stopWhen0,
+        handler,
+        ioRuntime = threads.ioRuntime
+      )
+
+      val t = Kernel
+        .create(
+          new TestInterpreter,
+          interpreterEc,
+          threads,
+          cancellablesEc,
+          logCtx,
+          blockingHandler,
+          Set.empty,
+          KernelSession.create()
+        )
+        .flatMap(_.run(streams.source, streams.sink, Nil))
+
+      val res = t.unsafeRunTimed(10.seconds)(threads.ioRuntime)
+      assert(res.nonEmpty)
+
+      streams
+    }
+
+    test("control messages processed while a shell message is") {
+      val input = Message(Header.random("test", Interrupt.requestType), Interrupt.Request)
+        .streamOn(Channel.Control)
+      val streams = withBlockedShell(
+        input,
+        (channel, m) =>
+          channel == Channel.Control && m.header.msg_type == Interrupt.replyType.messageType
+      )
+      val reply = streams.singleReply(Channel.Control, Interrupt.replyType)
+      assert(reply.content.status == "ok")
+    }
+
+    test("stdin messages processed while a shell message is") {
+
+      val inputHandler = MessageHandler(Channel.Input, Input.requestType) { msg =>
+        msg
+          .clearParentHeader
+          .clearMetadata
+          .update(Input.replyType, Input.Reply("> " + msg.content.prompt))
+          .streamOn(Channel.Input)
+      }
+
+      val ignoreExpectedReplies = MessageHandler.discard {
+        case (Channel.Publish, _)                                                        =>
+        case (Channel.Requests, m) if m.header.msg_type == Execute.replyType.messageType =>
+      }
+
+      val input = Message(
+        Header.random("test", Execute.requestType),
+        Execute.Request("input:foo")
+      ).streamOn(Channel.Requests)
+
+      val streams = withBlockedShell(
+        input,
+        (_, m) => m.header.msg_type == Execute.replyType.messageType,
+        inputHandler.orElse(ignoreExpectedReplies)
+      )
+
+      val inputReply = streams.singleRequest(Channel.Input, Input.replyType)
+      assert(inputReply.content.value == "> foo")
+      assert(streams.generatedMessageTypes().contains(Execute.resultType.messageType))
     }
 
     test("comm_open for unknown target gets comm_close on IOPub") {
