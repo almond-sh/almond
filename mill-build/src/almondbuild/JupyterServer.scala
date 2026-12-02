@@ -53,35 +53,55 @@ object JupyterServer {
       else "'" + s.replace("'", "'\\''") + "'"
   }
 
-  /** Runs `jupyter` from the uv-managed environment described by `examples/pyproject.toml`, so that
-    * users don't need Jupyter (or even Python) installed: uv creates the environment on the fly,
-    * with the versions pinned in `examples/uv.lock`. `groups` are dependency groups of
-    * `examples/pyproject.toml` to install on top of the main dependencies.
+  /** The uv-managed Python environment Jupyter runs from, so that users don't need Jupyter (or even
+    * Python) installed: uv creates it on the fly, from the uv project in `project`.
+    *
+    * @param frozen
+    *   whether to use the versions pinned in the lock file of `project` as is
+    * @param labFromSources
+    *   whether JupyterLab is installed from a checkout of its sources (see [[LabSources]]), and
+    *   should run in dev mode
+    */
+  final case class PythonEnv(
+    uv: os.Path,
+    project: os.Path,
+    frozen: Boolean,
+    labFromSources: Boolean
+  )
+  object PythonEnv {
+
+    /** The environment described by `examples/pyproject.toml`, with the versions pinned in
+      * `examples/uv.lock`
+      */
+    def examples(uv: os.Path, workspace: os.Path): PythonEnv =
+      PythonEnv(uv, workspace / "examples", frozen = true, labFromSources = false)
+  }
+
+  /** Runs `jupyter` from `python`. `groups` are dependency groups of its project to install on top
+    * of the main dependencies.
     */
   def jupyterCommand(
-    uv: os.Path,
-    workspace: os.Path,
+    python: PythonEnv,
     groups: Seq[String],
     jupyterArgs: String*
   ): Seq[String] =
-    uvRunCommand(uv, workspace, groups) ++ Seq("jupyter") ++ jupyterArgs
+    uvRunCommand(python, groups) ++ Seq("jupyter") ++ jupyterArgs
 
-  def uvRunCommand(uv: os.Path, workspace: os.Path, groups: Seq[String]): Seq[String] =
-    Seq(
-      uv.toString,
-      "run",
-      "--project",
-      (workspace / "examples").toString,
-      "--frozen"
-    ) ++
+  def uvRunCommand(python: PythonEnv, groups: Seq[String]): Seq[String] =
+    Seq(python.uv.toString, "run", "--project", python.project.toString) ++
+      (if (python.frozen) Seq("--frozen") else Nil) ++
       groups.flatMap(group => Seq("--group", group))
 
   /** The directory with the commands (`jupyter`, …) of the uv-managed environment of
     * [[jupyterCommand]] (with the dependency groups `groups`)
     */
-  private def jupyterScriptsDir(uv: os.Path, workspace: os.Path, groups: Seq[String]): os.Path = {
+  private def jupyterScriptsDir(
+    python: PythonEnv,
+    workspace: os.Path,
+    groups: Seq[String]
+  ): os.Path = {
     val scriptsDir = os.proc(
-      uvRunCommand(uv, workspace, groups),
+      uvRunCommand(python, groups),
       "python",
       "-c",
       "import sysconfig; print(sysconfig.get_path('scripts'))"
@@ -95,15 +115,15 @@ object JupyterServer {
     *
     * These are written to the `overrides.d` directory of the JupyterLab application settings, which
     * lives in the Python environment (`<sys.prefix>/share/jupyter/lab/settings` usually):
-    * JupyterLab only reads default overrides from there.
+    * JupyterLab only reads default overrides from there. Returns that directory.
     */
   private def writeSettingsOverrides(
-    uv: os.Path,
+    python: PythonEnv,
     workspace: os.Path,
     groups: Seq[String]
-  ): Unit = {
+  ): os.Path = {
     val appDir = os.proc(
-      uvRunCommand(uv, workspace, groups),
+      uvRunCommand(python, groups),
       "python",
       "-c",
       "from jupyterlab.commands import get_app_dir; print(get_app_dir())"
@@ -113,6 +133,7 @@ object JupyterServer {
       os.Path(appDir) / "settings" / "overrides.d" / "almond.json",
       createFolders = true
     )
+    os.Path(appDir) / "settings"
   }
 
   /** Makes the example notebooks of `examples` available from JupyterLab, under
@@ -139,6 +160,42 @@ object JupyterServer {
             os.copy(notebook, dest / notebook.last)
       }
   }
+
+  /** Lets jupyterlab-lsp open the files language servers point to outside of the notebooks
+    * directory, the root directory of JupyterLab, like the sources of dependencies that "Jump to
+    * definition" leads to
+    *
+    * JupyterLab only opens files under its root directory. For other files, jupyterlab-lsp opens
+    * `.lsp_symlink/<absolute path>` instead, which works if `.lsp_symlink` links to `/` and Jupyter
+    * serves hidden files (see its README). Returns the options to pass to JupyterLab for that.
+    *
+    * Nothing is done if `notebooks/.lsp_symlink` exists, or if symbolic links can't be created.
+    */
+  private def setupLspNavigation(workspace: os.Path): Seq[String] = {
+    val link = workspace / "notebooks" / ".lsp_symlink"
+    val linked =
+      os.exists(link, followLinks = false) ||
+      (try {
+        os.symlink(link, os.root)
+        true
+      }
+      catch {
+        case e @ (_: UnsupportedOperationException | _: java.io.IOException) =>
+          System.err.println(
+            s"Could not create a symbolic link to / at $link ($e), " +
+              "jupyterlab-lsp won't open files outside of the notebooks directory"
+          )
+          false
+      })
+    if (linked) Seq("--ContentsManager.allow_hidden=True")
+    else Nil
+  }
+
+  /** Whether `labExtensions` includes jupyterlab-lsp */
+  private def hasJupyterLabLsp(labExtensions: Seq[os.Path]): Boolean =
+    labExtensions.exists { ext =>
+      ujson.read(os.read(ext / "package.json"))("name").str == "@jupyter-lsp/jupyterlab-lsp"
+    }
 
   /** Dependency groups of `examples/pyproject.toml` with kernels other than almond, whose kernel
     * specs Jupyter picks up from the uv-managed environment: xeus-python (kernel id `xpython`)
@@ -168,6 +225,8 @@ object JupyterServer {
     * @param launcherMainClass
     *   the main class of the almond launcher: cs can't find it on its own, as some of its
     *   dependencies have their own `Main-Class`
+    * @param extraOptions
+    *   options passed to the kernels running a given Scala version, on top of the usual ones
     */
   final case class KernelSource(
     cs: String,
@@ -176,7 +235,8 @@ object JupyterServer {
     useMavenSnapshots: Boolean,
     kernelVersion: String,
     launcherDependency: String,
-    launcherMainClass: String
+    launcherMainClass: String,
+    extraOptions: Seq[String] = Nil
   ) {
     private def localRepoUri =
       localRepo.toNIO.toUri.toASCIIString
@@ -364,6 +424,19 @@ object JupyterServer {
         // a Python literal, as traitlets parses list options with ast.literal_eval
         "--PersonaManager.builtin_mcp_servers=[]"
       )
+
+  /** JupyterLab options for a JupyterLab installed from sources: dev mode, where it serves the
+    * application built from the packages of its checkout, still loading prebuilt extensions (those
+    * of the Python environment, and the ones built from sources), and still reading the settings of
+    * `settingsDir`, the application settings of the Python environment (with the overrides written
+    * by [[writeSettingsOverrides]]), rather than those of its checkout
+    */
+  private def devModeOptions(settingsDir: os.Path): Seq[String] =
+    Seq(
+      "--dev-mode",
+      "--extensions-in-dev-mode",
+      s"--LabApp.app_settings_dir=$settingsDir"
+    )
 
   /** Extracts a `--base-address=…` (or `--base-address …`) option from the passed arguments, if
     * any, and returns it along with the remaining arguments.
@@ -598,7 +671,7 @@ object JupyterServer {
     * it instead.
     */
   private def installKernels(
-    uv: os.Path,
+    python: PythonEnv,
     workspace: os.Path,
     groups: Seq[String],
     source: KernelSource,
@@ -608,7 +681,7 @@ object JupyterServer {
     logDir: Option[os.Path],
     specialExtraOptions: String*
   ): Unit = {
-    val scriptsDir = jupyterScriptsDir(uv, workspace, groups)
+    val scriptsDir = jupyterScriptsDir(python, workspace, groups)
     os.remove.all(jupyterDir / "kernels")
     os.makeDir.all(jupyterDir / "kernels")
     for (scalaVersion <- scalaVersions)
@@ -621,7 +694,7 @@ object JupyterServer {
         kernelId(scalaVersion),
         s"Scala $scalaVersion (sources)",
         logDir.map(_ / s"${kernelId(scalaVersion)}.log"),
-        Nil
+        source.extraOptions
       )
     installKernel(
       source,
@@ -655,7 +728,7 @@ object JupyterServer {
     *   environment (see [[LabExtension]])
     */
   def jupyterLabCommand(
-    uv: os.Path,
+    python: PythonEnv,
     javaHome: os.Path,
     source: KernelSource,
     scalaVersions: Seq[String],
@@ -667,7 +740,7 @@ object JupyterServer {
   ): Command = {
 
     installKernels(
-      uv,
+      python,
       workspace,
       labGroups,
       source,
@@ -678,19 +751,24 @@ object JupyterServer {
       "--quiet=false"
     )
 
-    writeSettingsOverrides(uv, workspace, labGroups)
+    val settingsDir = writeSettingsOverrides(python, workspace, labGroups)
     LabExtension.install(labExtensions, jupyterDir)
 
     os.makeDir.all(workspace / "notebooks")
     linkExamples(workspace)
+    val lspNavigationOptions =
+      if (hasJupyterLabLsp(labExtensions)) setupLspNavigation(workspace)
+      else Nil
     val (baseAddressOpt, args0) = extractBaseAddress(args)
     val (classic, args1)        = extractClassic(args0)
     val (mcp, args2)            = extractMcp(args1)
     val command =
-      jupyterCommand(uv, workspace, labGroups, "lab", "--notebook-dir", "notebooks") ++
+      jupyterCommand(python, labGroups, "lab", "--notebook-dir", "notebooks") ++
+        (if (python.labFromSources) devModeOptions(settingsDir) else Nil) ++
         baseAddressOpt.toSeq.flatMap(baseAddressOptions) ++
         (if (classic) classicOptions else Nil) ++
         mcpOptions(mcp, args2) ++
+        lspNavigationOptions ++
         args2
     val rootRedirectEnv = baseAddressOpt.flatMap(baseAddressPath).map { _ =>
       val dir = writeRootRedirectExtension(jupyterDir / "python")
@@ -712,7 +790,7 @@ object JupyterServer {
     *   JupyterLab extensions built from sources to enable (see [[LabExtension]])
     */
   def jupyterServer(
-    uv: os.Path,
+    python: PythonEnv,
     javaHome: os.Path,
     wrapperClassPath: Seq[os.Path],
     backgroundDir: os.Path,
@@ -725,7 +803,7 @@ object JupyterServer {
     labExtensions: Seq[os.Path]
   ): Seq[os.Path] = {
     val cmd = jupyterLabCommand(
-      uv,
+      python,
       javaHome,
       source,
       scalaVersions,
@@ -754,7 +832,7 @@ object JupyterServer {
     * to files under `logDir` here, rather than flooding the console with their debug logs.
     */
   def jupyterConsole(
-    uv: os.Path,
+    python: PythonEnv,
     javaHome: os.Path,
     source: KernelSource,
     scalaVersion: String,
@@ -766,7 +844,7 @@ object JupyterServer {
 
     os.makeDir.all(logDir)
     installKernels(
-      uv,
+      python,
       workspace,
       kernelGroups,
       source,
@@ -780,7 +858,7 @@ object JupyterServer {
     val hasKernelArg = args.exists(arg => arg == "--kernel" || arg.startsWith("--kernel="))
     val kernelArgs   = if (hasKernelArg) Nil else Seq(s"--kernel=${kernelId(scalaVersion)}")
     val command =
-      jupyterCommand(uv, workspace, kernelGroups, Seq("console") ++ kernelArgs ++ args*)
+      jupyterCommand(python, kernelGroups, Seq("console") ++ kernelArgs ++ args*)
     // tail -F, as the kernel creates its log file only once it starts
     if (hasKernelArg)
       System.err.println(

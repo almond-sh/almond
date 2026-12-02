@@ -233,6 +233,7 @@ trait ScalaInterpreter extends Cross.Module[String] with AlmondModule with Folde
       Deps.dependency,
       Deps.dependencyInterface,
       Deps.jansi,
+      Deps.lsp4j,
       Deps.ammoniteCompiler.exclude(("net.java.dev.jna", "jna")),
       Deps.ammoniteRepl.exclude(("net.java.dev.jna", "jna")),
       Deps.scalaCompiler(crossScalaVersion)
@@ -431,6 +432,8 @@ trait ScalaKernel extends Cross.Module[String] with AlmondModule with ExternalSo
          |object Constants {
          |  def almondVersion = "${publishVersion()}"
          |  def actualScalaVersion = "${scalaVersion()}"
+         |  def plasmonTag = "${Versions.plasmonTag}"
+         |  def plasmonTagChanging = ${Versions.plasmonTagChanging}
          |}
          |""".stripMargin
     os.write(Task.dest / "Constants.scala", constantsFileContent)
@@ -1246,19 +1249,138 @@ object dev extends Module {
     * Persistent, so that the dependencies of the extension stay around across builds.
     */
   def scalafmtExtension = Task(persistent = true) {
+    val python = pythonEnv()
     scalafmtExtensionSources().map { case (dir, sources) =>
       val output = LabExtension.build(
-        JupyterServer.uvRunCommand(
-          UvLauncher.uv(Versions.uv),
-          BuildCtx.workspaceRoot,
-          JupyterServer.labGroups
-        ),
+        JupyterServer.uvRunCommand(python, JupyterServer.labGroups),
         os.Path(dir),
         sources.map(_.path),
         Task.dest
       )
       PathRef(output)
     }
+  }
+
+  /** The JupyterLab checkout the dev.jupyter* commands run JupyterLab from, if any (see
+    * [[LabSources.jupyterLabEnvVar]]), along with a fingerprint of its sources
+    */
+  def jupyterLabSources = Task.Input {
+    LabSources
+      .checkout(
+        Task.env,
+        LabSources.jupyterLabEnvVar,
+        BuildCtx.workspaceRoot,
+        os.sub / "work" / "jupyterlab"
+      )
+      .map(dir => (dir.toString, LabSources.fingerprint(dir)))
+  }
+
+  /** The JupyterLab checkout of [[jupyterLabSources]], built: the build happens in the checkout
+    * itself, whose dev mode serves the application built under `dev_mode`
+    */
+  def jupyterLab = Task {
+    jupyterLabSources().map { case (dir, _) =>
+      LabSources.buildJupyterLab(UvLauncher.uv(Versions.uv), os.Path(dir))
+      dir
+    }
+  }
+
+  /** The uv project of the examples, the starting point of [[sourcesPythonProject]] */
+  def examplesPythonProject = Task.Sources(
+    BuildCtx.workspaceRoot / "examples" / "pyproject.toml",
+    BuildCtx.workspaceRoot / "examples" / "uv.lock"
+  )
+
+  /** A uv project with JupyterLab installed from [[jupyterLab]], if it's built from sources
+    *
+    * Persistent, so that the Python environment uv creates there stays around.
+    */
+  def sourcesPythonProject = Task(persistent = true) {
+    examplesPythonProject()
+    jupyterLab().map { dir =>
+      val project = BuildCtx.withFilesystemCheckerDisabled {
+        LabSources.pythonProject(BuildCtx.workspaceRoot, os.Path(dir), Task.dest)
+      }
+      PathRef(project)
+    }
+  }
+
+  /** The Python environment Jupyter runs from in the dev.jupyter* commands */
+  private def pythonEnv = Task.Anon {
+    val uv = UvLauncher.uv(Versions.uv)
+    sourcesPythonProject() match {
+      case Some(project) =>
+        JupyterServer.PythonEnv(uv, project.path, frozen = false, labFromSources = true)
+      case None =>
+        JupyterServer.PythonEnv.examples(uv, BuildCtx.workspaceRoot)
+    }
+  }
+
+  /** The jupyterlab-lsp checkout the dev.jupyter* commands build jupyterlab-lsp from, if any (see
+    * [[LabSources.jupyterLabLspEnvVar]]), along with a fingerprint of its sources
+    */
+  def jupyterLabLspSources = Task.Input {
+    LabSources
+      .checkout(
+        Task.env,
+        LabSources.jupyterLabLspEnvVar,
+        BuildCtx.workspaceRoot,
+        os.sub / "work" / "jupyterlab-lsp"
+      )
+      .map(dir => (dir.toString, LabSources.fingerprint(dir)))
+  }
+
+  /** The jupyterlab-lsp extension, built from [[jupyterLabLspSources]] if any, against the packages
+    * of [[jupyterLab]] if it's built from sources. The dev.jupyter* commands starting JupyterLab
+    * enable it.
+    *
+    * Persistent, so that the dependencies of the extension stay around across builds.
+    */
+  def jupyterLabLspExtension = Task(persistent = true) {
+    val python = pythonEnv()
+    val labDir = jupyterLab().map(os.Path(_))
+    jupyterLabLspSources().map { case (dir, _) =>
+      val output = BuildCtx.withFilesystemCheckerDisabled {
+        LabSources.buildJupyterLabLsp(
+          JupyterServer.uvRunCommand(python, JupyterServer.labGroups),
+          os.Path(dir),
+          labDir,
+          Task.dest
+        )
+      }
+      PathRef(output)
+    }
+  }
+
+  /** The Plasmon checkout the kernels of the dev.jupyter* commands answer LSP requests with, if any
+    * (see [[LabSources.plasmonEnvVar]]), along with a fingerprint of its sources
+    */
+  def plasmonSources = Task.Input {
+    LabSources
+      .checkout(
+        Task.env,
+        LabSources.plasmonEnvVar,
+        BuildCtx.workspaceRoot,
+        os.sub / "work" / "plasmon"
+      )
+      .map(dir => (dir.toString, LabSources.fingerprint(dir)))
+  }
+
+  /** The JVM launcher of Plasmon, built from [[plasmonSources]] if any
+    *
+    * Persistent, so that the Mill output of Plasmon stays around across builds.
+    */
+  def plasmon = Task(persistent = true) {
+    plasmonSources().map { case (dir, _) =>
+      PathRef(LabSources.buildPlasmon(os.Path(dir), Task.dest / "out"))
+    }
+  }
+
+  /** The JupyterLab extensions built from sources the dev.jupyter* commands starting JupyterLab
+    * enable
+    */
+  private def labExtensions = Task.Anon {
+    scalafmtExtension().map(_.path).toSeq ++ jupyterLabLspExtension().map(_.path).toSeq
   }
 
   /** Where the kernels of the Jupyter commands are installed from: the almond modules built from
@@ -1278,6 +1400,15 @@ object dev extends Module {
         launcherMainClass = launcher.finalMainClass()
       )
     }
+  }
+
+  /** Options of the kernels the JupyterLab commands run, enabling LSP support if jupyterlab-lsp is
+    * built from sources, with Plasmon answering LSP requests: built from sources if it can be, else
+    * its latest nightly launcher, that the kernels download themselves
+    */
+  private def lspKernelOptions = Task.Anon {
+    if (jupyterLabLspExtension().isEmpty) Nil
+    else Seq("--lsp") ++ plasmon().map(p => s"--plasmon=${p.path}")
   }
 
   /** The Scala versions the JupyterLab commands run kernels for: those of
@@ -1306,17 +1437,17 @@ object dev extends Module {
     // persistent, so that the kernel specs under Task.dest stay around for the background server
     Task.Command(persistent = true) {
       JupyterServer.jupyterServer(
-        UvLauncher.uv(Versions.uv),
+        pythonEnv(),
         JavaHomes.javaHome(devJvm(scalaVersions*)),
         mill.javalib.JvmWorkerModule.backgroundWrapperClasspath().map(_.path),
         jupyterBackgroundDir(),
-        kernelSource(),
+        kernelSource().copy(extraOptions = lspKernelOptions()),
         scalaVersions,
         Task.dest / "jupyter",
         args0,
         BuildCtx.workspaceRoot,
         acpAgents().map(_.path),
-        scalafmtExtension().map(_.path).toSeq
+        labExtensions()
       )
     }
   }
@@ -1331,15 +1462,15 @@ object dev extends Module {
     // persistent, so that the kernel specs under Task.dest stay around when the command is run
     Task.Command(persistent = true) {
       val cmd = JupyterServer.jupyterLabCommand(
-        UvLauncher.uv(Versions.uv),
+        pythonEnv(),
         JavaHomes.javaHome(devJvm(scalaVersions*)),
-        kernelSource(),
+        kernelSource().copy(extraOptions = lspKernelOptions()),
         scalaVersions,
         Task.dest / "jupyter",
         args0,
         BuildCtx.workspaceRoot,
         acpAgents().map(_.path),
-        scalafmtExtension().map(_.path).toSeq
+        labExtensions()
       )
       cmd.shellCommand
     }
@@ -1358,7 +1489,7 @@ object dev extends Module {
     val sv             = svOpt.getOrElse(ScalaVersions.scala213)
     Task.Command(exclusive = true) {
       JupyterServer.jupyterConsole(
-        UvLauncher.uv(Versions.uv),
+        pythonEnv(),
         JavaHomes.javaHome(devJvm(sv)),
         kernelSource(),
         sv,

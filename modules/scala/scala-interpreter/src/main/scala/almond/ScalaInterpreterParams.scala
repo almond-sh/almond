@@ -66,7 +66,14 @@ final case class ScalaInterpreterParams(
   evaluatorHookOpt: Option[HookEvaluator.Hook] = None,
   logCode: Boolean = false,
   // whether to support the JupyterLab debugger (requires the kernel to run with a JDWP agent)
-  debugger: Boolean = false
+  debugger: Boolean = false,
+  lsp: Boolean = false,
+  // where the code of each cell, and its byte code, are written, like Ammonite session directories
+  sessionDirectory: Option[os.Path] = None,
+  // UNIX domain socket a BSP server for the session listens on (requires a session directory)
+  bspSocket: Option[os.Path] = None,
+  // how Plasmon is run, if it answers LSP requests, via the BSP server
+  plasmon: Option[almond.lsp.PlasmonLauncher] = None
 )
 
 object ScalaInterpreterParams {
