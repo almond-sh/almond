@@ -372,9 +372,13 @@ object Launcher extends CaseApp[LauncherOptions] {
   /** Binds placeholders on the ports of the frontend sockets (see [[ReusePort]])
     *
     * @return
-    *   the placeholders, if all of them could be bound
+    *   the placeholders and their file descriptors, if all of them could be bound, and their
+    *   descriptors found
     */
-  private def bindPlaceholders(connectionFile: os.Path, log: Logger): Option[Seq[SocketChannel]] = {
+  private def bindPlaceholders(
+    connectionFile: os.Path,
+    log: Logger
+  ): Option[(Seq[SocketChannel], Seq[Int])] = {
     val params  = readFromArray(os.read.bytes(connectionFile))(JsonConnection.codec)
     val address = ReusePort.resolve(params.ip)
     val ports = Seq(
@@ -386,12 +390,24 @@ object Launcher extends CaseApp[LauncherOptions] {
     )
     val placeholders = new ListBuffer[SocketChannel]
     try {
+      // Unconnected sockets on the frontend ports: the placeholders, once bound, and the frontend
+      // sockets, that listen on these ports (connections they accept are connected)
+      def unconnectedFds() =
+        SocketDescriptors.open()
+          .filter(fd => SocketDescriptors.unconnectedPort(fd).exists(ports.contains))
+      val fdsBefore = unconnectedFds()
       for (port <- ports)
         placeholders += ReusePort.placeholder(new InetSocketAddress(address, port))
-      Some(placeholders.toList)
+      // the descriptors the actual kernel needs to inherit
+      val fds = (unconnectedFds() -- fdsBefore).toVector.sorted
+      if (fds.length != placeholders.length)
+        throw new Exception(
+          s"Found ${fds.length} file descriptors for ${placeholders.length} placeholder sockets"
+        )
+      Some((placeholders.toList, fds))
     }
     catch {
-      case NonFatal(e) =>
+      case e @ (NonFatal(_) | _: LinkageError) =>
         log.warn(
           "Cannot bind placeholder sockets, relaying messages to the actual kernel instead",
           e
@@ -404,12 +420,14 @@ object Launcher extends CaseApp[LauncherOptions] {
   /** Replaces the current process with the actual kernel
     *
     * `placeholders` keep the frontend ports bound during the exec, until the actual kernel binds
-    * them again. They're inherited by the actual kernel, that keeps them open until it exits.
+    * them again. They're inherited by the actual kernel (via their file descriptors,
+    * `placeholderFds`), that keeps them open until it exits.
     */
   private def execActualKernel(
     java: os.Path,
     command: Seq[String],
     placeholders: Seq[SocketChannel],
+    placeholderFds: Seq[Int],
     closeConnection: () => Unit
   ): Nothing = {
     val argv = java.toString +: command.tail
@@ -419,7 +437,8 @@ object Launcher extends CaseApp[LauncherOptions] {
     System.out.flush()
     System.err.flush()
     Reference.reachabilityFence(placeholders)
-    try Execve.execve(java.toString, argv.toArray, env.toArray)
+    // Execve marks all the other descriptors close-on-exec
+    try Execve.execve(java.toString, argv.toArray, env.toArray, placeholderFds.toArray)
     catch {
       case e: ErrnoException =>
         e.printStackTrace(System.err)
@@ -729,13 +748,14 @@ object Launcher extends CaseApp[LauncherOptions] {
           else
             None
         execOpt match {
-          case Some((java, placeholders)) =>
+          case Some((java, (placeholders, placeholderFds))) =>
             val channelArgs = Seq("--connection-file", kernelConnectionFile, "--reuse-port") ++
               tempFiles0.flatMap(f => Seq("--delete-on-exit", f.toString))
             execActualKernel(
               java,
               kernelCommand.command(channelArgs) ++ remainingArgs.unparsed,
               placeholders,
+              placeholderFds,
               () => closeConnection()
             )
           case None =>
