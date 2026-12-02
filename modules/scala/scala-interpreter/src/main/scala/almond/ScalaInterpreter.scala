@@ -576,6 +576,8 @@ final class ScalaInterpreter(
       frame.pluginClassloader.close()
       frame.classloader.close()
     }
+
+    super.shutdown()
   }
 
 }

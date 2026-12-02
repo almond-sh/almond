@@ -1,7 +1,7 @@
 package almond.interpreter.util
 
 import java.lang.Thread.UncaughtExceptionHandler
-import java.util.concurrent.{Executors, ThreadFactory}
+import java.util.concurrent.{Executors, RejectedExecutionException, ThreadFactory}
 import java.util.concurrent.atomic.AtomicBoolean
 
 import almond.logger.LoggerContext
@@ -38,18 +38,24 @@ final class CancellableFuturePool(
 
     val p = Promise[T]()
 
-    pool.submit(
-      new Runnable {
-        def run() =
-          p.complete {
-            try Success(result)
-            catch {
-              case NonFatal(e) =>
-                Failure(e)
+    try
+      pool.submit(
+        new Runnable {
+          def run() =
+            p.complete {
+              try Success(result)
+              catch {
+                case NonFatal(e) =>
+                  Failure(e)
+              }
             }
-          }
-      }
-    )
+        }
+      )
+    catch {
+      // pool shut down
+      case e: RejectedExecutionException =>
+        p.failure(e)
+    }
 
     p.future
   }

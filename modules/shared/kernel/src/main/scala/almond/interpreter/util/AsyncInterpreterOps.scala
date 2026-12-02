@@ -27,4 +27,10 @@ trait AsyncInterpreterOps extends Interpreter {
   ): Some[CancellableFuture[Option[Inspection]]] =
     Some(cancellableFuturePool.lazyCancellableFuture(inspect(code, pos, detailLevel), None))
 
+  // Implementations overriding shutdown should call super.shutdown(), so that this runs
+  override def shutdown(): Unit = {
+    cancellableFuturePool.shutdown()
+    super.shutdown()
+  }
+
 }
