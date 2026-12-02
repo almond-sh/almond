@@ -33,12 +33,12 @@ final class InputHandler(
     send: (Channel, RawMessage) => IO[Unit]
   ): InputManager =
     new InputManager {
-      private val list  = new ConcurrentHashMap[String, Unit]
-      private var done0 = false
+      private val list            = new ConcurrentHashMap[String, Unit]
+      @volatile private var done0 = false
       def done(): Unit = {
+        // tryFailure: a reply may complete the promise concurrently
         for ((id, ()) <- list.asScala.toSeq; p <- Option(ongoing.remove(id)))
-          if (!p.isCompleted)
-            p.failure(new InputManager.NoMoreInputException)
+          p.tryFailure(new InputManager.NoMoreInputException)
         done0 = true
       }
       def readInput(prompt: String, password: Boolean) =
@@ -77,7 +77,8 @@ final class InputHandler(
         Stream.eval(
           IO {
             ongoing.remove(id)
-            p.complete(Success(msg.content.value))
+            // tryComplete: the input manager may have failed the promise concurrently
+            p.tryComplete(Success(msg.content.value))
           }
         ).drain
 
@@ -85,15 +86,14 @@ final class InputHandler(
         case None =>
           // I wish the client would send the header back via parent_header…
 
-          val m = ongoing.asScala
-          if (m.size == 1) {
-            log.warn("Input reply has no parent header")
-            val (id, p) = m.head
-            resp(id, p)
-          }
-          else {
-            log.warn("Unhandled input reply (missing parent header)")
-            Stream.empty
+          // snapshot, as entries can be removed concurrently
+          ongoing.asScala.toList match {
+            case List((id, p)) =>
+              log.warn("Input reply has no parent header")
+              resp(id, p)
+            case _ =>
+              log.warn("Unhandled input reply (missing parent header)")
+              Stream.empty
           }
 
         case Some(parentHeader) =>
