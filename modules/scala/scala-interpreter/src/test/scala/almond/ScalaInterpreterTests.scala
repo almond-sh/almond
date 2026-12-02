@@ -974,9 +974,6 @@ object ScalaInterpreterTests extends TestSuite {
       val expectedAfter4 = after2.text.stripSuffix("]") +
         """,{"varName":"lz","varSize":"","varShape":"","varContent":"[lazy]","varType":"Int","isMatrix":false}""" +
         """,{"varName":"d","varSize":"","varShape":"","varContent":"[def]","varType":"Int","isMatrix":false}""" +
-        (if (TestUtil.isScala2)
-           """,{"varName":"priv","varSize":"","varShape":"","varContent":"7","varType":"Int","isMatrix":false}"""
-         else "") +
         s""",{"varName":"$listResName","varSize":"","varShape":"","varContent":"List(1, 2)","varType":"List[Int]","isMatrix":false}]"""
       assert(after4.text == expectedAfter4)
 
@@ -1010,6 +1007,36 @@ object ScalaInterpreterTests extends TestSuite {
         .mkString
       for (name <- Seq("a", "b", "c", resName))
         assert(text.contains(s""""varName":"$name""""))
+    }
+    test("variable inspector ignores private and synthetic definitions") {
+      val interpreter = newInterpreter()
+      val initCode    = "_root_.almond.api.JupyterAPIHolder.value.VariableInspector.init()"
+      assert(interpreter.execute(initCode).success)
+      assert(interpreter.execute("val a = 1").success)
+      assert(interpreter.execute("private val priv = 3").success)
+      assert(interpreter.execute("private lazy val privLazy = 4").success)
+      assert(interpreter.execute("private def privDef = 5").success)
+      assert(interpreter.execute("val `with$dollar` = 6").success)
+      // wildcard vals don't compile in Scala 3 cells
+      if (TestUtil.isScala2) {
+        // the pattern val gets assigned to a synthetic val, like x$1
+        assert(interpreter.execute("val (b, _) = (2, 3)").success)
+        // defines a val named _ in Scala 2.12
+        assert(interpreter.execute("val _ = 7").success)
+      }
+      val outputHandler = new MockOutputHandler
+      val dictListCode  = "_root_.almond.api.JupyterAPIHolder.value.VariableInspector.dictList()"
+      assert(interpreter.execute(dictListCode, outputHandler = Some(outputHandler)).success)
+      val text = outputHandler.displayed()
+        .flatMap(_.detailedData.get("text/plain").flatMap(_.asString))
+        .mkString
+      val expected =
+        """[{"varName":"a","varSize":"","varShape":"","varContent":"1","varType":"Int","isMatrix":false}""" +
+          (if (TestUtil.isScala2)
+             """,{"varName":"b","varSize":"","varShape":"","varContent":"2","varType":"Int","isMatrix":false}"""
+           else "") +
+          "]"
+      assert(text == expected)
     }
     test("variable inspector named tuples") {
       if (TestUtil.hasNamedTuples) {
