@@ -8,7 +8,7 @@ import almond.internals.HtmlAnsiOutputStream
 import almond.interpreter.Message
 import almond.interpreter.api.CommHandler
 import almond.logger.LoggerContext
-import almond.protocol.{Execute => ProtocolExecute, Header}
+import almond.protocol.{Codecs, Execute => ProtocolExecute, Header, RawJson}
 import ammonite.util.Ref
 import com.github.plokhotnyuk.jsoniter_scala.core._
 import com.github.plokhotnyuk.jsoniter_scala.macros.JsonCodecMaker
@@ -167,9 +167,9 @@ final class JupyterApiImpl(
 }
 
 object JupyterApiImpl {
-  private lazy val mapCodec: JsonValueCodec[Map[String, String]] =
+  private lazy val mapCodec: JsonValueCodec[Map[String, RawJson]] =
     JsonCodecMaker.make
-  private def messageHeader(header: Header): JupyterApi.MessageHeader =
+  private[almond] def messageHeader(header: Header): JupyterApi.MessageHeader =
     new JupyterApi.MessageHeader {
       def msgId: String           = header.msg_id
       def userName: String        = header.username
@@ -180,7 +180,17 @@ object JupyterApiImpl {
       private lazy val headerMap: Map[String, String] =
         header.rawContentOpt match {
           case Some(rawHeader) =>
-            readFromArray(rawHeader.value)(mapCodec)
+            // clients can put non-string values in headers (like '"subshell_id": null'),
+            // we pass those as JSON
+            readFromArray(rawHeader.value)(mapCodec).map {
+              case (k, v) =>
+                val str =
+                  if (v.value.headOption.contains('"'.toByte))
+                    readFromArray(v.value)(Codecs.stringCodec)
+                  else
+                    v.toString
+                k -> str
+            }
           case None =>
             Map(
               "msg_id"   -> header.msg_id,

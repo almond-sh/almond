@@ -336,7 +336,10 @@ object JupyterApi {
     /** Message protocol version */
     def version: Option[String]
 
-    /** All message header object key-values */
+    /** All message header object key-values
+      *
+      * Values that aren't strings in the header (like `null` or numbers) are passed as JSON.
+      */
     def entries: Map[String, String]
   }
 
