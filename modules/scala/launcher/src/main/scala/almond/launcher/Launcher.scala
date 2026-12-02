@@ -575,10 +575,6 @@ object Launcher extends CaseApp[LauncherOptions] {
     // kernel watches it too, once we've started it)
     ParentProcessWatcher.watchFromEnv(logCtx)
 
-    val colors =
-      if (options.color.getOrElse(true)) LauncherInterpreter.Colors.default
-      else LauncherInterpreter.Colors.blackWhite
-
     val interpreterEc = singleThreadedExecutionContextExecutorService("scala-launcher-interpreter")
     val cancellablesEc =
       singleThreadedExecutionContextExecutorService("scala-launcher-cancellables")

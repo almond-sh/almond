@@ -65,6 +65,10 @@ class LauncherInterpreter(
 
   val customDirectiveGroups = options.customDirectiveGroupsOrExit()
 
+  private val colors =
+    if (options.color.getOrElse(true)) LauncherInterpreter.Colors.default
+    else LauncherInterpreter.Colors.blackWhite
+
   def execute(
     code: String,
     storeHistory: Boolean,
@@ -77,7 +81,7 @@ class LauncherInterpreter(
     directives match {
       case Left(errors) =>
         LauncherInterpreter.error(
-          LauncherInterpreter.Colors.default,
+          colors,
           None,
           ("Error while processing using directives:" +: errors).mkString(System.lineSeparator())
         )
@@ -136,11 +140,11 @@ class LauncherInterpreter(
     }
     catch {
       case e: Launcher.KernelPreparationException =>
-        Left(LauncherInterpreter.preparationError(LauncherInterpreter.Colors.default, e))
+        Left(LauncherInterpreter.preparationError(colors, e))
       case NonFatal(e) =>
         Left(
           LauncherInterpreter.error(
-            LauncherInterpreter.Colors.default,
+            colors,
             Some(e),
             "Error while starting the kernel"
           )
