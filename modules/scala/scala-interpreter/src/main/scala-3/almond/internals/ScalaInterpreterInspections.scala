@@ -34,7 +34,8 @@ final class ScalaInterpreterInspections(
 
   private val log = logCtx(getClass)
 
-  private var sourceDocsInitialized = false
+  // read from shutdown, which can be called from other threads
+  @volatile private var sourceDocsInitialized = false
   private lazy val sourceDocs = {
     sourceDocsInitialized = true
     new SourceDocs(frames, log)

@@ -121,7 +121,8 @@ final class ScalaInterpreter(
   override def debugger: Option[almond.interpreter.Debugger] =
     debugger0.map(_._1)
 
-  private var inspectionsInitialized = false
+  // read from shutdown, which can be called from other threads
+  @volatile private var inspectionsInitialized = false
   private lazy val inspections = {
     val value = new ScalaInterpreterInspections(
       logCtx,
@@ -220,6 +221,7 @@ final class ScalaInterpreter(
   private def fullImports: Imports =
     ammInterp.predefImports ++ frames0().head.imports
 
+  @volatile private var ammInterpInitialized = false
   lazy val ammInterp: ammonite.interp.Interpreter = {
 
     for (ec <- params.updateBackgroundVariablesEcOpt)
@@ -273,6 +275,7 @@ final class ScalaInterpreter(
       }
     )
 
+    ammInterpInitialized = true
     interp
   }
 
@@ -550,16 +553,21 @@ final class ScalaInterpreter(
   }
 
   override def shutdown(): Unit = {
-    try Function.chain(ammInterp.beforeExitHooks).apply(())
-    catch {
-      case NonFatal(e) =>
-        log.warn("Caught exception while trying to run exit hooks", e)
-    }
+    // Not initializing ammInterp if it isn't already: no exit hooks or compiler can have been
+    // registered or created then, and initializing it can be slow, or fail (if the predef
+    // throws, say)
+    if (ammInterpInitialized)
+      try Function.chain(ammInterp.beforeExitHooks).apply(())
+      catch {
+        case NonFatal(e) =>
+          log.warn("Caught exception while trying to run exit hooks", e)
+      }
 
     if (inspectionsInitialized)
       inspections.shutdown()
 
-    AlmondCompilerLifecycleManager.closeCompiler(ammInterp.compilerManager.compiler)
+    if (ammInterpInitialized)
+      AlmondCompilerLifecycleManager.closeCompiler(ammInterp.compilerManager.compiler)
 
     for ((debugger, _) <- debugger0)
       debugger.shutdown()

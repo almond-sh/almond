@@ -1054,6 +1054,24 @@ object ScalaInterpreterTests extends TestSuite {
         assert(text.contains(""""varType":"(x : Int, y : String)""""))
       }
     }
+
+    test("shutdown") {
+      test("without any execution") {
+        val interp = new ScalaInterpreter(params = interpreterParams, logCtx = logCtx)
+        interp.shutdown()
+      }
+      test("doesn't initialize lazy interpreter") {
+        val interp = new ScalaInterpreter(
+          params = interpreterParams.copy(
+            predefCode = """val n: Int = sys.error("foo")""",
+            lazyInit = true // predef throws here else
+          ),
+          logCtx = logCtx
+        )
+        // throws if shutdown initializes the interpreter, and runs the predef
+        interp.shutdown()
+      }
+    }
   }
 
 }
