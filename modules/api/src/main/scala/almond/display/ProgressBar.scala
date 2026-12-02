@@ -66,8 +66,11 @@ final class ProgressBar private (
         "[" + (" " * remainingLeft) + ("." * ellipsis) + (" " * remainingRight) + "]"
       case Some(p) =>
         val remaining = (textWidth - 2).max(0)
-        val filled    = ((p * remaining) / total).max(0)
-        val empty     = (remaining - filled).max(0)
+        // like the HTML <progress> element, treat a non-positive total as 1,
+        // and clamp progress between 0 and total
+        val total0 = total.max(1).toLong
+        val filled = ((p.toLong.max(0L).min(total0) * remaining) / total0).toInt
+        val empty  = remaining - filled
         "[" + ("#" * filled) + (" " * empty) + "]"
     }
 
