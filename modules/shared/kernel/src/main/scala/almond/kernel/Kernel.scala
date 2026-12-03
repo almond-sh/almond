@@ -105,7 +105,6 @@ final case class Kernel(
             debugger,
             session,
             backgroundMessagesQueue,
-            kernelThreads.queueEc,
             logCtx,
             kernelThreads.ioRuntime
           ).handler

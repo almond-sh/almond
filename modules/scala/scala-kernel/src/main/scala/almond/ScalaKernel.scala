@@ -294,7 +294,6 @@ object ScalaKernel extends CaseApp[Options] {
         }
         val scalafmt = new Scalafmt(
           fmtPool,
-          threads.kernelThreads.queueEc,
           logCtx,
           session,
           Scalafmt.defaultDialectFor(AlmondCompilerLifecycleManager.compilerVersion)

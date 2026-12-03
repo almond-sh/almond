@@ -25,10 +25,20 @@ final class DebugMessageHandlers(
   debugger: Debugger,
   session: KernelSession,
   backgroundQueue: Queue[IO, (Channel, RawMessage)],
-  queueEc: ExecutionContext,
   logCtx: LoggerContext,
   ioRuntime: IORuntime
 ) {
+
+  @deprecated("The queueEc parameter is unused, use the constructor not accepting it", "0.15.1")
+  def this(
+    debugger: Debugger,
+    session: KernelSession,
+    backgroundQueue: Queue[IO, (Channel, RawMessage)],
+    queueEc: ExecutionContext,
+    logCtx: LoggerContext,
+    ioRuntime: IORuntime
+  ) =
+    this(debugger, session, backgroundQueue, logCtx, ioRuntime)
 
   private val log = logCtx(getClass)
 
