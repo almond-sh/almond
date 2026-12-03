@@ -11,11 +11,10 @@ import scala.util.control.NonFatal
 /** Reads Jupyter notebooks (`.ipynb` files) as Ammonite scripts, so that `//> using script`,
   * `import $file`, and `import $exec` can load them
   *
-  * The code cells of a notebook are put one after the other, in a single script block: the wrapper
-  * of a script only gives access to the definitions of its first block (scripts can be split into
-  * several blocks with `@` lines). So unlike in the notebook, cells can't define again something a
-  * former cell defined. The using directives at the beginning of each cell are moved at the
-  * beginning of the script, where Ammonite reads them (their lines are left blank in their cell).
+  * Each code cell of a notebook gets its own script block (blocks are separated by `@` lines), so
+  * that, like in the notebook, cells can define again something a former cell defined. The using
+  * directives at the beginning of each cell are moved at the beginning of the script, where
+  * Ammonite reads them (their lines are left blank in their cell).
   */
 object NotebookScriptReader extends ScriptReader {
 
@@ -29,7 +28,11 @@ object NotebookScriptReader extends ScriptReader {
           case NonFatal(e) => Left(s"Error reading $path: $e")
         }
       cells <- codeCells(content).left.map(err => s"Error parsing notebook $path: $err")
-    } yield code(cells)
+    } yield
+      // Like the reader of .sc files, use the new lines of the OS: Ammonite expects these when
+      // splitting scripts into blocks (on Windows, it loses the first character of blocks
+      // starting with a comment otherwise)
+      ammonite.util.Util.normalizeNewlines(code(cells))
 
   /** The content of the code cells of a notebook */
   def codeCells(notebook: Array[Byte]): Either[String, Seq[String]] =
@@ -55,7 +58,7 @@ object NotebookScriptReader extends ScriptReader {
       .map(splitDirectives)
     val directives = split.flatMap(_._1)
     val bodies     = split.map(_._2.stripSuffix("\n")).filter(_.trim.nonEmpty)
-    directives.map(_ + "\n").mkString + bodies.mkString("", "\n\n", "\n")
+    directives.map(_ + "\n").mkString + bodies.mkString("", "\n@\n", "\n")
   }
 
   /** The using directives at the beginning of a cell, and the cell with their lines left blank

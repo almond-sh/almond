@@ -191,10 +191,11 @@ println(a * a)
 `import $file.other` works too, and the `.ipynb` extension can be omitted (if both `other.sc` and
 `other.ipynb` exist, `other.sc` wins).
 
-The code cells of the notebook are compiled and run one after the other, like a script (their outputs, saved in
-the notebook, are ignored). Directives at the beginning of its cells, like `//> using dep`, are taken into account
-before any of its code is compiled. Unlike in the notebook, a cell can't define again something that a former cell
-defined (`val a = 1` in a cell, then `val a = 2` in another one): all the cells are compiled together.
+The code cells of the notebook are compiled and run one after the other, like the commands of a session (their
+outputs, saved in the notebook, are ignored). Like in the notebook, a cell can define again something that a former
+cell defined (`val a = 1` in a cell, then `val a = 2` in another one), and `other.a` is then the latest definition.
+Directives at the beginning of its cells, like `//> using dep`, are taken into account before any of its code is
+compiled.
 
 Like scripts, a notebook is loaded again by the directive or `import $file` once it changed, so that saving the
 notebook then re-running the cell loading it picks its latest code.

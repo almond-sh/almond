@@ -317,15 +317,45 @@ object ImportFileTests extends TestSuite {
       }
     }
 
+    test("notebook cells redefining things") {
+      withScriptsDir { dir =>
+        os.write(
+          dir / "nb.ipynb",
+          notebook(
+            "code" -> "val a = 1\ndef f(n: Int = 2) = a * n\ncase class Point(x: Int)",
+            "code" -> "// only a comment",
+            "code" -> "val a = \"redefined\"\nval b = f()"
+          )
+        )
+        val interp = newInterpreter()
+        val res0 = interp.execute(
+          s"""//> using script ${dir.last}/nb.ipynb
+             |nb.a + nb.b + nb.f(3) + nb.Point(4).x
+             |""".stripMargin
+        )
+        assert(resultValue(res0) == "\"redefined234\"")
+        val res1 = interp.execute(
+          """import nb._
+            |(a, b, (Point(5): nb.Point).x)
+            |""".stripMargin
+        )
+        assert(resultValue(res1) == "(\"redefined\", 2, 5)")
+      }
+    }
+
     test("using script directive reloads modified notebook") {
       withScriptsDir { dir =>
-        os.write(dir / "nb.ipynb", notebook("code" -> "val a = 1"))
+        os.write(dir / "nb.ipynb", notebook("code" -> "val a = 1", "code" -> "val b = a + 1"))
         val interp = newInterpreter()
         interp.execute(s"//> using script ${dir.last}/nb.ipynb")
-        assert(resultValue(interp.execute("nb.a")) == "1")
-        os.write.over(dir / "nb.ipynb", notebook("code" -> "val a = 2"))
+        interp.execute("import nb._")
+        assert(resultValue(interp.execute("nb.a + b")) == "3")
+        os.write.over(
+          dir / "nb.ipynb",
+          notebook("code" -> "val a = 2", "code" -> "val b = a + 1", "code" -> "val a = 10")
+        )
         interp.execute(s"//> using script ${dir.last}/nb.ipynb")
-        assert(resultValue(interp.execute("nb.a")) == "2")
+        assert(resultValue(interp.execute("nb.a + b")) == "13")
       }
     }
 
