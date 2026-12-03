@@ -15,10 +15,28 @@ import almond.protocol.RawJson
 final case class CommMessageHandlers(
   commManager: CommTargetManager,
   session: KernelSession,
-  queueEc: ExecutionContext,
   logCtx: LoggerContext,
   isExecuting: IO[Boolean] = IO.pure(false)
 ) {
+
+  @deprecated("The queueEc parameter is unused, use the constructor not accepting it", "0.15.1")
+  def this(
+    commManager: CommTargetManager,
+    session: KernelSession,
+    queueEc: ExecutionContext,
+    logCtx: LoggerContext,
+    isExecuting: IO[Boolean]
+  ) =
+    this(commManager, session, logCtx, isExecuting)
+
+  @deprecated("The queueEc parameter is unused, use the constructor not accepting it", "0.15.1")
+  def this(
+    commManager: CommTargetManager,
+    session: KernelSession,
+    queueEc: ExecutionContext,
+    logCtx: LoggerContext
+  ) =
+    this(commManager, session, logCtx)
 
   /** Comm messages can be processed while a cell is running (widget interactions, …). In that case,
     * these don't publish busy / idle statuses, which would wrongly report the kernel as idle while
@@ -119,4 +137,26 @@ final case class CommMessageHandlers(
       commInfoHandler
     )
 
+}
+
+object CommMessageHandlers {
+
+  @deprecated("The queueEc parameter is unused, use the overload not accepting it", "0.15.1")
+  def apply(
+    commManager: CommTargetManager,
+    session: KernelSession,
+    queueEc: ExecutionContext,
+    logCtx: LoggerContext,
+    isExecuting: IO[Boolean]
+  ): CommMessageHandlers =
+    CommMessageHandlers(commManager, session, logCtx, isExecuting)
+
+  @deprecated("The queueEc parameter is unused, use the overload not accepting it", "0.15.1")
+  def apply(
+    commManager: CommTargetManager,
+    session: KernelSession,
+    queueEc: ExecutionContext,
+    logCtx: LoggerContext
+  ): CommMessageHandlers =
+    CommMessageHandlers(commManager, session, logCtx)
 }

@@ -75,7 +75,6 @@ final case class Kernel(
         session,
         backgroundCommHandlerOpt,
         Some(inputHandler),
-        kernelThreads.queueEc,
         logCtx,
         io => executeQueue.offer(Some(None -> Stream.exec(io))),
         exitSignal0,
@@ -90,7 +89,6 @@ final case class Kernel(
           CommMessageHandlers(
             commHandler.commTargetManager,
             session,
-            kernelThreads.queueEc,
             logCtx,
             interpreterMessageHandler.isExecuting
           )

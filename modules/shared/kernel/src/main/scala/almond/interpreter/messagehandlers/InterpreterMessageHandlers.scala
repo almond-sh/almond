@@ -28,13 +28,37 @@ final case class InterpreterMessageHandlers(
   session: KernelSession,
   commHandlerOpt: Option[CommHandler],
   inputHandlerOpt: Option[InputHandler],
-  queueEc: ExecutionContext,
   logCtx: LoggerContext,
   runAfterQueued: IO[Unit] => IO[Unit],
   exitSignal: SignallingRef[IO, Boolean],
   noExecuteInputFor: Set[String],
   ioRuntime: IORuntime
 ) {
+
+  @deprecated("The queueEc parameter is unused, use the constructor not accepting it", "0.15.1")
+  def this(
+    interpreter: IOInterpreter,
+    session: KernelSession,
+    commHandlerOpt: Option[CommHandler],
+    inputHandlerOpt: Option[InputHandler],
+    queueEc: ExecutionContext,
+    logCtx: LoggerContext,
+    runAfterQueued: IO[Unit] => IO[Unit],
+    exitSignal: SignallingRef[IO, Boolean],
+    noExecuteInputFor: Set[String],
+    ioRuntime: IORuntime
+  ) =
+    this(
+      interpreter,
+      session,
+      commHandlerOpt,
+      inputHandlerOpt,
+      logCtx,
+      runAfterQueued,
+      exitSignal,
+      noExecuteInputFor,
+      ioRuntime
+    )
 
   import com.github.plokhotnyuk.jsoniter_scala.core._
   import InterpreterMessageHandlers._
@@ -356,6 +380,31 @@ final case class InterpreterMessageHandlers(
 }
 
 object InterpreterMessageHandlers {
+
+  @deprecated("The queueEc parameter is unused, use the overload not accepting it", "0.15.1")
+  def apply(
+    interpreter: IOInterpreter,
+    session: KernelSession,
+    commHandlerOpt: Option[CommHandler],
+    inputHandlerOpt: Option[InputHandler],
+    queueEc: ExecutionContext,
+    logCtx: LoggerContext,
+    runAfterQueued: IO[Unit] => IO[Unit],
+    exitSignal: SignallingRef[IO, Boolean],
+    noExecuteInputFor: Set[String],
+    ioRuntime: IORuntime
+  ): InterpreterMessageHandlers =
+    InterpreterMessageHandlers(
+      interpreter,
+      session,
+      commHandlerOpt,
+      inputHandlerOpt,
+      logCtx,
+      runAfterQueued,
+      exitSignal,
+      noExecuteInputFor,
+      ioRuntime
+    )
 
   private def unexpectedErrorResult(e: Throwable): ExecuteResult.Error =
     ExecuteResult.Error(
