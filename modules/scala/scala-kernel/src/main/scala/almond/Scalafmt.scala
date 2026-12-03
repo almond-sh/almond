@@ -129,7 +129,7 @@ final class Scalafmt(
       _ => isExecuting.map(!_)
     ) {
       (_, msg, queue) =>
-        log.info(s"format message: $msg")
+        log.debug(s"format message: $msg")
         def response(key: String, code: String, formatted: Either[String, String]) =
           msg
             .publish(
