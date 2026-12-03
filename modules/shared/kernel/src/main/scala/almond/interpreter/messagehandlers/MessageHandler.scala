@@ -283,7 +283,6 @@ object MessageHandler {
             }
           }
           _ <- if (publishStatus) status(queue, Status.idle) else IO.unit
-          _ <- queue.offer(poisonPill)
         } yield ()
 
         val t0 = t.attempt.flatMap {
@@ -297,7 +296,9 @@ object MessageHandler {
             IO.unit
         }
 
-        t0.start
+        // Offering the pill even if t fails or is canceled, so that the stream below ends,
+        // and doesn't block the processing of later messages
+        t0.guarantee(queue.offer(poisonPill)).start
       }
     } yield Stream.repeatEval(queue.take).takeWhile(_ != poisonPill)
 
@@ -344,7 +345,6 @@ object MessageHandler {
               case Right(_) =>
             }
             _ <- status(queue, Status.idle)
-            _ <- queue.offer(Right(poisonPill))
           } yield ()
 
           val t0 = t.attempt.flatMap {
@@ -358,7 +358,9 @@ object MessageHandler {
               IO.unit
           }
 
-          t0.start
+          // Offering the pill even if t fails or is canceled, so that the stream below ends,
+          // and doesn't block the processing of later messages
+          t0.guarantee(queue.offer(Right(poisonPill))).start
         }
       } yield Stream.repeatEval(queue.take)
         .evalMap {
