@@ -436,13 +436,16 @@ object Launcher extends CaseApp[LauncherOptions] {
     val env = System.getenv().asScala.toVector.map { case (k, v) => s"$k=$v" }
     System.out.flush()
     System.err.flush()
-    Reference.reachabilityFence(placeholders)
     // Execve marks all the other descriptors close-on-exec
     try Execve.execve(java.toString, argv.toArray, env.toArray, placeholderFds.toArray)
     catch {
       case e: ErrnoException =>
         e.printStackTrace(System.err)
     }
+    finally
+      // A fence only keeps placeholders reachable up to where it's called, so it needs to come
+      // after execve, that runs the shutdown hooks (and possibly GCs) before exec-ing
+      Reference.reachabilityFence(placeholders)
     // execve only returns if it failed, after running the shutdown hooks, and the ports were
     // released, so we can't fall back to starting the kernel in a sub-process
     System.err.println(s"Could not exec $java")
