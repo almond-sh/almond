@@ -175,7 +175,7 @@ The wrapper object of each script is brought in scope under the name of the scri
 
 Either way, a script is compiled and run only once in a session, unless its content changed since it was
 last loaded. In that case, importing it or loading it again re-compiles and re-runs it, and cells run after that
-see its new definitions.
+see its new definitions, including those imported from its former version (with `import script._`, say).
 
 ### Add repositories
 

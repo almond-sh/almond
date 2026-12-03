@@ -203,6 +203,34 @@ object ImportFileTests extends TestSuite {
       }
     }
 
+    test("using script directive reloads imported definitions") {
+      withScriptsDir { dir =>
+        os.write(dir / "Foo.sc", "val a = 100\nval b = 1\n")
+        val interp = newInterpreter()
+        interp.execute(s"//> using script ${dir.last}/Foo.sc")
+        interp.execute("import Foo._")
+        assert(resultValue(interp.execute("a")) == "100")
+
+        // loaded again on its own: what was imported from it comes from the new version
+        os.write.over(dir / "Foo.sc", "val a = 7\n")
+        interp.execute(s"//> using script ${dir.last}/Foo.sc")
+        assert(resultValue(interp.execute("a")) == "7")
+        // not defined by the new version any more, still around
+        assert(resultValue(interp.execute("b")) == "1")
+
+        // loaded again and imported from in the same cell
+        os.write.over(dir / "Foo.sc", "val a = 8\n")
+        val res = interp.execute(
+          s"""//> using script ${dir.last}/Foo.sc
+             |import Foo._
+             |a * a
+             |""".stripMargin
+        )
+        assert(resultValue(res) == "64")
+        assert(resultValue(interp.execute("Foo.a + a")) == "16")
+      }
+    }
+
     test("script importing another script") {
       withScriptsDir { dir =>
         os.write(dir / "Foo.sc", "def foo() = \"foo\"\n")
