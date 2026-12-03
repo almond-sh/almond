@@ -1,4 +1,4 @@
-//| mill-version: 1.4.0
+//| mill-version: 1.4.1
 //| bspScriptIgnore: ["*"]
 
 import almondbuild.*
