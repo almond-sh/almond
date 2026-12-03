@@ -9,7 +9,6 @@ import cats.effect.IO
 import cats.effect.unsafe.IORuntime
 import utest._
 
-import scala.concurrent.ExecutionContext
 import scala.concurrent.duration.DurationInt
 
 object MessageHandlerTests extends TestSuite {
@@ -17,7 +16,6 @@ object MessageHandlerTests extends TestSuite {
   private implicit val ioRuntime: IORuntime = IORuntime.global
 
   private val session  = KernelSession.create()
-  private val queueEc  = ExecutionContext.global
   private val logCtx   = LoggerContext.nop
   private val testType = MessageType[RawJson]("test_request")
   private val testInput = Message(
@@ -63,13 +61,12 @@ object MessageHandlerTests extends TestSuite {
       Channel.Requests,
       testType,
       session,
-      queueEc,
       logCtx,
       publishStatus = publishStatus
     )((_, _) => main)
 
   private def blocking0(main: IO[Unit]): MessageHandler =
-    MessageHandler.blocking0(Channel.Requests, testType, session, queueEc, logCtx) {
+    MessageHandler.blocking0(Channel.Requests, testType, session, logCtx) {
       (_, _, _) => main
     }
 
