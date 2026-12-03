@@ -1,13 +1,13 @@
 #!/usr/bin/env sh
 
 # Mill Build Tool: https://github.com/com-lihaoyi/mill
-# Download: https://repo1.maven.org/maven2/com/lihaoyi/mill-dist/1.4.0/mill-dist-1.4.0-mill.sh
+# Download: https://repo1.maven.org/maven2/com/lihaoyi/mill-dist/1.4.1/mill-dist-1.4.1-mill.sh
 # Documentation: https://mill-build.org/mill/cli/installation-ide.html#_bootstrap_scripts
-# Script Version: 1.4.0
+# Script Version: 1.4.1
 
 set -e
 
-if [ -z "${DEFAULT_MILL_VERSION}" ] ; then DEFAULT_MILL_VERSION="1.4.0"; fi
+if [ -z "${DEFAULT_MILL_VERSION}" ] ; then DEFAULT_MILL_VERSION="1.4.1"; fi
 
 if [ -z "${GITHUB_RELEASE_CDN}" ] ; then GITHUB_RELEASE_CDN=""; fi
 
@@ -173,8 +173,9 @@ if [ ! -s "${MILL}" ] || [ "$MILL_TEST_DRY_RUN_LAUNCHER_SCRIPT" = "1" ] ; then
     exit 0
   fi
 
+  # https://central.sonatype.org/faq/429-tooling-provider/#identify-your-tool-in-the-user-agent
   echo "Downloading mill ${MILL_VERSION} from ${MILL_DOWNLOAD_URL} ..." 1>&2
-  curl -f -L --retry 5 -o "${MILL_TEMP_DOWNLOAD_FILE}" "${MILL_DOWNLOAD_URL}"
+  curl -f -L --retry 5 -A "mill.sh/1.4 curl" -o "${MILL_TEMP_DOWNLOAD_FILE}" "${MILL_DOWNLOAD_URL}"
 
   chmod +x "${MILL_TEMP_DOWNLOAD_FILE}"
 
