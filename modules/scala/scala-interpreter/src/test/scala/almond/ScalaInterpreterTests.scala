@@ -986,6 +986,19 @@ object ScalaInterpreterTests extends TestSuite {
       val expectedAfter5 = after4.text.stripSuffix("]") +
         """,{"varName":"h","varSize":"","varShape":"","varContent":"Html(\"<b>a</b>\")","varType":"Html","isMatrix":false}]"""
       assert(after5.text == expectedAfter5)
+
+      // re-declaring a variable lists it once, at its new position
+      interpreter.execute("val n = \"n\"")
+        .assertSuccess()
+      interpreter.execute(dictListCode, outputHandler = Some(outputHandler))
+        .assertSuccess()
+      val Seq(after6) = outputHandler.displayed()
+      val nEntry =
+        """{"varName":"n","varSize":"","varShape":"","varContent":"2","varType":"Int","isMatrix":false},"""
+      assert(after5.text.contains(nEntry))
+      val expectedAfter6 = after5.text.replace(nEntry, "").stripSuffix("]") +
+        """,{"varName":"n","varSize":"","varShape":"","varContent":"\"n\"","varType":"String","isMatrix":false}]"""
+      assert(after6.text == expectedAfter6)
     }
     test("variable inspector") {
       variableInspectorTest()
