@@ -142,7 +142,36 @@ object MessageHandler {
     *   type of the [[Message]]s this [[MessageHandler]] handles
     * @param session:
     *   session of the kernel, used in the headers of the status messages
+    * @param publishStatus:
+    *   whether to publish the kernel status (busy, then idle) around the processing of messages
     */
+  def blocking[T: JsonValueCodec](
+    channel: Channel,
+    messageType: MessageType[T],
+    session: KernelSession,
+    logCtx: LoggerContext,
+    publishStatus: Boolean
+  )(
+    handler: (Message[T], Queue[IO, (Channel, RawMessage)]) => IO[Unit]
+  ): MessageHandler =
+    MessageHandler(channel, messageType) { message =>
+      blockingTaskStream(message, session, logCtx, publishStatus = publishStatus) { queue =>
+        handler(message, queue)
+      }
+    }
+
+  /** Like [[blocking]] above, publishing the kernel status */
+  def blocking[T: JsonValueCodec](
+    channel: Channel,
+    messageType: MessageType[T],
+    session: KernelSession,
+    logCtx: LoggerContext
+  )(
+    handler: (Message[T], Queue[IO, (Channel, RawMessage)]) => IO[Unit]
+  ): MessageHandler =
+    blocking(channel, messageType, session, logCtx, publishStatus = true)(handler)
+
+  @deprecated("The queueEc parameter is unused, use the overload without it", "0.15.1")
   def blocking[T: JsonValueCodec](
     channel: Channel,
     messageType: MessageType[T],
@@ -153,12 +182,29 @@ object MessageHandler {
   )(
     handler: (Message[T], Queue[IO, (Channel, RawMessage)]) => IO[Unit]
   ): MessageHandler =
-    MessageHandler(channel, messageType) { message =>
-      blockingTaskStream(message, session, queueEc, logCtx, publishStatus = publishStatus) { queue =>
-        handler(message, queue)
+    blocking(channel, messageType, session, logCtx, publishStatus)(handler)
+
+  def blocking[T: JsonValueCodec](
+    channels: Set[Channel],
+    messageType: MessageType[T],
+    session: KernelSession,
+    logCtx: LoggerContext,
+    publishStatus: Channel => Boolean
+  )(
+    handler: (Channel, Message[T], Queue[IO, (Channel, RawMessage)]) => IO[Unit]
+  ): MessageHandler =
+    MessageHandler(channels, messageType) { (channel, message) =>
+      blockingTaskStream(
+        message,
+        session,
+        logCtx,
+        publishStatus = publishStatus(channel)
+      ) { queue =>
+        handler(channel, message, queue)
       }
     }
 
+  @deprecated("The queueEc parameter is unused, use the overload without it", "0.15.1")
   def blocking[T: JsonValueCodec](
     channels: Set[Channel],
     messageType: MessageType[T],
@@ -169,21 +215,32 @@ object MessageHandler {
   )(
     handler: (Channel, Message[T], Queue[IO, (Channel, RawMessage)]) => IO[Unit]
   ): MessageHandler =
+    blocking(channels, messageType, session, logCtx, publishStatus)(handler)
+
+  /** Like [[blocking]], but whether the kernel status is published or not is decided right before
+    * the message starts being processed, by running `publishStatus`.
+    */
+  def blockingWithStatus[T: JsonValueCodec](
+    channels: Set[Channel],
+    messageType: MessageType[T],
+    session: KernelSession,
+    logCtx: LoggerContext,
+    publishStatus: Channel => IO[Boolean]
+  )(
+    handler: (Channel, Message[T], Queue[IO, (Channel, RawMessage)]) => IO[Unit]
+  ): MessageHandler =
     MessageHandler(channels, messageType) { (channel, message) =>
-      blockingTaskStream(
+      blockingTaskStreamWithStatus(
         message,
         session,
-        queueEc,
         logCtx,
-        publishStatus = publishStatus(channel)
+        publishStatus(channel)
       ) { queue =>
         handler(channel, message, queue)
       }
     }
 
-  /** Like [[blocking]], but whether the kernel status is published or not is decided right before
-    * the message starts being processed, by running `publishStatus`.
-    */
+  @deprecated("The queueEc parameter is unused, use the overload without it", "0.15.1")
   def blockingWithStatus[T: JsonValueCodec](
     channels: Set[Channel],
     messageType: MessageType[T],
@@ -194,23 +251,32 @@ object MessageHandler {
   )(
     handler: (Channel, Message[T], Queue[IO, (Channel, RawMessage)]) => IO[Unit]
   ): MessageHandler =
-    MessageHandler(channels, messageType) { (channel, message) =>
-      blockingTaskStreamWithStatus(
-        message,
-        session,
-        queueEc,
-        logCtx,
-        publishStatus(channel)
-      ) { queue =>
-        handler(channel, message, queue)
-      }
-    }
+    blockingWithStatus(channels, messageType, session, logCtx, publishStatus)(handler)
 
   /** Like [[blocking]], but the handler can push errors to the queue, to stop processing messages
     * (see [[CloseExecutionException]])
     *
     * Errors of the [[IO]] the handler returns are only logged.
     */
+  def blocking0[T: JsonValueCodec](
+    channel: Channel,
+    messageType: MessageType[T],
+    session: KernelSession,
+    logCtx: LoggerContext
+  )(
+    handler: (
+      RawMessage,
+      Message[T],
+      Queue[IO, Either[Throwable, (Channel, RawMessage)]]
+    ) => IO[Unit]
+  ): MessageHandler =
+    MessageHandler.create0(channel, messageType) { (rawMessage, message) =>
+      blockingTaskStream0(message, session, logCtx) { queue =>
+        handler(rawMessage, message, queue)
+      }
+    }
+
+  @deprecated("The queueEc parameter is unused, use the overload without it", "0.15.1")
   def blocking0[T: JsonValueCodec](
     channel: Channel,
     messageType: MessageType[T],
@@ -224,16 +290,11 @@ object MessageHandler {
       Queue[IO, Either[Throwable, (Channel, RawMessage)]]
     ) => IO[Unit]
   ): MessageHandler =
-    MessageHandler.create0(channel, messageType) { (rawMessage, message) =>
-      blockingTaskStream0(message, session, queueEc, logCtx) { queue =>
-        handler(rawMessage, message, queue)
-      }
-    }
+    blocking0(channel, messageType, session, logCtx)(handler)
 
   private def blockingTaskStream(
     currentMessage: Message[_],
     session: KernelSession,
-    queueEc: ExecutionContext,
     logCtx: LoggerContext,
     publishStatus: Boolean
   )(
@@ -242,7 +303,6 @@ object MessageHandler {
     blockingTaskStreamWithStatus(
       currentMessage,
       session,
-      queueEc,
       logCtx,
       IO.pure(publishStatus)
     )(run)
@@ -250,7 +310,6 @@ object MessageHandler {
   private def blockingTaskStreamWithStatus(
     currentMessage: Message[_],
     session: KernelSession,
-    queueEc: ExecutionContext,
     logCtx: LoggerContext,
     publishStatus0: IO[Boolean]
   )(
@@ -308,7 +367,6 @@ object MessageHandler {
   private def blockingTaskStream0(
     currentMessage: Message[_],
     session: KernelSession,
-    queueEc: ExecutionContext,
     logCtx: LoggerContext
   )(
     run: Queue[IO, Either[Throwable, (Channel, RawMessage)]] => IO[Unit]
