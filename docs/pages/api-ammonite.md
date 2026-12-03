@@ -177,6 +177,28 @@ Either way, a script is compiled and run only once in a session, unless its cont
 last loaded. In that case, importing it or loading it again re-compiles and re-runs it, and cells run after that
 see its new definitions, including those imported from its former version (with `import script._`, say).
 
+### Load other notebooks
+
+Notebooks (`.ipynb` files) can be loaded like scripts, so that one notebook can use what another one defines:
+```scala
+//> using script other.ipynb
+```
+```scala
+import other._
+
+println(a * a)
+```
+`import $file.other` works too, and the `.ipynb` extension can be omitted (if both `other.sc` and
+`other.ipynb` exist, `other.sc` wins).
+
+The code cells of the notebook are compiled and run one after the other, like a script (their outputs, saved in
+the notebook, are ignored). Directives at the beginning of its cells, like `//> using dep`, are taken into account
+before any of its code is compiled. Unlike in the notebook, a cell can't define again something that a former cell
+defined (`val a = 1` in a cell, then `val a = 2` in another one): all the cells are compiled together.
+
+Like scripts, a notebook is loaded again by the directive or `import $file` once it changed, so that saving the
+notebook then re-running the cell loading it picks its latest code.
+
 ### Add repositories
 
 One can add extra
