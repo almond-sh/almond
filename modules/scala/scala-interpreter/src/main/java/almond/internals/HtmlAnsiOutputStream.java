@@ -27,7 +27,7 @@ import org.fusesource.jansi.AnsiType;
 
 import java.io.IOException;
 import java.io.OutputStream;
-import java.nio.charset.Charset;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -49,10 +49,10 @@ public class HtmlAnsiOutputStream extends AnsiOutputStream {
     public static final String[] RGB_COLOR_MAP = {"black", "red",
             "rgb(0, 187, 0)", "yellow", "blue", "magenta", "rgb(0, 187, 187)", "white",};
 
-    private static final byte[] BYTES_QUOT = "&quot;".getBytes();
-    private static final byte[] BYTES_AMP = "&amp;".getBytes();
-    private static final byte[] BYTES_LT = "&lt;".getBytes();
-    private static final byte[] BYTES_GT = "&gt;".getBytes();
+    private static final byte[] BYTES_QUOT = "&quot;".getBytes(StandardCharsets.UTF_8);
+    private static final byte[] BYTES_AMP = "&amp;".getBytes(StandardCharsets.UTF_8);
+    private static final byte[] BYTES_LT = "&lt;".getBytes(StandardCharsets.UTF_8);
+    private static final byte[] BYTES_GT = "&gt;".getBytes(StandardCharsets.UTF_8);
 
     public HtmlAnsiOutputStream(OutputStream os) {
         this(os, new AnsiToHtmlProcessor(os));
@@ -72,7 +72,9 @@ public class HtmlAnsiOutputStream extends AnsiOutputStream {
                 processor,
                 AnsiType.Native,
                 AnsiColors.Colors16,
-                Charset.defaultCharset(),
+                // the stream is fed UTF-8 bytes (this charset is only used by jansi
+                // to decode OSC string parameters, which we ignore anyway)
+                StandardCharsets.UTF_8,
                 null,
                 null,
                 true);
@@ -82,7 +84,7 @@ public class HtmlAnsiOutputStream extends AnsiOutputStream {
     private final List<String> closingAttributes = new ArrayList<>();
 
     public void write(String s) throws IOException {
-        super.out.write(s.getBytes());
+        super.out.write(s.getBytes(StandardCharsets.UTF_8));
     }
 
     public void writeAttribute(String s) throws IOException {
