@@ -428,6 +428,7 @@ object Launcher extends CaseApp[LauncherOptions] {
     command: Seq[String],
     placeholders: Seq[SocketChannel],
     placeholderFds: Seq[Int],
+    tempFiles: TempFiles,
     closeConnection: () => Unit
   ): Nothing = {
     val argv = java.toString +: command.tail
@@ -436,6 +437,8 @@ object Launcher extends CaseApp[LauncherOptions] {
     val env = System.getenv().asScala.toVector.map { case (k, v) => s"$k=$v" }
     System.out.flush()
     System.err.flush()
+    // The actual kernel deletes them once it exits (shutdown hooks run before the exec)
+    tempFiles.handOff()
     // Execve marks all the other descriptors close-on-exec
     try Execve.execve(java.toString, argv.toArray, env.toArray, placeholderFds.toArray)
     catch {
@@ -450,6 +453,8 @@ object Launcher extends CaseApp[LauncherOptions] {
     // released, so we can't fall back to starting the kernel in a sub-process
     System.err.println(s"Could not exec $java")
     System.err.flush()
+    // halt doesn't run shutdown hooks (and these might have run already)
+    tempFiles.deleteAll()
     Runtime.getRuntime.halt(1)
     sys.error("Cannot happen")
   }
@@ -608,8 +613,9 @@ object Launcher extends CaseApp[LauncherOptions] {
     val registrationOpt = Registration.fromPathIfRegistration(Paths.get(connectionFile))
       .unsafeRunSync()(kernelThreads.ioRuntime)
 
-    // Temporary files the actual kernel needs, to be deleted once it exits
-    val tempFiles = new ListBuffer[os.Path]
+    // Temporary files the actual kernel needs, deleted once it exits, or when we exit if we
+    // don't start it
+    val tempFiles = new TempFiles().deleteOnExit()
 
     // If we're passed a registration file (kernel startup handshake), we bind random ports and send
     // them to the registration service ourselves (the actual kernel then gets messages through us,
@@ -624,7 +630,7 @@ object Launcher extends CaseApp[LauncherOptions] {
           perms = if (scala.util.Properties.isWin) null else "rw-------",
           deleteOnExit = false
         )
-        tempFiles += f
+        tempFiles.add(f)
         f.toString
       case None =>
         connectionFile
@@ -664,6 +670,7 @@ object Launcher extends CaseApp[LauncherOptions] {
           outputHandler,
           logCtx
         )
+        kernelCommand.tempFiles.foreach(tempFiles.add)
         if (!options.quiet0) {
           val toPrint =
             s"Launching Scala $scalaVersion kernel" + jvmOpt.fold("")(jvm => s" with JVM $jvm")
@@ -720,6 +727,7 @@ object Launcher extends CaseApp[LauncherOptions] {
           suffix = ".json",
           deleteOnExit = false
         )
+        tempFiles.add(leftoverMessagesFile)
         kernelCommand.withLeftoverMessages(leftoverMessagesFile)
       }
     }
@@ -742,7 +750,7 @@ object Launcher extends CaseApp[LauncherOptions] {
 
     maybeKernelCommand match {
       case Some(kernelCommand) =>
-        val tempFiles0 = tempFiles.toList ++ kernelCommand.tempFiles
+        val tempFiles0 = tempFiles.all
         val execOpt =
           if (reusePort)
             execJava(kernelCommand.javaCommand).flatMap { java =>
@@ -759,9 +767,13 @@ object Launcher extends CaseApp[LauncherOptions] {
               kernelCommand.command(channelArgs) ++ remainingArgs.unparsed,
               placeholders,
               placeholderFds,
+              tempFiles,
               () => closeConnection()
             )
           case None =>
+            // Rather than with our own shutdown hook, so that the files are deleted after the
+            // actual kernel is shut down (see launchActualKernel)
+            tempFiles.handOff()
             for (f <- tempFiles0)
               f.toIO.deleteOnExit()
             val relayServer = RelayServer.create()
@@ -791,8 +803,7 @@ object Launcher extends CaseApp[LauncherOptions] {
               sys.exit(exitCode)
         }
       case None =>
-        for (f <- tempFiles)
-          f.toIO.deleteOnExit()
+        // tempFiles are deleted on exit
         closeConnection()
     }
   }
