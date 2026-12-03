@@ -1,5 +1,6 @@
 package almond.channels.zeromq
 
+import java.nio.channels.spi.SelectorProvider
 import java.util.concurrent.{ConcurrentLinkedQueue, Executors}
 
 import almond.channels.{ConnectionParameters, Message}
@@ -9,6 +10,7 @@ import cats.effect.IO
 import cats.effect.unsafe.IORuntime
 import org.zeromq.{SocketType, ZMQ}
 import utest._
+import zmq.io.net.SelectorProviderChooser
 
 import scala.concurrent.ExecutionContext
 import scala.concurrent.duration.DurationInt
@@ -189,6 +191,47 @@ object ZeromqSocketTests extends TestSuite {
         }
 
       t.guarantee(closeAll(rep)).unsafeRunSync()(ioRuntime)
+    }
+
+    test("open on ec") {
+
+      // JeroMQ sockets aren't thread-safe, so they should only be used from their ec,
+      // including when binding them
+      val ecThreadName = "zeromq-socket-tests-ec"
+      val ec = ExecutionContext.fromExecutorService(
+        Executors.newSingleThreadExecutor(r => new Thread(r, ecThreadName))
+      )
+
+      // the selector provider chooser is called by bind, from the thread calling it
+      val bindThreadNames = new ConcurrentLinkedQueue[String]
+      val chooser: SelectorProviderChooser =
+        (_, _) => {
+          bindThreadNames.add(Thread.currentThread().getName)
+          SelectorProvider.provider()
+        }
+
+      val socket = tracked(ZeromqSocket(
+        ec,
+        SocketType.REP,
+        bind = true,
+        "tcp://localhost",
+        None,
+        None,
+        ctx,
+        Secret.randomUuid(),
+        "hmac-sha256",
+        None,
+        LoggerContext.nop,
+        bindToRandomPort = true,
+        maxMessageSize = Some(ZeromqThreads.defaultMaxMessageSize)
+      ))
+      socket.channel.setSelectorChooser(chooser)
+
+      socket.open.guarantee(closeAll(socket)).unsafeRunSync()(ioRuntime)
+
+      val threadNames = bindThreadNames.asScala.toList
+      assert(threadNames.nonEmpty)
+      assert(threadNames.forall(_ == ecThreadName))
     }
 
     test("buffers") {

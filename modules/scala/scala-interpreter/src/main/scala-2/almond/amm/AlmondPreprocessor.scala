@@ -212,8 +212,24 @@ class AlmondPreprocessor(
 
   }
 
+  /** Whether a definition should be listed in the variable inspector
+    *
+    * Like the Ammonite preprocessor does for printing, private definitions and synthetic ones (like
+    * the `x$1` val holding the tuple in `val (a, _) = (1, 2)`) are left aside. So are wildcard
+    * vals, like `val _ = …`, that define a val named `_` in Scala 2.12.
+    */
+  private def isInspected(t: G#MemberDef): Boolean = {
+    val name = t.name.decoded
+    !DefaultPreprocessor.isPrivate(t) && name != "_" && !name.contains("$")
+  }
+
+  /** Code declaring the variable a statement defines to the variable inspector, if any
+    *
+    * Like the processors in `decls`, this is passed the code of the statement, then the name of the
+    * variable an expression is assigned to (like `res2`), then the statement tree.
+    */
   val extraCode: (String, String, G#Tree) => Option[String] = {
-    case (_, code, t: G#ValDef) if !t.mods.hasFlag(Flags.LAZY) =>
+    case (_, _, t: G#ValDef) if isInspected(t) && !t.mods.hasFlag(Flags.LAZY) =>
       val ident = Name.backtickWrap(t.name.decoded)
       val extraCode0 =
         s"""_root_.almond
@@ -223,7 +239,7 @@ class AlmondPreprocessor(
            |  .Internal
            |  .declareVariable(${fastparse.internal.Util.literalize(ident)}, $ident)""".stripMargin
       Some(extraCode0)
-    case (_, code, t: G#ValDef) if t.mods.hasFlag(Flags.LAZY) =>
+    case (_, _, t: G#ValDef) if isInspected(t) && t.mods.hasFlag(Flags.LAZY) =>
       val ident = Name.backtickWrap(t.name.decoded)
       val extraCode0 =
         s"""_root_.almond
@@ -235,8 +251,8 @@ class AlmondPreprocessor(
             ident
           )}, $ident, "$lazyValuePlaceholder")""".stripMargin
       Some(extraCode0)
-    case (_, code, t: G#DefDef) =>
-      if (t.tparams.isEmpty && t.vparamss.isEmpty) {
+    case (_, _, t: G#DefDef) =>
+      if (isInspected(t) && t.tparams.isEmpty && t.vparamss.isEmpty) {
         val ident = Name.backtickWrap(t.name.decoded)
         val extraCode0 =
           s"""_root_.almond
@@ -251,19 +267,20 @@ class AlmondPreprocessor(
       }
       else
         None
+    case (_, _, _: G#ValDef)    => None
     case (_, _, _: G#ModuleDef) => None
     case (_, _, _: G#ClassDef)  => None
     case (_, _, _: G#TypeDef)   => None
     case (_, _, _: G#Import)    => None
-    case (_, code, t) =>
-      val ident = code
+    case (_, name, _)           =>
+      // expression, assigned to a val named `name` by the Expr processor
       val extraCode0 =
         s"""_root_.almond
            |  .api
            |  .JupyterAPIHolder
            |  .value
            |  .Internal
-           |  .declareVariable(${fastparse.internal.Util.literalize(code)}, $code)""".stripMargin
+           |  .declareVariable(${fastparse.internal.Util.literalize(name)}, $name)""".stripMargin
       Some(extraCode0)
   }
 
@@ -286,16 +303,18 @@ class AlmondPreprocessor(
     Expr
   )
 
-  override val decls = baseDecls.map { f => (a: String, code: String, t: G#Tree) =>
+  // the Ammonite preprocessor calls these with the code of the statement, then the name of the
+  // variable an expression is assigned to (like `res2`), then the statement tree
+  override val decls = baseDecls.map { f => (code: String, name: String, t: G#Tree) =>
     val resOpt =
       if (outputStyle() == almond.OutputStyle.Python)
         // nothing gets printed for individual statements - transform adds
         // a printer for the last expression of the cell
-        f(a, code, t).map(_.copy(printer = Nil))
+        f(code, name, t).map(_.copy(printer = Nil))
       else
-        f(a, code, t)
+        f(code, name, t)
     def withExtra = {
-      val extraOpt = extraCode(a, code, t)
+      val extraOpt = extraCode(code, name, t)
       (resOpt, extraOpt) match {
         case (None, _)         => None
         case (Some(res), None) => Some(res)

@@ -1,7 +1,5 @@
 package almond.display
 
-import java.net.URI
-
 final class FileLink private (
   val link: String,
   val beforeHtml: String,
@@ -29,9 +27,11 @@ final class FileLink private (
 
   private def html: String = {
     HtmlUtils.checkUrl(urlPrefix + link)
-    val link0 = new URI(urlPrefix + link).toASCIIString
+    val link0 = HtmlUtils.encodeUrl(urlPrefix + link)
     beforeHtml +
-      s"""<a href="${HtmlUtils.escape(link0)}" target='_blank'>${HtmlUtils.escape(link)}</a>""" +
+      s"""<a href="${HtmlUtils.escape(link0)}" target='_blank' rel='noopener noreferrer'>""" +
+      HtmlUtils.escape(link) +
+      "</a>" +
       afterHtml
   }
 

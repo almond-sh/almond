@@ -191,8 +191,8 @@ object Execute {
             errorCodec.decodeValue(in, errorCodec.nullValue)
           case "aborted" =>
             abortCodec.decodeValue(in, abortCodec.nullValue)
-          case _ =>
-            ???
+          case other =>
+            in.decodeError(s"Unrecognized execute_reply status: '$other'")
         }
       }
       def encodeValue(reply: Reply, out: JsonWriter): Unit =

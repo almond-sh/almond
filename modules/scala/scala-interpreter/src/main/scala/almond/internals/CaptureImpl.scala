@@ -12,8 +12,10 @@ final class CaptureImpl(
 
   // not thread-safe
 
-  private var out0: String => Unit = _
-  private var err0: String => Unit = _
+  // Can be read from other threads (user threads, started from a cell, keep printing to out / err),
+  // hence the @volatile, and the single reads below
+  @volatile private var out0: String => Unit = _
+  @volatile private var err0: String => Unit = _
 
   private val systemOut = System.out
   private val systemErr = System.err
@@ -26,11 +28,13 @@ final class CaptureImpl(
       inputBufferSize,
       outputBufferSize,
       internalCharset,
-      s =>
-        if (out0 != null) {
-          out0(s)
+      s => {
+        val f = out0
+        if (f != null) {
+          f(s)
           if (mirrorToConsole) systemOut.print(s)
         }
+      }
     ).printStream()
 
   val err: PrintStream =
@@ -38,11 +42,13 @@ final class CaptureImpl(
       inputBufferSize,
       outputBufferSize,
       internalCharset,
-      s =>
-        if (err0 != null) {
-          err0(s)
+      s => {
+        val f = err0
+        if (f != null) {
+          f(s)
           if (mirrorToConsole) systemErr.print(s)
         }
+      }
     ).printStream()
 
   def apply[T](
@@ -74,6 +80,11 @@ final class CaptureImpl(
       }
     }
     finally {
+      // PrintStream auto-flushing doesn't flush bytes written one by one with write(Int)
+      // (unless they're new lines), so we flush here what may remain, so that it doesn't
+      // get lost or end up in the output of the next block
+      out.flush()
+      err.flush()
       out0 = null
       err0 = null
     }

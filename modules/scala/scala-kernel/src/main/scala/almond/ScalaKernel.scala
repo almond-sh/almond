@@ -2,7 +2,7 @@ package almond
 
 import java.io.{File, FileOutputStream, PrintStream}
 
-import almond.amm.AmmInterpreter
+import almond.amm.{AlmondCompilerLifecycleManager, AmmInterpreter}
 import almond.api.JupyterApi
 import almond.channels.relay.{RelayConnection, RelayFile}
 import almond.channels.zeromq.ZeromqThreads
@@ -19,6 +19,7 @@ import almond.util.ThreadUtil.{daemonThreadFactory, singleThreadedExecutionConte
 import caseapp._
 import caseapp.core.Scala3Helpers._
 import caseapp.core.help.HelpFormat
+import cats.effect.IO
 import coursier.cputil.ClassPathUtil
 
 import java.nio.charset.StandardCharsets
@@ -274,7 +275,7 @@ object ScalaKernel extends CaseApp[Options] {
       options.username.map(_.trim).filter(_.nonEmpty)
     )
 
-    val fmtMessageHandler =
+    val fmtMessageHandler: IO[Boolean] => MessageHandler =
       if (options.scalafmt) {
         // thread shuts down after 1 minute of inactivity, automatically re-spawned
         val fmtPool = ExecutionContext.fromExecutorService {
@@ -296,12 +297,12 @@ object ScalaKernel extends CaseApp[Options] {
           threads.kernelThreads.queueEc,
           logCtx,
           session,
-          Scalafmt.defaultDialectFor(interpreter.ammInterp.compilerBuilder.scalaVersion)
+          Scalafmt.defaultDialectFor(AlmondCompilerLifecycleManager.compilerVersion)
         )
-        scalafmt.messageHandler
+        scalafmt.messageHandler(_)
       }
       else
-        MessageHandler.empty
+        _ => MessageHandler.empty
 
     log.debug("Running kernel")
     try

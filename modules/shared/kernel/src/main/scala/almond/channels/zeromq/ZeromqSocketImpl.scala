@@ -98,24 +98,28 @@ final class ZeromqSocketImpl(
 
   private val log = logCtx(getClass)
 
-  private val algorithm0  = algorithm.filter(_ != '-')
-  private val macInstance = Mac.getInstance(algorithm0)
-  private val enableMac   = key.value.nonEmpty
-  if (enableMac)
-    macInstance.init(new SecretKeySpec(key.value.getBytes(UTF_8), algorithm0))
+  // No MAC instance when authentication is disabled (empty key), in which case the signature
+  // scheme may be empty too
+  private val macInstanceOpt = Some(key.value).filter(_.nonEmpty).map { key0 =>
+    val algorithm0 = algorithm.filter(_ != '-')
+    val mac        = Mac.getInstance(algorithm0)
+    mac.init(new SecretKeySpec(key0.getBytes(UTF_8), algorithm0))
+    mac
+  }
 
   private def hmac(args: Array[Byte]*): String =
-    if (enableMac) {
-      for (b <- args)
-        macInstance.update(b)
+    macInstanceOpt match {
+      case Some(macInstance) =>
+        for (b <- args)
+          macInstance.update(b)
 
-      macInstance
-        .doFinal()
-        .map(s => f"$s%02x")
-        .mkString
+        macInstance
+          .doFinal()
+          .map(s => f"$s%02x")
+          .mkString
+      case None =>
+        ""
     }
-    else
-      ""
 
   val channel = context.socket(socketType)
   for (b <- identityOpt)
@@ -205,7 +209,9 @@ final class ZeromqSocketImpl(
         IO.unit
     }
 
-    val t = IO {
+    // IO.defer rather than IO, so that connecting / binding and subscribing run on ec too
+    // (evalOn only applies to the IO it's called on, not to the ones it returns)
+    val t = IO.defer {
       if (opened)
         IO.pure(pickedRandomPort)
       else
@@ -216,7 +222,7 @@ final class ZeromqSocketImpl(
     }
 
     delayedCondition(!closed, "Channel is closed")(
-      t.evalOn(ec).flatMap(t0 => t0)
+      t.evalOn(ec)
     )
   }
 
@@ -310,7 +316,7 @@ final class ZeromqSocketImpl(
       signature.getBytes(UTF_8)
     )
 
-    if (!enableMac || validSignature) {
+    if (macInstanceOpt.isEmpty || validSignature) {
       log.debug {
         val nl = System.lineSeparator()
         val headerStr = Try(new String(message.header, UTF_8))

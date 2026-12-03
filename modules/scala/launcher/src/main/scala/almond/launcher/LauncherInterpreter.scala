@@ -65,6 +65,10 @@ class LauncherInterpreter(
 
   val customDirectiveGroups = options.customDirectiveGroupsOrExit()
 
+  private val colors =
+    if (options.color.getOrElse(true)) LauncherInterpreter.Colors.default
+    else LauncherInterpreter.Colors.blackWhite
+
   def execute(
     code: String,
     storeHistory: Boolean,
@@ -77,7 +81,7 @@ class LauncherInterpreter(
     directives match {
       case Left(errors) =>
         LauncherInterpreter.error(
-          LauncherInterpreter.Colors.default,
+          colors,
           None,
           ("Error while processing using directives:" +: errors).mkString(System.lineSeparator())
         )
@@ -108,7 +112,10 @@ class LauncherInterpreter(
         else {
           params = newParams
           kernelOptions = newKernelOptions
-          lineCount0 += 1
+          // Like in the actual kernel, only non-empty cells stored in history get an execution
+          // count (see almond.Execute in the Scala interpreter)
+          if (storeHistory && code.trim.nonEmpty)
+            lineCount0 += 1
           ExecuteResult.Success(DisplayData.empty)
         }
     }
@@ -133,11 +140,11 @@ class LauncherInterpreter(
     }
     catch {
       case e: Launcher.KernelPreparationException =>
-        Left(LauncherInterpreter.preparationError(LauncherInterpreter.Colors.default, e))
+        Left(LauncherInterpreter.preparationError(colors, e))
       case NonFatal(e) =>
         Left(
           LauncherInterpreter.error(
-            LauncherInterpreter.Colors.default,
+            colors,
             Some(e),
             "Error while starting the kernel"
           )

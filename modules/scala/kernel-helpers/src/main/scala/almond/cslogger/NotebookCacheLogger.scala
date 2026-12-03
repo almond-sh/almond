@@ -91,9 +91,12 @@ class NotebookCacheLogger(
     totalLength0: Long,
     alreadyDownloaded: Long,
     watching: Boolean
-  ): Unit = {
-    totalLength.put(url, totalLength0: JLong)
-  }
+  ): Unit =
+    // Lengths that are unknown (-1) or zero would make for meaningless percentages
+    if (totalLength0 > 0L)
+      totalLength.put(url, totalLength0: JLong)
+    else
+      totalLength.remove(url)
 }
 
 object NotebookCacheLogger {

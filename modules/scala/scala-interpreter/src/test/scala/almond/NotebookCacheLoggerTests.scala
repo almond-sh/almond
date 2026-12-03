@@ -135,5 +135,18 @@ object NotebookCacheLoggerTests extends TestSuite {
       assert(current.length == 1)
       assert(html(current.head).contains("(50 %)"))
     }
+
+    test("no progress for unknown or zero lengths") {
+      for (len <- Seq(-1L, 0L)) {
+        val handler = withLogger { logger =>
+          logger.downloadingArtifact(url, coursierapi.Artifact.of(url))
+          logger.downloadLength(url, len, 0L, false)
+          logger.downloadProgress(url, 50L)
+        }
+        val current = handler.current
+        assert(current.length == 1)
+        assert(content(current.head, "text/plain") == Some(s"Downloading $url"))
+      }
+    }
   }
 }

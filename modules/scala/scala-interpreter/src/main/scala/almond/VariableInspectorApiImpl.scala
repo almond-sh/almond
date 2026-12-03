@@ -4,6 +4,7 @@ import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.ConcurrentLinkedQueue
 
 import almond.api.JupyterApi
+import almond.api.internal.UpdatableFutures
 import almond.interpreter.api.DisplayData
 import almond.protocol.VariableInspector.{IVariable, iVariableListCodec}
 import com.github.plokhotnyuk.jsoniter_scala.core.writeToString
@@ -33,16 +34,7 @@ trait VariableInspectorApiImpl extends JupyterApi {
     classTagT: ClassTag[T]
   ): Unit =
     if (variableInspectorEnabled() && classTagT != classTag[Unit]) {
-      val strValue = strValueOpt.getOrElse {
-        variableInspectorImplPPrinter()
-          .tokenize(
-            value,
-            height = 1,
-            initialOffset = 0
-          )
-          .map(_.render)
-          .mkString
-      }
+      // Values are only pretty-printed when the variables are listed, in variableInspectorDictList
       val variable = Variable(name, () => strValueOpt.toLeft(value), tprint)
       variables.add(variable)
     }
@@ -62,8 +54,10 @@ trait VariableInspectorApiImpl extends JupyterApi {
     )
     val retainedVariables =
       VariableInspectorApiImpl.removeDuplicatesBy(variables.iterator().asScala.toVector)(_.name)
-    val list = retainedVariables.map(_.iVariable(pprinter))
-    val str  = writeToString(list)(iVariableListCodec)
+    val list = UpdatableFutures.withoutPlaceholders {
+      retainedVariables.map(_.iVariable(pprinter))
+    }
+    val str = writeToString(list)(iVariableListCodec)
     publish.display(DisplayData.text(str))
   }
 }

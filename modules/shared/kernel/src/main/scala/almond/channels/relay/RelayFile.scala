@@ -1,6 +1,7 @@
 package almond.channels.relay
 
-import com.github.plokhotnyuk.jsoniter_scala.core.{JsonValueCodec, readFromArray, writeToArray}
+import almond.util.Secret
+import com.github.plokhotnyuk.jsoniter_scala.core._
 import com.github.plokhotnyuk.jsoniter_scala.macros.JsonCodecMaker
 
 import java.nio.file.{Files, Path}
@@ -15,21 +16,32 @@ import java.nio.file.{Files, Path}
   */
 final case class RelayFile(
   port: Int,
-  key: String
+  key: Secret[String]
 ) {
   def keyBytes: Array[Byte] =
-    key.grouped(2).map(Integer.parseInt(_, 16).toByte).toArray
+    key.value.grouped(2).map(Integer.parseInt(_, 16).toByte).toArray
   def asJson: Array[Byte] =
     writeToArray(this)(RelayFile.codec)
 }
 
 object RelayFile {
   def apply(port: Int, key: Array[Byte]): RelayFile =
-    RelayFile(port, key.map(b => f"$b%02x").mkString)
+    RelayFile(port, Secret(key.map(b => f"$b%02x").mkString))
 
   def read(path: Path): RelayFile =
     readFromArray(Files.readAllBytes(path))(codec)
 
+  private final case class Raw(port: Int, key: String)
+
   implicit val codec: JsonValueCodec[RelayFile] =
-    JsonCodecMaker.make
+    new JsonValueCodec[RelayFile] {
+      private val rawCodec: JsonValueCodec[Raw] = JsonCodecMaker.make
+      def nullValue: RelayFile                  = null
+      def decodeValue(in: JsonReader, default: RelayFile): RelayFile = {
+        val raw = rawCodec.decodeValue(in, rawCodec.nullValue)
+        RelayFile(raw.port, Secret(raw.key))
+      }
+      def encodeValue(x: RelayFile, out: JsonWriter): Unit =
+        rawCodec.encodeValue(Raw(x.port, x.key.value), out)
+    }
 }

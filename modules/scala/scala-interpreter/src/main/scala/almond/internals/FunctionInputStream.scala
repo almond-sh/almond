@@ -3,7 +3,6 @@ package almond.internals
 import java.io.InputStream
 import java.nio.ByteBuffer
 import java.nio.charset.Charset
-import java.nio.charset.StandardCharsets.UTF_8
 
 import scala.annotation.tailrec
 
@@ -24,7 +23,7 @@ class FunctionInputStream(internalCharset: Charset, f: => Option[String]) extend
 
       s match {
         case Some(value) =>
-          val b0 = ByteBuffer.wrap(value.getBytes(UTF_8)).asReadOnlyBuffer()
+          val b0 = ByteBuffer.wrap(value.getBytes(internalCharset)).asReadOnlyBuffer()
           bufferOpt = Some(b0)
         case None =>
           done = true
@@ -38,7 +37,7 @@ class FunctionInputStream(internalCharset: Charset, f: => Option[String]) extend
 
   def read(): Int =
     maybeFetchNewBuffer()
-      .fold(-1)(_.get())
+      .fold(-1)(_.get() & 0xff)
 
   override def read(b: Array[Byte], off: Int, len: Int): Int =
     // InputStream.read does these 3 checks upfront too

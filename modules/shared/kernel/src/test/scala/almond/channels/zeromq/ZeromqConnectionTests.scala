@@ -74,6 +74,45 @@ object ZeromqConnectionTests extends TestSuite {
       t.unsafeRunSync()(ioRuntime)
     }
 
+    test("heartbeat bind failure makes open fail") {
+
+      val logCtx        = LoggerContext.nop
+      val params        = ConnectionParameters.randomLocal()
+      val kernelThreads = ZeromqThreads.create("test-kernel")
+      val ioRuntime     = IORuntime.global
+
+      // takes the heartbeat port, so that the kernel can't bind it
+      val otherContext = ZMQ.context(1)
+      val otherSocket  = otherContext.socket(SocketType.REP)
+      try {
+        assert(otherSocket.bind(params.heartbeatUri))
+
+        val t =
+          for {
+            kernel <- params.channels(
+              bind = true,
+              kernelThreads,
+              None,
+              logCtx,
+              bindToRandomPorts = false,
+              identityOpt = None
+            )
+            res <- kernel.open.attempt.timeoutTo(
+              10.seconds,
+              IO.raiseError(new Exception("open hangs on heartbeat bind failure"))
+            )
+            _ <- kernel.close(partial = false, lingerDuration = 2.seconds)
+          } yield res
+
+        val res = t.unsafeRunSync()(ioRuntime)
+        assert(res.isLeft)
+      }
+      finally {
+        otherSocket.close()
+        otherContext.term()
+      }
+    }
+
     test("stuck channel doesn't hold up the others") {
 
       val logCtx        = LoggerContext.nop

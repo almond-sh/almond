@@ -4,7 +4,7 @@ import almond.channels.{Channel, Message => RawMessage}
 import almond.interpreter.api.{CommHandler, DisplayData, ExecuteResult, OutputHandler}
 import almond.interpreter.comm.DefaultCommHandler
 import almond.interpreter.input.InputHandler
-import almond.interpreter.messagehandlers.MessageHandler.{blocking, blocking0, blockingWithStatus}
+import almond.interpreter.messagehandlers.MessageHandler.{blocking0, blockingWithStatus}
 import almond.interpreter.util.DisplayDataOps._
 import almond.interpreter.util.Uninterruptible
 import almond.interpreter.{IOInterpreter, IsCompleteResult, KernelSession, Message}
@@ -17,10 +17,11 @@ import cats.effect.unsafe.IORuntime
 import cats.syntax.apply._
 import fs2.concurrent.SignallingRef
 
+import java.util.concurrent.ConcurrentLinkedQueue
 import java.util.concurrent.atomic.AtomicInteger
 
-import scala.collection.mutable.ListBuffer
 import scala.concurrent.ExecutionContext
+import scala.jdk.CollectionConverters._
 
 final case class InterpreterMessageHandlers(
   interpreter: IOInterpreter,
@@ -47,7 +48,8 @@ final case class InterpreterMessageHandlers(
     */
   private val executingCount = new AtomicInteger
 
-  private def isExecuting: IO[Boolean] =
+  /** Whether an execute request is being processed */
+  def isExecuting: IO[Boolean] =
     IO(executingCount.get() > 0)
 
   /** Handles messages on the shell channel, that don't publish statuses while a cell is running */
@@ -79,7 +81,8 @@ final case class InterpreterMessageHandlers(
     queue: Queue[IO, Either[Throwable, (Channel, RawMessage)]]
   ): IO[Unit] = {
 
-    val payloads = new ListBuffer[String]
+    // added to from the thread running user code, hence the concurrent collection
+    val payloads = new ConcurrentLinkedQueue[RawJson]
     val handler = new QueueOutputHandler(
       message,
       session,
@@ -90,9 +93,7 @@ final case class InterpreterMessageHandlers(
     )
 
     def payloadsAsJson(): List[RawJson] =
-      payloads.toList.map { str =>
-        readFromString(str)(RawJson.codec)
-      }
+      payloads.asScala.toList
 
     lazy val inputManagerOpt = inputHandlerOpt.map { h =>
       h.inputManager(message, (c, m) => queue.offer(Right((c, m))))
@@ -157,7 +158,7 @@ final case class InterpreterMessageHandlers(
           val result = Execute.Result(
             countAfter,
             v.data.jsonData,
-            Map.empty,
+            v.data.jsonMetadata,
             transient = Execute.DisplayData.Transient(v.data.idOpt)
           )
           message
@@ -337,7 +338,16 @@ final case class InterpreterMessageHandlers(
     }
 
   def interruptHandler: MessageHandler =
-    blocking(Channel.Control, Interrupt.requestType, session, queueEc, logCtx) { (message, queue) =>
+    // Interrupt requests are typically sent while a cell is running. Like other requests, they
+    // don't publish busy / idle statuses in that case, which would wrongly report the kernel as idle.
+    blockingWithStatus(
+      Set(Channel.Control),
+      Interrupt.requestType,
+      session,
+      queueEc,
+      logCtx,
+      publishStatus = _ => isExecuting.map(!_)
+    ) { (_, message, queue) =>
 
       for {
         _ <- interpreter.interrupt
@@ -387,7 +397,7 @@ object InterpreterMessageHandlers {
     session: KernelSession,
     queue: Queue[IO, Either[Throwable, (Channel, RawMessage)]],
     commHandlerOpt: Option[CommHandler],
-    payloads: ListBuffer[String],
+    payloads: ConcurrentLinkedQueue[RawJson],
     ioRuntime: IORuntime
   ) extends OutputHandler {
 
@@ -445,8 +455,18 @@ object InterpreterMessageHandlers {
 
     def messageIdOpt: Option[String] = Some(message.header.msg_id)
 
-    def addPayload(payload: String): Unit =
-      payloads += payload
+    // Parsed right away, so that malformed payloads are reported to the code adding them, rather
+    // than making us fail to send the execute_reply later on
+    def addPayload(payload: String): Unit = {
+      import com.github.plokhotnyuk.jsoniter_scala.core.{JsonReaderException, readFromString}
+      val json =
+        try readFromString(payload)(RawJson.codec)
+        catch {
+          case e: JsonReaderException =>
+            throw new IllegalArgumentException(s"Malformed JSON payload: ${e.getMessage}", e)
+        }
+      payloads.add(json)
+    }
   }
 
 }

@@ -12,10 +12,8 @@ trait UpdatableDisplay extends Display {
       .withDetailedData(data().map { case (k, v) => (k, DisplayData.Value.String(v)) })
       .withDetailedMetadata(metadata().map { case (k, v) => (k, DisplayData.Value.String(v)) })
       .withId(displayId)
-  protected def emptyDisplayData(): DisplayData = {
-    val data = displayData()
-    data.withDetailedData(data.detailedData.mapValues(_ => DisplayData.Value.String("")).toMap)
-  }
+  protected def emptyDisplayData(): DisplayData =
+    UpdatableDisplay.emptied(displayData())
 
   def update()(implicit output: OutputHandler): Unit =
     output.updateDisplay(displayData())
@@ -25,6 +23,10 @@ trait UpdatableDisplay extends Display {
 }
 
 object UpdatableDisplay {
+
+  /** `data`, with the same MIME types, but empty values */
+  private[display] def emptied(data: DisplayData): DisplayData =
+    data.withDetailedData(data.detailedData.mapValues(_ => DisplayData.Value.String("")).toMap)
 
   private lazy val useRandomIds0: Boolean =
     Option(System.getenv("ALMOND_USE_RANDOM_IDS"))

@@ -10,6 +10,7 @@ import scala.meta.dialects
 import scala.meta.internal.mtags.MtagsEnrichments._
 import scala.meta.internal.semanticdb.scalac.SemanticdbOps
 
+import java.nio.charset.StandardCharsets.UTF_8
 import java.util.concurrent.TimeUnit
 
 import scala.collection.compat._
@@ -40,19 +41,26 @@ final class ScalaInterpreterInspections(
     else
       dialects.Scala212
 
+  // so that shutdown doesn't create the source index if it wasn't created yet
+  @volatile private var sourceIndexInitialized = false
+
   // None if mtags, that SourceIndex relies on, can't be loaded, like on JVMs older than the one
   // it targets (Java 17 for mtags 1.6). Inspections then only give types, without docs.
-  private lazy val sourceIndexOpt: Option[SourceIndex] =
-    try Some(new SourceIndex(dialect, () => SourcePath.base(frames, log), log))
-    catch {
-      case e: LinkageError =>
-        log.warn(
-          "Inspections won't show docs, as the library reading them (mtags) can't be loaded " +
-            s"on Java ${sys.props.getOrElse("java.version", "[unknown]")}",
-          e
-        )
-        None
-    }
+  private lazy val sourceIndexOpt: Option[SourceIndex] = {
+    val res =
+      try Some(new SourceIndex(dialect, () => SourcePath.base(frames, log), log))
+      catch {
+        case e: LinkageError =>
+          log.warn(
+            "Inspections won't show docs, as the library reading them (mtags) can't be loaded " +
+              s"on Java ${sys.props.getOrElse("java.version", "[unknown]")}",
+            e
+          )
+          None
+      }
+    sourceIndexInitialized = true
+    res
+  }
 
   /** Schedules the indexing of the source JARs of the session that haven't been indexed yet, in the
     * background
@@ -95,7 +103,7 @@ final class ScalaInterpreterInspections(
     val index   = prefix.length + pos
 
     val currentFile = new scala.reflect.internal.util.BatchSourceFile(
-      ammonite.compiler.Compiler.makeFile(allCode.getBytes, name = "Current.sc"),
+      ammonite.compiler.Compiler.makeFile(allCode.getBytes(UTF_8), name = "Current.sc"),
       allCode
     )
 
@@ -225,7 +233,8 @@ final class ScalaInterpreterInspections(
   }
 
   def shutdown(): Unit =
-    sourceIndexOpt.foreach(_.shutdown())
+    if (sourceIndexInitialized)
+      sourceIndexOpt.foreach(_.shutdown())
 }
 
 object ScalaInterpreterInspections {

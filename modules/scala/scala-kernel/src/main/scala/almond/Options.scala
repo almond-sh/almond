@@ -586,8 +586,10 @@ final case class Options(
       sv.split('.').head
   }
 
+  // Not scala.util.Properties.versionNumberString, that's the version of the Scala library,
+  // like 2.13.x for Scala 3 versions earlier than 3.8
   private lazy val scalaParams =
-    ScalaParameters(scala.util.Properties.versionNumberString)
+    ScalaParameters(almond.amm.AlmondCompilerLifecycleManager.compilerVersion)
 
   /** The configuration of an inline-configuration dependency (like `org:name:version:config`).
     *
@@ -680,7 +682,7 @@ final case class Options(
     val default =
       if (defaultAutoVersions)
         Map(
-          Module.of("sh.almond", s"almond-spark_$sbv")     -> Properties.ammoniteSparkVersion,
+          Module.of("sh.almond", s"almond-spark_$sbv")     -> ammSparkVersion,
           Module.of("sh.almond", s"ammonite-spark_$sbv")   -> Properties.ammoniteSparkVersion,
           Module.of("sh.almond", s"json-api-jackson_$sbv") -> Properties.jsonApiJacksonVersion,
           Module.of("sh.almond", s"almond-scalapy_$sbv")   -> almondScalapyVersion,
@@ -718,12 +720,13 @@ final case class Options(
   def forceProperties(): Map[String, String] =
     forceProperty
       .filter(_.nonEmpty)
-      .map(_.split("=", 2))
-      .map {
-        case Array(k, v) =>
-          k -> v
-        case other =>
-          sys.error(s"Malformed link: $other")
+      .map { s =>
+        s.split("=", 2) match {
+          case Array(k, v) =>
+            k -> v
+          case _ =>
+            sys.error(s"Malformed --force-property argument '$s' (expected key=value)")
+        }
       }
       .toMap
 
@@ -740,12 +743,13 @@ final case class Options(
 
   def extraLinks(): Seq[KernelInfo.Link] =
     link
-      .map(_.split(Pattern.quote("|"), 2))
-      .map {
-        case Array(url, desc) =>
-          KernelInfo.Link(desc, url)
-        case other =>
-          sys.error(s"Malformed link: $other")
+      .map { s =>
+        s.split(Pattern.quote("|"), 2) match {
+          case Array(url, desc) =>
+            KernelInfo.Link(desc, url)
+          case _ =>
+            sys.error(s"Malformed --link argument '$s' (expected url|description)")
+        }
       }
 
   def predefFiles(): Seq[Path] =

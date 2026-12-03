@@ -32,17 +32,16 @@ final class Scalafmt(
     ScalafmtInterface.create(Thread.currentThread().getContextClassLoader)
 
   private val confFilesMap = new ConcurrentHashMap[String, Path]
-  private def confFile(conf: String): Path = {
-    val confFile = Files.createTempFile("test-scalafmt", ".conf")
-    confFile.toFile.deleteOnExit()
-    Files.write(confFile, conf.getBytes(StandardCharsets.UTF_8))
-    val previousOrNull = confFilesMap.putIfAbsent(conf, confFile)
-    if (previousOrNull == null) confFile
-    else {
-      Files.delete(confFile)
-      previousOrNull
-    }
-  }
+  private def confFile(conf: String): Path =
+    confFilesMap.computeIfAbsent(
+      conf,
+      { conf0 =>
+        val confFile = Files.createTempFile("test-scalafmt", ".conf")
+        confFile.toFile.deleteOnExit()
+        Files.write(confFile, conf0.getBytes(StandardCharsets.UTF_8))
+        confFile
+      }
+    )
 
   private val defaultDummyPath = Paths.get("/foo.sc")
 
@@ -114,8 +113,22 @@ final class Scalafmt(
       rawResult.stripSuffix("\n")
 
   def messageHandler: MessageHandler =
-    MessageHandler.blocking(Channel.Requests, Format.requestType, kernelSession, queueEc, logCtx) {
-      (msg, queue) =>
+    messageHandler(IO.pure(false))
+
+  /** @param isExecuting
+    *   whether a cell is running - no busy / idle statuses are published if so, as these would
+    *   wrongly report the kernel as idle while the cell is still running
+    */
+  def messageHandler(isExecuting: IO[Boolean]): MessageHandler =
+    MessageHandler.blockingWithStatus(
+      Set(Channel.Requests),
+      Format.requestType,
+      kernelSession,
+      queueEc,
+      logCtx,
+      _ => isExecuting.map(!_)
+    ) {
+      (_, msg, queue) =>
         log.info(s"format message: $msg")
         def response(key: String, code: String, formatted: Either[String, String]) =
           msg

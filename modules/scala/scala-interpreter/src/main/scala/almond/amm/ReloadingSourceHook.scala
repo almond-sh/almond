@@ -58,15 +58,17 @@ object ReloadingSourceHook {
 
     def versioned(res: ImportHook.Result.Source): ImportHook.Result.Source = synchronized {
       res.codeSource.path match {
-        case None => res
+        case None       => res
         case Some(path) =>
+          // so that the different ways of referring to a script share the same entry
+          val key  = path.toAbsolutePath.normalize
           val hash = ReloadingSourceHook.hash(res.code)
-          val version = loaded.get(path) match {
+          val version = loaded.get(key) match {
             case None                 => 0
             case Some((`hash`, ver))  => ver
             case Some((_, formerVer)) => formerVer + 1
           }
-          loaded(path) = (hash, version)
+          loaded(key) = (hash, version)
           if (version == 0) res
           else {
             val codeSource     = res.codeSource

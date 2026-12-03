@@ -1,5 +1,6 @@
 package almond.display
 
+import java.nio.charset.StandardCharsets
 import java.util.Locale
 
 private[almond] object HtmlUtils {
@@ -14,6 +15,32 @@ private[almond] object HtmlUtils {
       case '"'  => b.append("&quot;")
       case '\'' => b.append("&#39;")
       case c    => b.append(c)
+    }
+    b.result()
+  }
+
+  // characters that can appear as is in URIs (RFC 3986), '%' included, so that existing escapes
+  // are kept
+  private val uriChars =
+    (('a' to 'z') ++ ('A' to 'Z') ++ ('0' to '9') ++ "-._~:/?#[]@!$&'()*+,;=%").toSet
+
+  /** Percent-encodes the characters of `url` that can't appear as is in URIs
+    *
+    * Unlike `new URI(url).toASCIIString`, this accepts things like spaces, that it encodes, rather
+    * than throwing.
+    */
+  def encodeUrl(url: String): String = {
+    val b = new StringBuilder(url.length + 16)
+    var i = 0
+    while (i < url.length) {
+      val c = url.charAt(i)
+      // whole code points are encoded, not lone surrogates
+      val len = Character.charCount(url.codePointAt(i))
+      if (len == 1 && uriChars(c)) b.append(c)
+      else
+        for (byte <- url.substring(i, i + len).getBytes(StandardCharsets.UTF_8))
+          b.append(f"%%${byte & 0xff}%02X")
+      i += len
     }
     b.result()
   }

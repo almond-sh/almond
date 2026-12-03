@@ -54,7 +54,12 @@ object BackquotedCompletion {
   private def unquote(s: String): String =
     s.stripPrefix("`").stripSuffix("`")
 
-  def find(code: String, pos: Int): Option[Ident] = {
+  def find(code: String, pos: Int): Option[Ident] =
+    // pos comes from clients, and may be out of bounds
+    if (pos < 0 || pos > code.length) None
+    else findInBounds(code, pos)
+
+  private def findInBounds(code: String, pos: Int): Option[Ident] = {
     // backquoted identifiers can't span several lines
     val lineStart = code.lastIndexOf('\n', pos - 1) + 1
     val backticks = (lineStart until pos).filter(code(_) == '`')

@@ -74,6 +74,16 @@ final class TestInterpreter extends Interpreter {
     else if (code.startsWith("throw:"))
       // like an interpreter crashing while running a cell
       throw new Exception(code.stripPrefix("throw:"))
+    else if (code.startsWith("echo-with-metadata:")) {
+      if (storeHistory)
+        count += 1
+      ExecuteResult.Success(
+        DisplayData.text(code.stripPrefix("echo-with-metadata:"))
+          .withDetailedMetadata(
+            Seq("text/plain" -> DisplayData.Value.Json("""{"a": 2}"""))
+          )
+      )
+    }
     else if (code.startsWith("echo:")) {
       if (storeHistory)
         count += 1

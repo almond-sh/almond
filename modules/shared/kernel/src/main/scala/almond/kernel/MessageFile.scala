@@ -6,6 +6,7 @@ import com.github.plokhotnyuk.jsoniter_scala.core._
 import com.github.plokhotnyuk.jsoniter_scala.macros.JsonCodecMaker
 
 import java.nio.charset.StandardCharsets
+import java.util.Base64
 
 final case class MessageFile(
   messages: List[MessageFile.Message]
@@ -56,7 +57,10 @@ object MessageFile {
     content: RawJson,
     parent_header: RawJson,
     channel: Channel,
-    idents: Seq[Seq[Byte]]
+    idents: Seq[Seq[Byte]],
+    // base64-encoded, and left out of the JSON when empty, like for files written before it was
+    // added
+    buffers: Seq[String] = Nil
   ) {
     def rawMessage: RawMessage =
       RawMessage(
@@ -64,7 +68,8 @@ object MessageFile {
         header.value,
         parent_header.value,
         metadata.value,
-        content.value
+        content.value,
+        buffers.map(Base64.getDecoder.decode(_))
       )
   }
 
@@ -76,7 +81,8 @@ object MessageFile {
         RawJson(rawMessage.content),
         RawJson(rawMessage.parentHeader),
         channel,
-        rawMessage.idents
+        rawMessage.idents,
+        rawMessage.buffers.map(Base64.getEncoder.encodeToString(_))
       )
   }
 

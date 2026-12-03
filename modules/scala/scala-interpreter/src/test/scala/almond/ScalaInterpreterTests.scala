@@ -974,9 +974,6 @@ object ScalaInterpreterTests extends TestSuite {
       val expectedAfter4 = after2.text.stripSuffix("]") +
         """,{"varName":"lz","varSize":"","varShape":"","varContent":"[lazy]","varType":"Int","isMatrix":false}""" +
         """,{"varName":"d","varSize":"","varShape":"","varContent":"[def]","varType":"Int","isMatrix":false}""" +
-        (if (TestUtil.isScala2)
-           """,{"varName":"priv","varSize":"","varShape":"","varContent":"7","varType":"Int","isMatrix":false}"""
-         else "") +
         s""",{"varName":"$listResName","varSize":"","varShape":"","varContent":"List(1, 2)","varType":"List[Int]","isMatrix":false}]"""
       assert(after4.text == expectedAfter4)
 
@@ -1011,6 +1008,36 @@ object ScalaInterpreterTests extends TestSuite {
       for (name <- Seq("a", "b", "c", resName))
         assert(text.contains(s""""varName":"$name""""))
     }
+    test("variable inspector ignores private and synthetic definitions") {
+      val interpreter = newInterpreter()
+      val initCode    = "_root_.almond.api.JupyterAPIHolder.value.VariableInspector.init()"
+      assert(interpreter.execute(initCode).success)
+      assert(interpreter.execute("val a = 1").success)
+      assert(interpreter.execute("private val priv = 3").success)
+      assert(interpreter.execute("private lazy val privLazy = 4").success)
+      assert(interpreter.execute("private def privDef = 5").success)
+      assert(interpreter.execute("val `with$dollar` = 6").success)
+      // wildcard vals don't compile in Scala 3 cells
+      if (TestUtil.isScala2) {
+        // the pattern val gets assigned to a synthetic val, like x$1
+        assert(interpreter.execute("val (b, _) = (2, 3)").success)
+        // defines a val named _ in Scala 2.12
+        assert(interpreter.execute("val _ = 7").success)
+      }
+      val outputHandler = new MockOutputHandler
+      val dictListCode  = "_root_.almond.api.JupyterAPIHolder.value.VariableInspector.dictList()"
+      assert(interpreter.execute(dictListCode, outputHandler = Some(outputHandler)).success)
+      val text = outputHandler.displayed()
+        .flatMap(_.detailedData.get("text/plain").flatMap(_.asString))
+        .mkString
+      val expected =
+        """[{"varName":"a","varSize":"","varShape":"","varContent":"1","varType":"Int","isMatrix":false}""" +
+          (if (TestUtil.isScala2)
+             """,{"varName":"b","varSize":"","varShape":"","varContent":"2","varType":"Int","isMatrix":false}"""
+           else "") +
+          "]"
+      assert(text == expected)
+    }
     test("variable inspector named tuples") {
       if (TestUtil.hasNamedTuples) {
         val interpreter = newInterpreter()
@@ -1025,6 +1052,56 @@ object ScalaInterpreterTests extends TestSuite {
           .mkString
         assert(text.contains(""""varName":"nt""""))
         assert(text.contains(""""varType":"(x : Int, y : String)""""))
+      }
+    }
+    test("futures outside of cell results") {
+      // With background variable updates, futures in cell results are rendered as placeholders,
+      // that get updated upon completion. Elsewhere, they should be printed as-is.
+      val interpreter = new ScalaInterpreter(
+        params = interpreterParams.copy(
+          updateBackgroundVariablesEcOpt = Some(new almond.util.SequentialExecutionContext)
+        ),
+        logCtx = logCtx
+      )
+      def texts(outputHandler: MockOutputHandler): Seq[String] =
+        outputHandler.displayed()
+          .map(_.detailedData.get("text/plain").flatMap(_.asString).getOrElse(""))
+
+      val initCode = "_root_.almond.api.JupyterAPIHolder.value.VariableInspector.init()"
+      assert(interpreter.execute(initCode).success)
+      assert(interpreter.execute("val f = scala.concurrent.Future.successful(2)").success)
+
+      val dictListCode  = "_root_.almond.api.JupyterAPIHolder.value.VariableInspector.dictList()"
+      val outputHandler = new MockOutputHandler
+      assert(interpreter.execute(dictListCode, outputHandler = Some(outputHandler)).success)
+      val Seq(list) = texts(outputHandler)
+      assert(list.contains(
+        """"varName":"f","varSize":"","varShape":"","varContent":"Future(Success(2))""""
+      ))
+
+      assert(interpreter.execute(
+        "PrettyPrint(f).display()",
+        outputHandler = Some(outputHandler)
+      ).success)
+      val Seq(prettyPrinted) = texts(outputHandler)
+      assert(prettyPrinted == "Future(Success(2))")
+    }
+
+    test("shutdown") {
+      test("without any execution") {
+        val interp = new ScalaInterpreter(params = interpreterParams, logCtx = logCtx)
+        interp.shutdown()
+      }
+      test("doesn't initialize lazy interpreter") {
+        val interp = new ScalaInterpreter(
+          params = interpreterParams.copy(
+            predefCode = """val n: Int = sys.error("foo")""",
+            lazyInit = true // predef throws here else
+          ),
+          logCtx = logCtx
+        )
+        // throws if shutdown initializes the interpreter, and runs the predef
+        interp.shutdown()
       }
     }
   }

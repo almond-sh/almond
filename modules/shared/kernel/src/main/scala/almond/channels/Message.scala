@@ -3,8 +3,6 @@ package almond.channels
 import java.nio.charset.StandardCharsets
 import java.{util => ju}
 
-import scala.util.Try
-
 final case class Message(
   idents: Seq[Seq[Byte]],
   header: Array[Byte],
@@ -19,8 +17,8 @@ final case class Message(
 
     def byteArray(bytes: Array[Byte]): Unit = {
       b.append(", ")
-      val s = Try(new String(bytes, StandardCharsets.UTF_8)).getOrElse(b.toString)
-      b.append(s)
+      // doesn't throw on malformed input, that it replaces
+      b.append(new String(bytes, StandardCharsets.UTF_8))
     }
 
     byteArray(header)

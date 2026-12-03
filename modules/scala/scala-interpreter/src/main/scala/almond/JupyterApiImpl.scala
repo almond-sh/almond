@@ -8,7 +8,7 @@ import almond.internals.HtmlAnsiOutputStream
 import almond.interpreter.Message
 import almond.interpreter.api.CommHandler
 import almond.logger.LoggerContext
-import almond.protocol.{Execute => ProtocolExecute, Header}
+import almond.protocol.{Codecs, Execute => ProtocolExecute, Header, RawJson}
 import ammonite.util.Ref
 import com.github.plokhotnyuk.jsoniter_scala.core._
 import com.github.plokhotnyuk.jsoniter_scala.macros.JsonCodecMaker
@@ -120,22 +120,27 @@ final class JupyterApiImpl(
     }
   }
 
+  // accessed from cells, and from the thread handling interrupts (runPostInterruptHooks)
   private val postInterruptHooks0 = new mutable.ListBuffer[(String, Any => Any)]
   def addPostInterruptHook(name: String, hook: Any => Any): Boolean =
-    !postInterruptHooks0.map(_._1).contains(name) && {
-      postInterruptHooks0.append((name, hook))
-      true
+    postInterruptHooks0.synchronized {
+      !postInterruptHooks0.map(_._1).contains(name) && {
+        postInterruptHooks0.append((name, hook))
+        true
+      }
     }
-  def removePostInterruptHook(name: String): Boolean = {
-    val idx = postInterruptHooks0.map(_._1).indexOf(name)
-    idx >= 0 && {
-      postInterruptHooks0.remove(idx)
-      true
+  def removePostInterruptHook(name: String): Boolean =
+    postInterruptHooks0.synchronized {
+      val idx = postInterruptHooks0.map(_._1).indexOf(name)
+      idx >= 0 && {
+        postInterruptHooks0.remove(idx)
+        true
+      }
     }
-  }
-  def postInterruptHooks(): Seq[(String, Any => Any)] = postInterruptHooks0.toList
+  def postInterruptHooks(): Seq[(String, Any => Any)] =
+    postInterruptHooks0.synchronized(postInterruptHooks0.toList)
   def runPostInterruptHooks(): Unit =
-    try Function.chain(postInterruptHooks0.map(_._2)).apply(())
+    try Function.chain(postInterruptHooks().map(_._2)).apply(())
     catch {
       case NonFatal(e) =>
         log.warn("Caught exception while running post-interrupt hooks", e)
@@ -162,9 +167,9 @@ final class JupyterApiImpl(
 }
 
 object JupyterApiImpl {
-  private lazy val mapCodec: JsonValueCodec[Map[String, String]] =
+  private lazy val mapCodec: JsonValueCodec[Map[String, RawJson]] =
     JsonCodecMaker.make
-  private def messageHeader(header: Header): JupyterApi.MessageHeader =
+  private[almond] def messageHeader(header: Header): JupyterApi.MessageHeader =
     new JupyterApi.MessageHeader {
       def msgId: String           = header.msg_id
       def userName: String        = header.username
@@ -175,7 +180,17 @@ object JupyterApiImpl {
       private lazy val headerMap: Map[String, String] =
         header.rawContentOpt match {
           case Some(rawHeader) =>
-            readFromArray(rawHeader.value)(mapCodec)
+            // clients can put non-string values in headers (like '"subshell_id": null'),
+            // we pass those as JSON
+            readFromArray(rawHeader.value)(mapCodec).map {
+              case (k, v) =>
+                val str =
+                  if (v.value.headOption.contains('"'.toByte))
+                    readFromArray(v.value)(Codecs.stringCodec)
+                  else
+                    v.toString
+                k -> str
+            }
           case None =>
             Map(
               "msg_id"   -> header.msg_id,
