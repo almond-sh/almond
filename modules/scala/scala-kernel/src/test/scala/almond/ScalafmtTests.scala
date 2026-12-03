@@ -1,14 +1,11 @@
 package almond
 
-import java.util.concurrent.Executors
-
 import almond.channels.{Channel, Message => RawMessage}
 import almond.interpreter.{KernelSession, Message}
 import almond.interpreter.messagehandlers.MessageHandler
 import almond.logger.{Level, LoggerContext}
 import almond.protocol.{Header, RawJson}
 import almond.protocol.custom.Format
-import almond.util.ThreadUtil.daemonThreadFactory
 import cats.effect.IO
 import cats.effect.unsafe.IORuntime
 import com.github.plokhotnyuk.jsoniter_scala.core.{readFromArray, writeToArray}
@@ -25,13 +22,8 @@ object ScalafmtTests extends TestSuite {
   val fmtPool =
     ExecutionContext.fromExecutorService(coursier.cache.internal.ThreadUtil.fixedThreadPool(1))
 
-  val queueEc = ExecutionContext.fromExecutorService(
-    Executors.newSingleThreadExecutor(daemonThreadFactory("test-queue"))
-  )
-
   override def utestAfterAll(): Unit = {
     fmtPool.shutdown()
-    queueEc.shutdown()
   }
 
   def logCtx = almond.testkit.TestLogging.logCtx
@@ -114,7 +106,6 @@ object ScalafmtTests extends TestSuite {
 
   val scalafmt = new Scalafmt(
     fmtPool,
-    queueEc,
     logCtx,
     KernelSession.create(),
     "scala3"

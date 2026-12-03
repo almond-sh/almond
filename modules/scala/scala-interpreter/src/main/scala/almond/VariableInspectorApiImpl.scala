@@ -1,7 +1,6 @@
 package almond
 
 import java.util.concurrent.atomic.AtomicBoolean
-import java.util.concurrent.ConcurrentLinkedQueue
 
 import almond.api.JupyterApi
 import almond.api.internal.UpdatableFutures
@@ -11,7 +10,6 @@ import com.github.plokhotnyuk.jsoniter_scala.core.writeToString
 import pprint.{PPrinter, TPrint, TPrintColors}
 
 import scala.collection.mutable
-import scala.jdk.CollectionConverters._
 import scala.reflect.{ClassTag, classTag}
 
 trait VariableInspectorApiImpl extends JupyterApi {
@@ -22,7 +20,9 @@ trait VariableInspectorApiImpl extends JupyterApi {
   protected def allowVariableInspector: Option[Boolean]
 
   private var variableTrackingEnabled = new AtomicBoolean(allowVariableInspector.getOrElse(false))
-  private val variables               = new ConcurrentLinkedQueue[Variable[_]]
+  // Latest declaration of each name, in the order of these latest declarations.
+  // Guarded by itself.
+  private val variables = new mutable.LinkedHashMap[String, Variable[_]]
 
   protected def declareVariable[T](
     name: String,
@@ -36,7 +36,11 @@ trait VariableInspectorApiImpl extends JupyterApi {
     if (variableInspectorEnabled() && classTagT != classTag[Unit]) {
       // Values are only pretty-printed when the variables are listed, in variableInspectorDictList
       val variable = Variable(name, () => strValueOpt.toLeft(value), tprint)
-      variables.add(variable)
+      variables.synchronized {
+        // removing first, so that a re-declared name moves to the end
+        variables.remove(name)
+        variables.put(name, variable)
+      }
     }
 
   protected def variableInspectorEnabled(): Boolean =
@@ -52,8 +56,7 @@ trait VariableInspectorApiImpl extends JupyterApi {
       defaultHeight = 1,
       additionalHandlers = variableInspectorImplPPrinter().additionalHandlers
     )
-    val retainedVariables =
-      VariableInspectorApiImpl.removeDuplicatesBy(variables.iterator().asScala.toVector)(_.name)
+    val retainedVariables = variables.synchronized(variables.values.toList)
     val list = UpdatableFutures.withoutPlaceholders {
       retainedVariables.map(_.iVariable(pprinter))
     }
@@ -63,20 +66,6 @@ trait VariableInspectorApiImpl extends JupyterApi {
 }
 
 private object VariableInspectorApiImpl {
-
-  // keeps the last element for each key
-  private def removeDuplicatesBy[T, U](l: Seq[T])(key: T => U): List[T] = {
-    val b           = List.newBuilder[T]
-    val alreadySeen = new mutable.HashSet[U]
-    l.reverseIterator.foreach { t =>
-      val u = key(t)
-      if (!alreadySeen(u)) {
-        alreadySeen += u
-        b += t
-      }
-    }
-    b.result().reverse
-  }
 
   private final case class Variable[T](
     name: String,

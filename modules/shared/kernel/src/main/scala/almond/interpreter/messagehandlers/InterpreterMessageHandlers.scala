@@ -28,13 +28,37 @@ final case class InterpreterMessageHandlers(
   session: KernelSession,
   commHandlerOpt: Option[CommHandler],
   inputHandlerOpt: Option[InputHandler],
-  queueEc: ExecutionContext,
   logCtx: LoggerContext,
   runAfterQueued: IO[Unit] => IO[Unit],
   exitSignal: SignallingRef[IO, Boolean],
   noExecuteInputFor: Set[String],
   ioRuntime: IORuntime
 ) {
+
+  @deprecated("The queueEc parameter is unused, use the constructor not accepting it", "0.15.1")
+  def this(
+    interpreter: IOInterpreter,
+    session: KernelSession,
+    commHandlerOpt: Option[CommHandler],
+    inputHandlerOpt: Option[InputHandler],
+    queueEc: ExecutionContext,
+    logCtx: LoggerContext,
+    runAfterQueued: IO[Unit] => IO[Unit],
+    exitSignal: SignallingRef[IO, Boolean],
+    noExecuteInputFor: Set[String],
+    ioRuntime: IORuntime
+  ) =
+    this(
+      interpreter,
+      session,
+      commHandlerOpt,
+      inputHandlerOpt,
+      logCtx,
+      runAfterQueued,
+      exitSignal,
+      noExecuteInputFor,
+      ioRuntime
+    )
 
   import com.github.plokhotnyuk.jsoniter_scala.core._
   import InterpreterMessageHandlers._
@@ -60,7 +84,6 @@ final case class InterpreterMessageHandlers(
       Set(Channel.Requests),
       messageType,
       session,
-      queueEc,
       logCtx,
       _ => isExecuting.map(!_)
     ) { (_, message, queue) =>
@@ -68,7 +91,7 @@ final case class InterpreterMessageHandlers(
     }
 
   def executeHandler: MessageHandler =
-    blocking0(Channel.Requests, Execute.requestType, session, queueEc, logCtx) {
+    blocking0(Channel.Requests, Execute.requestType, session, logCtx) {
       (rawMessage, message, queue) =>
         val main = executeMain(rawMessage, message, queue)
         IO(executingCount.incrementAndGet())
@@ -304,7 +327,6 @@ final case class InterpreterMessageHandlers(
       Set(Channel.Requests, Channel.Control),
       MessageType[Unit](KernelInfo.requestType.messageType),
       session,
-      queueEc,
       logCtx,
       publishStatus = _ => isExecuting.map(!_)
     ) { (channel, message, queue) =>
@@ -323,7 +345,6 @@ final case class InterpreterMessageHandlers(
       Set(Channel.Control, Channel.Requests),
       Shutdown.requestType,
       session,
-      queueEc,
       logCtx,
       publishStatus = _ => isExecuting.map(!_)
     ) { (channel, message, queue) =>
@@ -344,7 +365,6 @@ final case class InterpreterMessageHandlers(
       Set(Channel.Control),
       Interrupt.requestType,
       session,
-      queueEc,
       logCtx,
       publishStatus = _ => isExecuting.map(!_)
     ) { (_, message, queue) =>
@@ -360,6 +380,31 @@ final case class InterpreterMessageHandlers(
 }
 
 object InterpreterMessageHandlers {
+
+  @deprecated("The queueEc parameter is unused, use the overload not accepting it", "0.15.1")
+  def apply(
+    interpreter: IOInterpreter,
+    session: KernelSession,
+    commHandlerOpt: Option[CommHandler],
+    inputHandlerOpt: Option[InputHandler],
+    queueEc: ExecutionContext,
+    logCtx: LoggerContext,
+    runAfterQueued: IO[Unit] => IO[Unit],
+    exitSignal: SignallingRef[IO, Boolean],
+    noExecuteInputFor: Set[String],
+    ioRuntime: IORuntime
+  ): InterpreterMessageHandlers =
+    InterpreterMessageHandlers(
+      interpreter,
+      session,
+      commHandlerOpt,
+      inputHandlerOpt,
+      logCtx,
+      runAfterQueued,
+      exitSignal,
+      noExecuteInputFor,
+      ioRuntime
+    )
 
   private def unexpectedErrorResult(e: Throwable): ExecuteResult.Error =
     ExecuteResult.Error(

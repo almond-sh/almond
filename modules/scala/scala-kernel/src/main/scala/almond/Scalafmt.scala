@@ -19,12 +19,32 @@ import scala.concurrent.ExecutionContext
 
 final class Scalafmt(
   fmtPool: ExecutionContext,
-  queueEc: ExecutionContext,
   logCtx: LoggerContext,
   kernelSession: KernelSession,
   defaultDialect: String,
-  defaultVersion: String = almond.api.Properties.defaultScalafmtVersion().getOrElse("3.7.15")
+  defaultVersion: String = Scalafmt.defaultVersion
 ) {
+
+  @deprecated("The queueEc parameter is unused, use the constructor not accepting it", "0.15.1")
+  def this(
+    fmtPool: ExecutionContext,
+    queueEc: ExecutionContext,
+    logCtx: LoggerContext,
+    kernelSession: KernelSession,
+    defaultDialect: String,
+    defaultVersion: String
+  ) =
+    this(fmtPool, logCtx, kernelSession, defaultDialect, defaultVersion)
+
+  @deprecated("The queueEc parameter is unused, use the constructor not accepting it", "0.15.1")
+  def this(
+    fmtPool: ExecutionContext,
+    queueEc: ExecutionContext,
+    logCtx: LoggerContext,
+    kernelSession: KernelSession,
+    defaultDialect: String
+  ) =
+    this(fmtPool, logCtx, kernelSession, defaultDialect)
 
   private val log = logCtx(getClass)
 
@@ -124,12 +144,11 @@ final class Scalafmt(
       Set(Channel.Requests),
       Format.requestType,
       kernelSession,
-      queueEc,
       logCtx,
       _ => isExecuting.map(!_)
     ) {
       (_, msg, queue) =>
-        log.info(s"format message: $msg")
+        log.debug(s"format message: $msg")
         def response(key: String, code: String, formatted: Either[String, String]) =
           msg
             .publish(
@@ -179,6 +198,9 @@ final class Scalafmt(
 }
 
 object Scalafmt {
+  private def defaultVersion: String =
+    almond.api.Properties.defaultScalafmtVersion().getOrElse("3.7.15")
+
   def defaultDialectFor(scalaVersion: String): String =
     if (scalaVersion.startsWith("2.11.")) "scala211"
     else if (scalaVersion.startsWith("2.12.")) "scala212"

@@ -9,6 +9,10 @@ import dotty.tools.dotc.core.{Flags, Names}
 import dotty.tools.dotc.parsing.Tokens
 import dotty.tools.dotc.util.SourceFile
 
+// autoUpdateLazyVals and autoUpdateVars are ignored: unlike the Scala 2 one, this preprocessor
+// doesn't rewrite top-level vars and lazy vals so that their output gets updated, as the Scala 3
+// Ammonite preprocessor can't be customized per statement (see "Auto-updated variables" in
+// docs/pages/api-jupyter.md, and the help messages of the corresponding kernel options).
 class AlmondPreprocessor(
   ctx: Context,
   autoUpdateLazyVals: Boolean,

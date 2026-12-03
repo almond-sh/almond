@@ -9,7 +9,6 @@ import java.io.IOException;
 import java.io.OutputStream;
 
 public class AnsiToHtmlProcessor extends AnsiProcessor {
-    private boolean concealOn = false;
     private HtmlAnsiOutputStream haos;
 
     AnsiToHtmlProcessor(OutputStream os) {
@@ -28,8 +27,11 @@ public class AnsiToHtmlProcessor extends AnsiProcessor {
     protected void processSetAttribute(int attribute) throws IOException {
         switch (attribute) {
             case ATTRIBUTE_CONCEAL_ON:
-                haos.write("\u001B[8m");
-                concealOn = true;
+                // like terminals, keep the space taken by the concealed text
+                haos.writeAttribute("span style=\"visibility: hidden\"");
+                break;
+            case ATTRIBUTE_CONCEAL_OFF:
+                haos.closeAttributes();
                 break;
             case ATTRIBUTE_INTENSITY_BOLD:
                 haos.writeAttribute("b");
@@ -59,10 +61,6 @@ public class AnsiToHtmlProcessor extends AnsiProcessor {
 
     @Override
     protected void processAttributeReset() throws IOException {
-        if (concealOn) {
-            haos.write("\u001B[0m");
-            concealOn = false;
-        }
         haos.closeAttributes();
     }
 
