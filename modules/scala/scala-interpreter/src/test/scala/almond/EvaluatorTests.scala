@@ -136,6 +136,21 @@ object EvaluatorTests extends TestSuite {
       )
     }
 
+    test("wildcard vals") {
+      // no result printer for the wildcard, which used to make such cells fail to compile in
+      // Scala 3
+      if (!TestUtil.isScala2)
+        runner.run(
+          Seq(
+            "val _ = 1"           -> "",
+            "val (a, _) = (1, 2)" -> "a: Int = 1",
+            "val (_, b, _) = (1, 'b', 2); b" ->
+              """b: Char = 'b'
+                |res3_1: Char = 'b'""".stripMargin
+          )
+        )
+    }
+
     test("pprint") {
       // versionNumberString is the version of the Scala 2.13 library in Scala 3
       val sv         = scala.util.Properties.versionNumberString
