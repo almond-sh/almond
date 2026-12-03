@@ -239,15 +239,17 @@ final case class Options(
     disableCache: Boolean = false,
   @Group(OptionGroups.scala)
   @HelpMessage(
-    "Whether to automatically update lazy val-s upon computation",
+    "Whether to automatically update lazy val-s upon computation (Scala 2 only)",
     """Whether the output of top-level `lazy val`s should be updated when they're computed (default: true).
+      |Scala 2 only: ignored with Scala 3, where `lazy val`s are never auto-updated.
       |See [Auto-updated variables](api-jupyter.md#auto-updated-variables).""".stripMargin
   )
     autoUpdateLazyVals: Boolean = true,
   @Group(OptionGroups.scala)
   @HelpMessage(
-    "Whether to automatically update var-s upon change",
+    "Whether to automatically update var-s upon change (Scala 2 only)",
     """Whether the output of top-level `var`s should be updated when they change later on (default: true).
+      |Scala 2 only: ignored with Scala 3, where `var`s are never auto-updated.
       |See [Auto-updated variables](api-jupyter.md#auto-updated-variables). Disable with
       |```bash
       |--auto-update-vars=false

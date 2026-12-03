@@ -192,11 +192,13 @@ Pass it after an extra `--` to the [newer launcher](#newer-launcher-options).
 #### `--auto-update-lazy-vals`
 
 Whether the output of top-level `lazy val`s should be updated when they're computed (default: true).
+Scala 2 only: ignored with Scala 3, where `lazy val`s are never auto-updated.
 See [Auto-updated variables](api-jupyter.md#auto-updated-variables).
 
 #### `--auto-update-vars`
 
 Whether the output of top-level `var`s should be updated when they change later on (default: true).
+Scala 2 only: ignored with Scala 3, where `var`s are never auto-updated.
 See [Auto-updated variables](api-jupyter.md#auto-updated-variables). Disable with
 ```bash
 --auto-update-vars=false
