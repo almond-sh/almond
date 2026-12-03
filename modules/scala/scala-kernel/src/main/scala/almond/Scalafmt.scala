@@ -124,7 +124,6 @@ final class Scalafmt(
       Set(Channel.Requests),
       Format.requestType,
       kernelSession,
-      queueEc,
       logCtx,
       _ => isExecuting.map(!_)
     ) {

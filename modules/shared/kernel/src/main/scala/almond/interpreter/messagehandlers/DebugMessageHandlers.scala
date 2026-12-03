@@ -48,7 +48,6 @@ final class DebugMessageHandlers(
       Set(Channel.Control),
       Debug.requestType,
       session,
-      queueEc,
       logCtx,
       _ => IO.pure(true)
     ) { (_, message, queue) =>

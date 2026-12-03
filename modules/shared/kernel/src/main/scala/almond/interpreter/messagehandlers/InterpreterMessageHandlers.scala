@@ -60,7 +60,6 @@ final case class InterpreterMessageHandlers(
       Set(Channel.Requests),
       messageType,
       session,
-      queueEc,
       logCtx,
       _ => isExecuting.map(!_)
     ) { (_, message, queue) =>
@@ -68,7 +67,7 @@ final case class InterpreterMessageHandlers(
     }
 
   def executeHandler: MessageHandler =
-    blocking0(Channel.Requests, Execute.requestType, session, queueEc, logCtx) {
+    blocking0(Channel.Requests, Execute.requestType, session, logCtx) {
       (rawMessage, message, queue) =>
         val main = executeMain(rawMessage, message, queue)
         IO(executingCount.incrementAndGet())
@@ -304,7 +303,6 @@ final case class InterpreterMessageHandlers(
       Set(Channel.Requests, Channel.Control),
       MessageType[Unit](KernelInfo.requestType.messageType),
       session,
-      queueEc,
       logCtx,
       publishStatus = _ => isExecuting.map(!_)
     ) { (channel, message, queue) =>
@@ -323,7 +321,6 @@ final case class InterpreterMessageHandlers(
       Set(Channel.Control, Channel.Requests),
       Shutdown.requestType,
       session,
-      queueEc,
       logCtx,
       publishStatus = _ => isExecuting.map(!_)
     ) { (channel, message, queue) =>
@@ -344,7 +341,6 @@ final case class InterpreterMessageHandlers(
       Set(Channel.Control),
       Interrupt.requestType,
       session,
-      queueEc,
       logCtx,
       publishStatus = _ => isExecuting.map(!_)
     ) { (_, message, queue) =>

@@ -31,7 +31,6 @@ final case class CommMessageHandlers(
       Set(Channel.Requests),
       messageType,
       session,
-      queueEc,
       logCtx,
       _ => isExecuting.map(!_)
     ) { (_, message, queue) =>
