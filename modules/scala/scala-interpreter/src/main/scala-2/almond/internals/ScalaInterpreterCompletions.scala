@@ -72,7 +72,7 @@ object ScalaInterpreterCompletions {
 
     val signatures = all.collect { case (name, Some(defn), _) => defn }.sorted.distinct
 
-    log.info(s"signatures=$signatures")
+    log.debug(s"signatures=$signatures")
 
     val isPartialIvyImport = allNamesWithKinds.isEmpty &&
       snippet.split("\\s+|`").startsWith(Seq("import", "$ivy.")) &&
@@ -211,7 +211,7 @@ object ScalaInterpreterCompletions {
       r: List[pressy.Member],
       prefix: String
     ): List[(String, Option[String], String)] = pressy.ask { () =>
-      log.info(
+      log.debug(
         s"response=$newLine${r.map(m => "  " + Try(m.toString).getOrElse("???") + newLine).mkString}"
       )
       r.filter(_.sym.name.decoded.startsWith(prefix))
