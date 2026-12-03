@@ -314,10 +314,12 @@ final case class InterpreterMessageHandlers(
 
   def historyHandler: MessageHandler =
     shellHandler(History.requestType) { (message, queue) =>
-      // for now, always sending back an empty response
-      message
-        .reply(session, History.replyType, History.Reply.Simple(Nil))
-        .enqueueOn(Channel.Requests, queue)
+      for {
+        reply <- interpreter.history(message.content)
+        _ <- message
+          .reply(session, History.replyType, reply)
+          .enqueueOn(Channel.Requests, queue)
+      } yield ()
     }
 
   def kernelInfoHandler: MessageHandler =

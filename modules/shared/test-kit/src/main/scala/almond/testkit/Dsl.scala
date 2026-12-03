@@ -487,4 +487,40 @@ object Dsl {
       Complete.Request(code, pos)
     ).on(Channel.Requests)
 
+  def history(
+    request: History.Request = History.Request(
+      output = false,
+      raw = true,
+      hist_access_type = History.AccessType.Tail,
+      n = Some(500)
+    )
+  )(implicit
+    sessionId: SessionId,
+    session: Session
+  ): History.Reply = {
+    val input = Stream(
+      Message(
+        Header(
+          msg_id = UUID.randomUUID().toString,
+          username = "test",
+          session = sessionId.sessionId,
+          msg_type = History.requestType.messageType,
+          version = Some(Protocol.versionStr)
+        ),
+        request
+      ).on(Channel.Requests)
+    )
+
+    val streams = ClientStreams.create(
+      input,
+      stopWhen(History.replyType.messageType),
+      ioRuntime = session.helperIORuntime
+    )
+
+    session.run(streams)
+
+    val Seq(reply) = streams.historyReplies
+    reply
+  }
+
 }

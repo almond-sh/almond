@@ -83,10 +83,16 @@ object ProtocolTests extends TestSuite {
       test("history_reply") {
         val simple = writeToString[History.Reply](History.Reply.Simple(Nil))(History.replyCodec)
         assert(simple == """{"history":[],"status":"ok"}""")
-        val withOutput = writeToString[History.Reply](
-          History.Reply.WithOutput(List((1, 2, ("in", "out"))))
-        )(History.replyCodec)
+        assert(readFromString(simple)(History.replyCodec) == History.Reply.Simple(Nil))
+
+        val nonEmptySimple = History.Reply.Simple(List((1, 1, "val a = 1"), (1, 2, "val b = 2")))
+        val simpleJson     = writeToString[History.Reply](nonEmptySimple)(History.replyCodec)
+        assert(readFromString(simpleJson)(History.replyCodec) == nonEmptySimple)
+
+        val withOutputReply = History.Reply.WithOutput(List((1, 2, ("in", "out"))))
+        val withOutput      = writeToString[History.Reply](withOutputReply)(History.replyCodec)
         assert(withOutput.contains(okStatus))
+        assert(readFromString(withOutput)(History.replyCodec) == withOutputReply)
       }
       test("comm_info_reply") {
         val json = writeToString(CommInfo.Reply(Map.empty[String, CommInfo.Info]))(

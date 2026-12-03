@@ -10,7 +10,7 @@ import almond.interpreter.api.{CommHandler, ExecuteResult, OutputHandler}
 import almond.interpreter.input.InputManager
 import almond.interpreter.util.AsyncInterpreterOps
 import almond.logger.LoggerContext
-import almond.protocol.{Execute => ProtocolExecute, KernelInfo, RawJson}
+import almond.protocol.{Execute => ProtocolExecute, History, KernelInfo, RawJson}
 import almond.toree.{CellMagicHook, LineMagicHook}
 import ammonite.compiler.Parsers
 import ammonite.repl.{ReplApiImpl => _, _}
@@ -355,6 +355,9 @@ final class ScalaInterpreter(
 
   def currentLine(): Int =
     execute0.currentLine
+
+  override def history(request: History.Request): History.Reply =
+    HistoryEntry.reply(execute0.historyEntries, request)
 
   override def isComplete(code: String): Option[IsCompleteResult] = {
 

@@ -694,6 +694,99 @@ object KernelTests extends TestSuite {
       val expectedMsgTypes = Seq(History.replyType.messageType)
 
       assert(msgTypes == expectedMsgTypes)
+      val reply = streams.singleReply(Channel.Requests, History.replyType)
+      assert(reply.content == History.Reply.Simple(Nil))
+    }
+
+    test("history request returns executed cells") {
+
+      val sessionId = UUID.randomUUID().toString
+      val lastExec = Message(
+        Header.random("test", Execute.requestType, sessionId),
+        Execute.Request("echo:second")
+      )
+
+      val input = Stream(
+        Message(
+          Header.random("test", Execute.requestType, sessionId),
+          Execute.Request("echo:first")
+        ).on(Channel.Requests),
+        Message(
+          Header.random("test", Execute.requestType, sessionId),
+          Execute.Request("echo:silent", silent = Some(true))
+        ).on(Channel.Requests),
+        Message(
+          Header.random("test", Execute.requestType, sessionId),
+          Execute.Request("echo:no-history", store_history = Some(false))
+        ).on(Channel.Requests),
+        lastExec.on(Channel.Requests)
+      )
+
+      val sendHistoryAfterLastExec = MessageHandler.apply(Channel.Requests, Execute.replyType) { m =>
+        if (m.parent_header.exists(_.msg_id == lastExec.header.msg_id))
+          Stream(
+            Message(
+              Header.random("test", History.requestType, sessionId),
+              History.Request(
+                output = false,
+                raw = true,
+                hist_access_type = History.AccessType.Tail,
+                n = Some(500)
+              )
+            ).on(Channel.Requests),
+            Message(
+              Header.random("test", History.requestType, sessionId),
+              History.Request(
+                output = true,
+                raw = true,
+                hist_access_type = History.AccessType.Tail,
+                n = Some(500)
+              )
+            ).on(Channel.Requests)
+          )
+        else
+          Stream.empty
+      }
+
+      var historyReplyCount = 0
+      val stopWhen: (Channel, Message[RawJson]) => IO[Boolean] =
+        (_, m) =>
+          IO {
+            if (m.header.msg_type == History.replyType.messageType)
+              historyReplyCount += 1
+            historyReplyCount == 2
+          }
+
+      val streams = ClientStreams.create(
+        input,
+        stopWhen,
+        sendHistoryAfterLastExec.orElse(MessageHandler.discard { case _ => }),
+        ioRuntime = threads.ioRuntime
+      )
+
+      val interpreter = new TestInterpreter
+      val t = Kernel.create(interpreter, interpreterEc, threads, cancellablesEc, logCtx)
+        .flatMap(_.run(streams.source, streams.sink, Nil))
+
+      val res = t.unsafeRunTimed(10.seconds)(threads.ioRuntime)
+      assert(res.nonEmpty)
+
+      assert(
+        streams.historyReplies == Seq(
+          History.Reply.Simple(
+            List(
+              (1, 1, "echo:first"),
+              (1, 2, "echo:second")
+            )
+          ),
+          History.Reply.WithOutput(
+            List(
+              (1, 1, ("echo:first", "first")),
+              (1, 2, ("echo:second", "second"))
+            )
+          )
+        )
+      )
     }
 
     test("kernel info request on control channel") {
