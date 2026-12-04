@@ -42,6 +42,30 @@ object ImportFileTests extends TestSuite {
     finally os.remove.all(dir)
   }
 
+  private def jsonString(s: String): String =
+    "\"" + s.flatMap {
+      case '"'          => "\\\""
+      case '\\'         => "\\\\"
+      case '\n'         => "\\n"
+      case c if c < ' ' => f"\\u${c.toInt}%04x"
+      case c            => c.toString
+    } + "\""
+
+  /** A notebook with these cells, given as (cell type, source) */
+  private def notebook(cells: (String, String)*): String =
+    cells
+      .map {
+        case (tpe, source) =>
+          // sources are split in lines, like Jupyter does
+          val lines = source.split("(?<=\n)").map(jsonString).mkString("[", ", ", "]")
+          s"""{"cell_type": "$tpe", "metadata": {}, "source": $lines}"""
+      }
+      .mkString(
+        """{"nbformat": 4, "nbformat_minor": 5, "metadata": {}, "cells": [""",
+        ", ",
+        "]}"
+      )
+
   val tests = Tests {
 
     test("import $file") {
@@ -200,6 +224,148 @@ object ImportFileTests extends TestSuite {
              |""".stripMargin
         )
         assert(resultValue(res1) == "\"baz\"")
+      }
+    }
+
+    test("using script directive reloads imported definitions") {
+      withScriptsDir { dir =>
+        os.write(dir / "Foo.sc", "val a = 100\nval b = 1\n")
+        val interp = newInterpreter()
+        interp.execute(s"//> using script ${dir.last}/Foo.sc")
+        interp.execute("import Foo._")
+        assert(resultValue(interp.execute("a")) == "100")
+
+        // loaded again on its own: what was imported from it comes from the new version
+        os.write.over(dir / "Foo.sc", "val a = 7\n")
+        interp.execute(s"//> using script ${dir.last}/Foo.sc")
+        assert(resultValue(interp.execute("a")) == "7")
+        // not defined by the new version any more, still around
+        assert(resultValue(interp.execute("b")) == "1")
+
+        // loaded again and imported from in the same cell
+        os.write.over(dir / "Foo.sc", "val a = 8\n")
+        val res = interp.execute(
+          s"""//> using script ${dir.last}/Foo.sc
+             |import Foo._
+             |a * a
+             |""".stripMargin
+        )
+        assert(resultValue(res) == "64")
+        assert(resultValue(interp.execute("Foo.a + a")) == "16")
+      }
+    }
+
+    test("using script directive loads notebook") {
+      withScriptsDir { dir =>
+        os.write(
+          dir / "nb.ipynb",
+          notebook(
+            "markdown" -> "# Some notebook",
+            "code"     -> "val a = 100\nval b = \"abc\"",
+            "code"     -> "",
+            "code"     -> "def greet(name: String) = s\"Hello $name\"\nval c = a + 1"
+          )
+        )
+        val interp = newInterpreter()
+        val res0 = interp.execute(
+          s"""//> using script ${dir.last}/nb.ipynb
+             |nb.greet(nb.b)
+             |""".stripMargin
+        )
+        assert(resultValue(res0) == "\"Hello abc\"")
+        assert(resultValue(interp.execute("nb.c")) == "101")
+        // the extension can be omitted
+        val res1 = interp.execute(
+          s"""//> using script ${dir.last}/nb
+             |import nb._
+             |greet("x")
+             |""".stripMargin
+        )
+        assert(resultValue(res1) == "\"Hello x\"")
+      }
+    }
+
+    test("import $file loads notebook") {
+      withScriptsDir { dir =>
+        os.write(dir / "nb.ipynb", notebook("code" -> "def foo() = \"bar\""))
+        val interp = newInterpreter()
+        val res0   = interp.execute(s"import $$file.${dir.last}.nb")
+        assert(res0.isInstanceOf[ExecuteResult.Success])
+        assert(resultValue(interp.execute("nb.foo()")) == "\"bar\"")
+      }
+    }
+
+    test("notebook with directives in several cells") {
+      withScriptsDir { dir =>
+        os.write(dir / "Foo.sc", "def foo() = \"foo\"\n")
+        os.write(dir / "Bar.sc", "def bar() = \"bar\"\n")
+        os.write(
+          dir / "nb.ipynb",
+          notebook(
+            "code" -> "//> using script Foo.sc\nval foo = Foo.foo()",
+            // directives of the next cells can be used from these cells
+            "code" -> "// some comment\n//> using script Bar.sc\n\nval bar = Bar.bar()"
+          )
+        )
+        val interp = newInterpreter()
+        val res0 = interp.execute(
+          s"""//> using script ${dir.last}/nb.ipynb
+             |nb.foo + nb.bar
+             |""".stripMargin
+        )
+        assert(resultValue(res0) == "\"foobar\"")
+      }
+    }
+
+    test("notebook cells redefining things") {
+      withScriptsDir { dir =>
+        os.write(
+          dir / "nb.ipynb",
+          notebook(
+            "code" -> "val a = 1\ndef f(n: Int = 2) = a * n\ncase class Point(x: Int)",
+            "code" -> "// only a comment",
+            "code" -> "val a = \"redefined\"\nval b = f()"
+          )
+        )
+        val interp = newInterpreter()
+        val res0 = interp.execute(
+          s"""//> using script ${dir.last}/nb.ipynb
+             |nb.a + nb.b + nb.f(3) + nb.Point(4).x
+             |""".stripMargin
+        )
+        assert(resultValue(res0) == "\"redefined234\"")
+        val res1 = interp.execute(
+          """import nb._
+            |(a, b, (Point(5): nb.Point).x)
+            |""".stripMargin
+        )
+        assert(resultValue(res1) == "(\"redefined\", 2, 5)")
+      }
+    }
+
+    test("using script directive reloads modified notebook") {
+      withScriptsDir { dir =>
+        os.write(dir / "nb.ipynb", notebook("code" -> "val a = 1", "code" -> "val b = a + 1"))
+        val interp = newInterpreter()
+        interp.execute(s"//> using script ${dir.last}/nb.ipynb")
+        interp.execute("import nb._")
+        assert(resultValue(interp.execute("nb.a + b")) == "3")
+        os.write.over(
+          dir / "nb.ipynb",
+          notebook("code" -> "val a = 2", "code" -> "val b = a + 1", "code" -> "val a = 10")
+        )
+        interp.execute(s"//> using script ${dir.last}/nb.ipynb")
+        assert(resultValue(interp.execute("nb.a + b")) == "13")
+      }
+    }
+
+    test("using script directive malformed notebook") {
+      withScriptsDir { dir =>
+        os.write(dir / "nb.ipynb", "{\"cells\": [")
+        val interp = newInterpreter()
+        val msg    = error(interp.execute(s"//> using script ${dir.last}/nb.ipynb"))
+        assert(msg.contains("Error parsing notebook"))
+        assert(msg.contains("nb.ipynb"))
       }
     }
 

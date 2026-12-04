@@ -24,7 +24,7 @@ These can be used in any cell, and are taken into account before the cell is com
 | `//> using dep` | Add dependencies, like `//> using dep "com.lihaoyi::os-lib:0.11.4"`. Also available as `deps`, `dependencies`, `lib`, and `libs`. Ammonite's ``import $ivy.`…` `` syntax does the same, see [Load dependencies](api-ammonite.md#load-dependencies). |
 | `//> using repository` | Add repositories to resolve dependencies from, like `//> using repository jitpack`, `//> using repository sonatype:snapshots`, `//> using repository m2Local`, or the URL of the root of a Maven repository. |
 | `//> using option` | Add Scala compiler options, like `//> using option "-Xfatal-warnings"`. Also available as `options`. See [Compiler options](usage-compiler-options.md). |
-| `//> using script` | Compile and run [Ammonite scripts](api-ammonite.md#load-scripts), like `//> using script path/to/script.sc`. Also available as `scripts`. |
+| `//> using script` | Compile and run [Ammonite scripts](api-ammonite.md#load-scripts), like `//> using script path/to/script.sc`, or [other notebooks](api-ammonite.md#load-other-notebooks), like `//> using script other.ipynb`. Also available as `scripts`. |
 | `//> using outputStyle` | Change how the results of the next cells are displayed: `default`, `last`, or `python`. See [`--output-style`](install-options.md#--output-style). |
 
 ## Launcher directives

@@ -183,6 +183,9 @@ object AmmInterpreter {
         importHooks = execute0.scriptHooks.importHooks,
         // Ammonite's ones, along with ours (and here too, reloading scripts that changed)
         directiveHooks = execute0.directiveHooks,
+        // notebooks can be loaded like scripts too
+        scriptReaders = ammonite.runtime.ScriptReader.defaults :+
+          (NotebookScriptReader.extension -> NotebookScriptReader),
         frameOutputs = frameOutputs
       )
       val outputDir0 = outputDir match {

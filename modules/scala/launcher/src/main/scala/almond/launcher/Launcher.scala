@@ -609,7 +609,9 @@ object Launcher extends CaseApp[LauncherOptions] {
         metadata =
           if (options.debugger0)
             Some(RawJson("""{"debugger":true}""".getBytes(StandardCharsets.UTF_8)))
-          else None
+          else None,
+        // the launcher's --java-opt values are passed on to the kernels it spawns
+        extraInstallOnlyOptions = Set.empty
       ) match {
         case Left(e) =>
           log.debug("Cannot install kernel", e)
