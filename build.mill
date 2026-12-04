@@ -604,6 +604,12 @@ object `local-repo` extends Module {
     }
   }
 
+  /** The app descriptors of the repository, that `cs launch` can get the `almond` app from, with
+    * `--channel`. Kernels are installed from [[localRepo]] with them, like
+    * `cs launch --use-bootstrap almond:… --channel … -r file://… -- --install`.
+    */
+  def appChannel = Task.Source(BuildCtx.workspaceRoot / "app")
+
   /** Whether the kernels resolved from [[localRepo]] need the Maven snapshot repository.
     *
     * That is, whether the build adds it to any of the modules published there.
@@ -619,15 +625,9 @@ object `local-repo` extends Module {
 
 trait Examples extends Cross.Module[String] with SbtModule {
   private def examplesScalaVersion = crossValue
-  // The kernel is published per binary Scala version and built with the oldest Scala version we
-  // support for it - this launcher runs it with the Scala version above, which is the one the
-  // example notebooks are run with.
-  private def examplesKernel =
-    scala.`scala-kernel`(ScalaVersions.binary(examplesScalaVersion)).launchers(
-      examplesScalaVersion
-    )
-  def scalaVersion = ScalaVersions.scala3Latest
-  def examplesDir  = Task.Source(BuildCtx.workspaceRoot / "examples")
+  private def examplesKernel = scala.`scala-kernel`(ScalaVersions.binary(examplesScalaVersion))
+  def scalaVersion           = ScalaVersions.scala3Latest
+  def examplesDir            = Task.Source(BuildCtx.workspaceRoot / "examples")
 
   /** Whether the tests should update the notebooks from what they get, rather than just fail if
     * they differ: set `ALMOND_UPDATE_EXAMPLES=1` for that.
@@ -653,8 +653,11 @@ trait Examples extends Cross.Module[String] with SbtModule {
         s"-Dalmond.examples.dir=${examplesDir().path}",
         s"-Dalmond.examples.output-dir=${Task.dest / "output"}",
         s"-Dalmond.examples.jupyter-path=${Task.dest / "jupyter"}",
-        s"-Dalmond.examples.launcher=${examplesKernel.launcher().path}",
+        s"-Dalmond.examples.cs-launcher=${CsLauncher.cs(Deps.csVersion)}",
+        s"-Dalmond.examples.app-channel=${`local-repo`.appChannel().path}",
+        s"-Dalmond.examples.version=${examplesKernel.publishVersion()}",
         s"-Dalmond.examples.repo-root=${`local-repo`.localRepo().path}",
+        s"-Dalmond.examples.maven-snapshots=${`local-repo`.useMavenSnapshots()}",
         s"-Dalmond.examples.uv=${UvLauncher.uv(Versions.uv)}",
         s"-Dalmond.examples.jvm=${ScalaVersions.oldestJvmFor(examplesScalaVersion)}",
         s"-Dalmond.examples.scala-version=$examplesScalaVersion",
@@ -757,7 +760,7 @@ trait Integration extends SbtModule {
         s"-Dalmond.test.version=$version",
         s"-Dalmond.test.cs-launcher=${CsLauncher.cs(Deps.csVersion)}",
         s"-Dalmond.test.scala-cli-version=${Deps.scalaCliVersion}",
-        s"-Dalmond.test.launcher-main-class=${scala.launcher.finalMainClass()}",
+        s"-Dalmond.test.app-channel=${`local-repo`.appChannel().path}",
         s"-Dalmond.test.scala-version=${ScalaVersions.scala3Latest}",
         s"-Dalmond.test.scala212-version=${ScalaVersions.scala212}",
         s"-Dalmond.test.scala213-version=${ScalaVersions.scala213}",
@@ -826,7 +829,7 @@ trait ProxyTests extends SbtModule {
       super.forkArgs() ++ Seq(
         s"-Dalmond.proxy-tests.local-repo=${`local-repo`.localRepo().path}",
         s"-Dalmond.proxy-tests.version=$version",
-        s"-Dalmond.proxy-tests.launcher-main-class=${scala.launcher.finalMainClass()}",
+        s"-Dalmond.proxy-tests.app-channel=${`local-repo`.appChannel().path}",
         s"-Dalmond.proxy-tests.scala-version=$kernelScalaVersion",
         s"-Dalmond.proxy-tests.cs-version=${Deps.csVersion}",
         s"-Dalmond.proxy-tests.uv-version=${Versions.uv}",
@@ -1272,7 +1275,7 @@ object dev extends Module {
     Task.Anon {
       JupyterServer.KernelSource(
         cs = CsLauncher.cs(Deps.csVersion),
-        appChannel = BuildCtx.workspaceRoot / "app",
+        appChannel = `local-repo`.appChannel().path,
         localRepo = `local-repo`.localRepo().path,
         useMavenSnapshots = `local-repo`.useMavenSnapshots(),
         kernelVersion = launcher.publishVersion(),

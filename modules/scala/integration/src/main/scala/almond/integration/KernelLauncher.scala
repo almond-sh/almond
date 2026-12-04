@@ -77,10 +77,14 @@ object KernelLauncher {
     sys.error("almond.test.cs-launcher Java property not set")
   )
 
-  lazy val launcherMainClass = sys.props.getOrElse(
-    "almond.test.launcher-main-class",
-    sys.error("almond.test.launcher-main-class Java property not set")
-  )
+  /** Directory with the app descriptors of the repository, that `cs launch` gets the `almond` app
+    * from
+    */
+  lazy val appChannel = sys.props.get("almond.test.app-channel")
+    .map(os.Path(_))
+    .getOrElse {
+      sys.error("almond.test.app-channel Java property not set")
+    }
 
   /** A JVM to run kernels on
     *
@@ -109,16 +113,6 @@ object KernelLauncher {
         Jvm(java.toString, env)
       }
     )
-
-  /** Coursier arguments forcing the Scala artifacts to `scalaVersion`. */
-  def scalaForcedVersionArgs(scalaVersion: String): Seq[String] = {
-    val modules =
-      if (scalaVersion.startsWith("2."))
-        Seq("scala-library", "scala-compiler", "scala-reflect")
-      else
-        Seq("scala-library", "scala3-library_3", "scala3-compiler_3")
-    modules.flatMap(name => Seq("--force-version", s"org.scala-lang:$name:$scalaVersion"))
-  }
 
   // Where the Ammonite snapshots we depend on live. Spelled as a URL rather than as the
   // central:maven-snapshots alias, as the coursier embedded in the kernels we launch predates
@@ -316,6 +310,38 @@ class KernelLauncher(
     */
   def standaloneLauncher: Boolean = false
 
+  /** Whether kernels are installed with a standalone launcher generated beforehand, rather than
+    * with `cs launch`
+    */
+  private def useStandaloneLauncher = standaloneLauncher && !isTwoStepStartup
+
+  /** Repositories passed to `cs`, on top of its default ones */
+  private def csRepositoryArgs: Seq[String] =
+    Seq("-r", localRepoRoot.toNIO.toUri.toASCIIString.stripSuffix("/")) ++
+      (if (useMavenSnapshots) Seq("-r", mavenSnapshotsRepo) else Nil)
+
+  /** What `cs launch` runs to install kernels, along with its options, like the installation pages
+    * of the documentation say to
+    */
+  private def csLaunchApp: Seq[String] =
+    if (isTwoStepStartup)
+      Seq(s"sh.almond::launcher:$almondVersion")
+    else
+      // The app descriptor of the repository rather than the one of the coursier apps channel,
+      // so that changes to it are tested too
+      Seq(
+        s"almond:$almondVersion",
+        "--scala",
+        defaultScalaVersion,
+        "--channel",
+        appChannel.toString,
+        "--default-channels=false",
+        "--file-channels=false"
+      )
+
+  /** Generates a standalone launcher, the way the documentation says to (see
+    * docs/pages/install-other.md)
+    */
   private def generateLauncher(output: TestOutput, extraOptions: Seq[String] = Nil): os.Path = {
     val perms: os.PermSet = if (Properties.isWin) null else "rwx------"
     val tmpDir            = os.temp.dir(prefix = "almond-tests", perms = perms)
@@ -326,47 +352,15 @@ class KernelLauncher(
         val launcher = tmpDir / "launcher.jar"
         (launcher, Nil)
       }
-    val snapshotRepoArgs =
-      if (useMavenSnapshots) Seq("-r", "central:maven-snapshots")
-      else Nil
-    val repoArgs = Seq(
-      "--no-default",
-      "-r",
-      localRepoRoot.toNIO.toUri.toASCIIString.stripSuffix("/"),
-      "-r",
-      "ivy2Local",
-      "-r",
-      "central"
-    ) ++ snapshotRepoArgs
-    val launcherArgs =
-      if (isTwoStepStartup)
-        // Passing the main class explicitly: coursier-launcher 2.1.25 pulls in jarjar, whose jars
-        // have their own Main-Class, so cs can't pick the launcher's one on its own any more
-        Seq(s"sh.almond:launcher_3:$almondVersion", "--main-class", launcherMainClass)
-      else
-        // The kernel modules are published for binary Scala versions - "--scala" gives us the
-        // right ones, and the forced versions the Scala compiler of the version under test.
-        Seq(
-          s"sh.almond::scala-kernel:$almondVersion",
-          "--shared",
-          "sh.almond::scala-kernel-api",
-          "--scala",
-          defaultScalaVersion
-        ) ++ scalaForcedVersionArgs(defaultScalaVersion)
-    val standaloneArgs =
-      if (standaloneLauncher && !isTwoStepStartup) Seq("--standalone")
-      else Seq("--embed-files=false")
     val res = os.proc(
       cs,
       "bootstrap",
-      standaloneArgs,
-      "--default=true",
-      "--sources",
-      extraOpts,
-      repoArgs,
+      "--standalone",
+      csRepositoryArgs,
       "-o",
       jarDest,
-      launcherArgs,
+      csLaunchApp,
+      extraOpts,
       extraOptions
     )
       .call(
@@ -588,8 +582,8 @@ class KernelLauncher(
 
         val kernelId = "almond-it"
 
-        val baseCmd: os.Shellable = launcherType match {
-          case LauncherType.Legacy =>
+        val baseCmd: os.Shellable =
+          if (useStandaloneLauncher) {
             val jarLauncher0 =
               if (launcherOptions.isEmpty)
                 jarLauncher(output)
@@ -598,26 +592,32 @@ class KernelLauncher(
             val baseCp = (extraClassPath :+ jarLauncher0.toString)
               .filter(_.nonEmpty)
               .mkString(File.pathSeparator)
-            // standalone launchers have a main class of their own, that reads the JARs they embed
-            val mainClass =
-              if (standaloneLauncher) "coursier.bootstrap.launcher.ResourcesLauncher"
-              else "coursier.bootstrap.launcher.Launcher"
             Seq[os.Shellable](
               kernelJvm.java,
               "-Xmx1g",
               "-cp",
               baseCp,
-              mainClass
+              // standalone launchers have a main class of their own, that reads the JARs they embed
+              "coursier.bootstrap.launcher.ResourcesLauncher"
             )
-          case LauncherType.Jvm =>
+          }
+          else {
+            // Installing the kernel like the documentation says to, with a command like
+            // cs launch --use-bootstrap almond:… -- --install
+            // The extra class path only matters to the kernel, that gets it from
+            // --extra-startup-class-path below. The launcher options are options of the almond
+            // launcher with a two-step startup (passed below), and cs options else.
+            val csLaunchOptions = if (isTwoStepStartup) Nil else launcherOptions
             Seq[os.Shellable](
-              kernelJvm.java,
-              "-Xmx1g",
-              "-cp",
-              jarLauncher(output),
-              "coursier.bootstrap.launcher.Launcher"
+              cs,
+              "launch",
+              "--use-bootstrap",
+              csLaunchApp,
+              csRepositoryArgs,
+              csLaunchOptions,
+              "--"
             )
-        }
+          }
 
         val extraStartupClassPathOpts =
           extraClassPath.flatMap(elem => Seq("--extra-startup-class-path", elem))

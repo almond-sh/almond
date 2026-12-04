@@ -76,7 +76,10 @@ class ProxyTests extends munit.FunSuite {
       (if (useMavenSnapshots) Seq(mavenSnapshots) else Nil) ++
       Seq(localRepoInContainer)).mkString("|")
 
-  /** The same, for the cs command generating the launchers */
+  /** Where the app descriptors of the repository are mounted in the runner */
+  private def appChannelInContainer = "/app-channel"
+
+  /** The same, for the cs command installing the kernels */
   private def csRepositoryArgs: Seq[String] =
     Seq("-r", localRepoInContainer) ++
       (if (useMavenSnapshots) Seq("-r", mavenSnapshots) else Nil)
@@ -91,10 +94,15 @@ class ProxyTests extends munit.FunSuite {
     */
   sealed abstract class Launcher(val name: String) {
 
-    /** Shell commands generating a launcher named `almond` in the current directory, and installing
-      * the kernel with it
-      */
-    def installCommands: Seq[String]
+    /** What `cs launch` runs, along with its options */
+    def app: Seq[String]
+
+    /** Options of the application `cs launch` runs, along with `--install` */
+    def installArgs: Seq[String] = Launcher.installArgs
+
+    /** Shell command installing the kernel, with `cs launch` */
+    def installCommand: String =
+      cmd("cs", "launch", "--use-bootstrap", app, csRepositoryArgs, "--", installArgs)
   }
   object Launcher {
     private def installArgs = Seq(
@@ -111,49 +119,23 @@ class ProxyTests extends munit.FunSuite {
 
     /** The newer launcher, that resolves the kernel for the requested Scala version at startup */
     case object Newer extends Launcher("launcher") {
-      def installCommands = Seq(
-        cmd(
-          "cs",
-          "bootstrap",
-          csRepositoryArgs,
-          s"sh.almond:launcher_3:$almondVersion",
-          "--main-class",
-          launcherMainClass,
-          "-o",
-          "almond"
-        ),
-        cmd("./almond", installArgs, "--scala", scalaVersion)
-      )
+      def app                  = Seq(s"sh.almond::launcher:$almondVersion")
+      override def installArgs = super.installArgs ++ Seq("--scala", scalaVersion)
     }
 
-    /** The former launcher, that has the whole kernel class path embedded */
+    /** The former launcher, that has the whole kernel class path embedded, from the app descriptor
+      * of the repository
+      */
     case object Former extends Launcher("former launcher") {
-      def installCommands = {
-        val forcedModules =
-          if (scalaVersion.startsWith("2."))
-            Seq("scala-library", "scala-compiler", "scala-reflect")
-          else
-            Seq("scala-library", "scala3-library_3", "scala3-compiler_3")
-        val forcedVersionArgs = forcedModules.flatMap { name =>
-          Seq("--force-version", s"org.scala-lang:$name:$scalaVersion")
-        }
-        Seq(
-          cmd(
-            "cs",
-            "bootstrap",
-            csRepositoryArgs,
-            s"sh.almond::scala-kernel:$almondVersion",
-            "--shared",
-            "sh.almond::scala-kernel-api",
-            "--scala",
-            scalaVersion,
-            forcedVersionArgs,
-            "-o",
-            "almond"
-          ),
-          cmd("./almond", installArgs)
-        )
-      }
+      def app = Seq(
+        s"almond:$almondVersion",
+        "--scala",
+        scalaVersion,
+        "--channel",
+        appChannelInContainer,
+        "--default-channels=false",
+        "--file-channels=false"
+      )
     }
   }
 
@@ -269,6 +251,8 @@ class ProxyTests extends munit.FunSuite {
         s"${dir / "home"}:/root",
         "-v",
         s"$localRepo:/local-repo:ro",
+        "-v",
+        s"$appChannel:$appChannelInContainer:ro",
         "-e",
         s"HOST_UID=$hostUid",
         "-e",
@@ -307,11 +291,11 @@ class ProxyTests extends munit.FunSuite {
           for ((misconfigure, expectedMessage) <- setup.misconfigure) {
             misconfigure(home, ip)
             val (exitCode, output) =
-              runScript(networks, dir, script(launcher.installCommands.take(1)))
-            assertNotEquals(exitCode, 0, "Generating the launcher should have failed")
+              runScript(networks, dir, script(Seq(launcher.installCommand)))
+            assertNotEquals(exitCode, 0, "Installing the kernel should have failed")
             assert(
               output.contains(expectedMessage),
-              s"Expected '$expectedMessage' in the output of the launcher generation"
+              s"Expected '$expectedMessage' in the output of the kernel installation"
             )
           }
 
@@ -333,7 +317,7 @@ class ProxyTests extends munit.FunSuite {
           )
           val commands =
             Seq("echo '--- Installing the kernel'") ++
-              launcher.installCommands ++
+              Seq(launcher.installCommand) ++
               Seq(
                 "echo '--- Kernel spec'",
                 s"cat /data/jupyter/kernels/$kernelId/kernel.json",

@@ -17,8 +17,8 @@ object ProxyTestProperties {
   /** Version of the Almond modules in `localRepo` */
   lazy val almondVersion: String = prop("version")
 
-  /** Main class of the newer launcher */
-  lazy val launcherMainClass: String = prop("launcher-main-class")
+  /** Directory with the app descriptors of the repository, that cs gets the almond app from */
+  lazy val appChannel: os.Path = pathProp("app-channel")
 
   /** Scala version the kernels are installed for */
   lazy val scalaVersion: String = prop("scala-version")

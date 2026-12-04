@@ -17,13 +17,35 @@ object ExampleProperties {
     )
     os.Path(pathStr)
   }
-  lazy val launcher = {
+  /** The cs command installing the kernel */
+  lazy val csLauncher =
+    sys.props.getOrElse(
+      "almond.examples.cs-launcher",
+      sys.error("Expected almond.examples.cs-launcher to be set")
+    )
+  /** Directory with the app descriptors of the repository, that cs gets the almond app from */
+  lazy val appChannel = {
     val pathStr = sys.props.getOrElse(
-      "almond.examples.launcher",
-      sys.error("Expected almond.examples.launcher to be set")
+      "almond.examples.app-channel",
+      sys.error("Expected almond.examples.app-channel to be set")
     )
     os.Path(pathStr)
   }
+  /** Version of the almond modules under test, in [[repoRoot]] */
+  lazy val version =
+    sys.props.getOrElse(
+      "almond.examples.version",
+      sys.error("Expected almond.examples.version to be set")
+    )
+  /** Whether the almond modules under test need the Maven snapshot repository */
+  lazy val useMavenSnapshots =
+    sys.props.get("almond.examples.maven-snapshots") match {
+      case Some("true")  => true
+      case Some("false") => false
+      case Some(other) =>
+        sys.error(s"Unrecognized almond.examples.maven-snapshots value '$other'")
+      case None => sys.error("Expected almond.examples.maven-snapshots to be set")
+    }
   lazy val repoRoot = {
     val pathStr = sys.props.getOrElse(
       "almond.examples.repo-root",

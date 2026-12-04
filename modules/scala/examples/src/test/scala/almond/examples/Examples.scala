@@ -19,8 +19,29 @@ class Examples extends munit.FunSuite {
 
     val path = ExampleProperties.jupyterPath
 
+    val repoUri = ExampleProperties.repoRoot.toNIO.toUri.toASCIIString.stripSuffix("/")
+    val snapshotRepoArgs =
+      if (ExampleProperties.useMavenSnapshots)
+        Seq("-r", "https://central.sonatype.com/repository/maven-snapshots")
+      else Nil
+
+    // Installing the kernel like the documentation says to, from the modules under test, with the
+    // app descriptor of the repository
     os.proc(
-      ExampleProperties.launcher,
+      ExampleProperties.csLauncher,
+      "launch",
+      "--use-bootstrap",
+      s"almond:${ExampleProperties.version}",
+      "--scala",
+      ExampleProperties.scalaVersion,
+      "--channel",
+      ExampleProperties.appChannel,
+      "--default-channels=false",
+      "--file-channels=false",
+      "-r",
+      repoUri,
+      snapshotRepoArgs,
+      "--",
       "--jupyter-path",
       path / "kernels",
       "--id",
@@ -29,7 +50,7 @@ class Examples extends munit.FunSuite {
       "--force",
       "--trap-output",
       "--extra-repository",
-      ExampleProperties.repoRoot.toNIO.toUri.toASCIIString
+      repoUri
     ).call(
       cwd = ExampleProperties.directory,
       env = ExampleProperties.jvmEnv ++ Map("ALMOND_USE_RANDOM_IDS" -> "false")
