@@ -342,3 +342,51 @@ Later on, users can run things like
 %sql
 SELECT id, name FROM my_table
 ```
+
+#### Completion and inspection hooks
+
+Cells handled by an execute hook, like the `%sql` ones above, still get Scala completions and
+inspections (the details shown with Shift+Tab, say) by default. Completion and inspection hooks
+can provide their own, for the cells they handle:
+```scala
+kernel.addCompletionHook { (code: String, pos: Int) =>
+  import almond.api.JupyterApi
+
+  if (code.linesIterator.take(1).toList == List("%sql")) {
+    // start of the word before the cursor
+    val start    = code.lastIndexWhere(c => !c.isLetter, pos - 1) + 1
+    val prefix   = code.substring(start, pos).toUpperCase
+    val keywords = Seq("SELECT", "FROM", "WHERE", "GROUP", "ORDER")
+    val matches  = keywords.filter(_.startsWith(prefix))
+    Some(JupyterApi.CompletionHookResult(start, pos, matches, matches.map(_ => "keyword")))
+  }
+  else
+    None // let the next hooks, or the Scala compiler, complete the code
+}
+
+kernel.addInspectionHook { (code: String, pos: Int, detailLevel: Int) =>
+  import almond.api.JupyterApi
+  import almond.interpreter.api.DisplayData
+
+  if (code.linesIterator.take(1).toList == List("%sql"))
+    Some(JupyterApi.InspectionHookResult(Some(DisplayData.text("An SQL query"))))
+  else
+    None
+}
+```
+
+Hooks get the whole cell code, and the cursor position as a `String` index in it. The first hook
+returning a result wins: returning an empty result keeps Scala completions or inspections out of
+the cells a hook handles. These hooks are called from threads other than the one running cells,
+possibly while a cell is running, so they must be thread-safe.
+
+#### Kernel console output
+
+Code that points the file descriptors 1 and 2 of the kernel at something else, to capture the
+output of native code, can send the kernel's own console output (its logs, mainly) elsewhere, so
+that it doesn't end up in what it captures:
+```scala
+kernel.redirectConsole(savedStdout, savedStderr) // java.io.OutputStream-s
+// later on
+kernel.resetConsole()
+```

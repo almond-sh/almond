@@ -1,6 +1,6 @@
 package almond
 
-import java.io.{ByteArrayOutputStream, PrintStream}
+import java.io.{ByteArrayOutputStream, OutputStream, PrintStream}
 import java.nio.charset.StandardCharsets
 
 import almond.api.{FullJupyterApi, JupyterApi}
@@ -8,6 +8,7 @@ import almond.internals.HtmlAnsiOutputStream
 import almond.interpreter.Message
 import almond.interpreter.api.CommHandler
 import almond.logger.LoggerContext
+import almond.util.ConsoleStreams
 import almond.protocol.{Codecs, Execute => ProtocolExecute, Header, RawJson}
 import ammonite.util.Ref
 import com.github.plokhotnyuk.jsoniter_scala.core._
@@ -120,6 +121,26 @@ final class JupyterApiImpl(
     }
   }
 
+  // accessed from cells, and from the threads computing completions and inspections
+  private val completionHooks0 =
+    new java.util.concurrent.CopyOnWriteArrayList[JupyterApi.CompletionHook]
+  def completionHooks(): Seq[JupyterApi.CompletionHook] =
+    completionHooks0.toArray(Array.empty[JupyterApi.CompletionHook]).toList
+  def addCompletionHook(hook: JupyterApi.CompletionHook): Boolean =
+    completionHooks0.addIfAbsent(hook)
+  def removeCompletionHook(hook: JupyterApi.CompletionHook): Boolean =
+    completionHooks0.remove(hook)
+
+  // accessed from cells, and from the threads computing completions and inspections
+  private val inspectionHooks0 =
+    new java.util.concurrent.CopyOnWriteArrayList[JupyterApi.InspectionHook]
+  def inspectionHooks(): Seq[JupyterApi.InspectionHook] =
+    inspectionHooks0.toArray(Array.empty[JupyterApi.InspectionHook]).toList
+  def addInspectionHook(hook: JupyterApi.InspectionHook): Boolean =
+    inspectionHooks0.addIfAbsent(hook)
+  def removeInspectionHook(hook: JupyterApi.InspectionHook): Boolean =
+    inspectionHooks0.remove(hook)
+
   // accessed from cells, and from the thread handling interrupts (runPostInterruptHooks)
   private val postInterruptHooks0 = new mutable.ListBuffer[(String, Any => Any)]
   def addPostInterruptHook(name: String, hook: Any => Any): Boolean =
@@ -161,6 +182,17 @@ final class JupyterApiImpl(
   }
   def exceptionHandlers(): Seq[JupyterApi.ExceptionHandler] =
     exceptionHandlers0.toList
+
+  def redirectConsole(out: OutputStream, err: OutputStream): Boolean =
+    ConsoleStreams.installed match {
+      case Some(streams) =>
+        streams.redirect(out, err)
+        true
+      case None =>
+        false
+    }
+  def resetConsole(): Unit =
+    ConsoleStreams.installed.foreach(_.reset())
 
   def currentExecuteRequest(): Option[JupyterApi.ExecuteRequest] =
     currentExecuteRequest0.map(JupyterApiImpl.executeRequest)

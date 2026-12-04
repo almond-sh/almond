@@ -381,9 +381,37 @@ final class ScalaInterpreter(
     compilerManager.synchronized(f)
   }
 
+  /** Runs `f` on the hooks, in order, and returns the first result
+    *
+    * Hooks throwing are logged and skipped.
+    */
+  private def firstHookResult[H, T](kind: String, hooks: Seq[H])(f: H => Option[T]): Option[T] =
+    hooks
+      .iterator
+      .flatMap { hook =>
+        try f(hook).iterator
+        catch {
+          case NonFatal(e) =>
+            log.warn(s"Ignoring exception thrown by $kind hook $hook", e)
+            Iterator.empty
+        }
+      }
+      .take(1)
+      .toList
+      .headOption
+
+  // Hooks run outside of withCompilerLock: they're not supposed to need the Scala compiler, and
+  // shouldn't have to wait for a cell to be compiled
   override def inspect(code: String, pos: Int, detailLevel: Int): Option[Inspection] =
-    withCompilerLock {
-      inspections.inspect(code, pos, detailLevel)
+    firstHookResult("inspection", jupyterApi.inspectionHooks())(
+      _.inspect(code, pos, detailLevel)
+    ) match {
+      case Some(res) =>
+        res.data.map(Inspection.fromDisplayData)
+      case None =>
+        withCompilerLock {
+          inspections.inspect(code, pos, detailLevel)
+        }
     }
 
   /** Completes the keys and values of directives (`//> using dep org.type…`, `//> using script …`),
@@ -435,7 +463,48 @@ final class ScalaInterpreter(
     (newPos, endPos, cleanCompletions(completions))
   }
 
-  override def complete(code: String, pos: Int): Completion = {
+  override def complete(code: String, pos: Int): Completion =
+    firstHookResult("completion", jupyterApi.completionHooks())(_.complete(code, pos)) match {
+      case Some(res) =>
+        Completion(
+          if (res.matches.isEmpty) pos else res.from,
+          if (res.matches.isEmpty) pos else res.until,
+          res.matches,
+          None,
+          metadata =
+            // JupyterLab matches types with completions by index
+            if (res.types.isEmpty || res.types.length != res.matches.length) RawJson.emptyObj
+            else typesMetadata(res.matches.zip(res.types))
+        )
+      case None =>
+        completeScala(code, pos)
+    }
+
+  /** `_jupyter_types_experimental` metadata of completions, from their kinds
+    *
+    * JupyterLab matches its items with completions by index, so there must be one per completion.
+    */
+  private def typesMetadata(completionsWithKinds: Seq[(String, String)]): RawJson = {
+    val elems = completionsWithKinds.map {
+      case (compl, kind) =>
+        val tpe0 = kind match {
+          case "value" => "Field"
+          case _       => kind.capitalize
+        }
+        ujson.Obj(
+          "text" -> ujson.Str(compl),
+          "type" -> ujson.Str(tpe0)
+        )
+    }
+    if (elems.isEmpty)
+      RawJson.emptyObj
+    else {
+      val json = ujson.Obj("_jupyter_types_experimental" -> ujson.Arr(elems: _*)).render()
+      RawJson(json.getBytes(StandardCharsets.UTF_8))
+    }
+  }
+
+  private def completeScala(code: String, pos: Int): Completion = {
 
     // matches, and their types if any, which must be aligned with them: JupyterLab matches
     // items of '_jupyter_types_experimental' with completions by index, and inserts the text
@@ -498,25 +567,8 @@ final class ScalaInterpreter(
             |}
             |""".stripMargin.getBytes(StandardCharsets.UTF_8)
         )
-      else {
-        val elems = typesOpt.toSeq.flatMap(completions.zip(_)).map {
-          case (compl, kind) =>
-            val tpe0 = kind match {
-              case "value" => "Field"
-              case _       => kind.capitalize
-            }
-            ujson.Obj(
-              "text" -> ujson.Str(compl),
-              "type" -> ujson.Str(tpe0)
-            )
-        }
-        if (elems.isEmpty)
-          RawJson.emptyObj
-        else {
-          val json = ujson.Obj("_jupyter_types_experimental" -> ujson.Arr(elems: _*)).render()
-          RawJson(json.getBytes(StandardCharsets.UTF_8))
-        }
-      }
+      else
+        typesMetadata(typesOpt.toSeq.flatMap(completions.zip(_)))
 
     Completion(
       if (completions.isEmpty) pos else newPos,
