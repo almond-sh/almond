@@ -81,7 +81,7 @@ final case class LauncherOptions(
   @Group(OptionGroups.scala)
   @HelpMessage("Enable compile-only mode")
     compileOnly: Option[Boolean] = None,
-  @Group(OptionGroups.launcher)
+  @Group(OptionGroups.installation)
   @HelpMessage(
     "Java option to pass to the kernel, like -Xmx4g (can be repeated)",
     """A Java option to pass to the kernel, like `--java-opt -Xmx4g` (see [Memory](install-advanced.md#memory)).

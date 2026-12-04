@@ -35,6 +35,16 @@ object InstallArgsTests extends TestSuite {
       assert(res == expectedRes)
     }
 
+    test("remove extra install options") {
+      val args = List("--java-opt", "-Xss16m", "--log", "info", "--java-opt=-Dfoo=bar", "--install")
+      assert(Install.withoutInstallArgs(args, Set("--java-opt")) == List("--log", "info"))
+      // kept by default, the launcher passes them to the kernels it spawns
+      assert(
+        Install.withoutInstallArgs(args) ==
+          List("--java-opt", "-Xss16m", "--log", "info", "--java-opt=-Dfoo=bar")
+      )
+    }
+
     test("keep arguments after --") {
       val args        = List("--install", "--", "--env", "FOO=bar")
       val res         = Install.withoutInstallArgs(args)

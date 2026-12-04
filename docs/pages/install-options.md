@@ -157,6 +157,14 @@ Accepts the same format as `java -cp`. Only taken into account along with `--ins
 
 Alias: `--extra-startup-classpath`.
 
+#### `--java-opt`
+
+A Java option to pass to the JVM of the kernel, like `--java-opt -Xss16m` or `--java-opt -Xmx4g`
+(see [Memory](install-advanced.md#memory)). Can be repeated. With `--install`, these get written
+in the kernel spec, right after the `java` command (unless `--command` or `--arg` are passed).
+The newer launcher passes them to the kernel it spawns, and notebooks can pass more of them with
+`//> using javaOpt` directives there.
+
 <!-- END GENERATED OPTIONS -->
 
 ## Scala-related
@@ -626,11 +634,6 @@ The default Scala version of the notebooks, that users can change with a `//> us
 #### `--shared-dependencies`
 
 Dependencies to add to the user-facing part of the Almond class path. Can be repeated.
-
-#### `--java-opt`
-
-A Java option to pass to the kernel, like `--java-opt -Xmx4g` (see [Memory](install-advanced.md#memory)).
-Can be repeated. Notebooks can pass more of them with `//> using javaOpt` directives.
 
 #### `--custom-directive-group`
 

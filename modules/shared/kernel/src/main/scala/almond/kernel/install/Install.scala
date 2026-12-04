@@ -302,20 +302,27 @@ object Install {
 
   /** Removes the install-only options (like `--install`, `--env`, `--id`, …) and their values from
     * the arguments of the current app
+    *
+    * @param extraInstallOnlyOptions
+    *   other options taking a value to remove, like `--java-opt` for the kernel
     */
-  def withoutInstallArgs(args: List[String]): List[String] = {
+  def withoutInstallArgs(
+    args: List[String],
+    extraInstallOnlyOptions: Set[String] = Set.empty
+  ): List[String] = {
+    val installOnlyOptions0 = installOnlyOptions ++ extraInstallOnlyOptions
     def hasValue(arg: String, names: Set[String]) =
       names.exists(name => arg.startsWith(name + "="))
     @tailrec
     def helper(args: List[String], acc: List[String]): List[String] =
       args match {
-        case Nil                                       => acc.reverse
-        case "--" :: _                                 => acc.reverse ::: args
-        case h :: t if installOnlyFlags(h)             => helper(t, acc)
-        case h :: t if hasValue(h, installOnlyFlags)   => helper(t, acc)
-        case h :: t if installOnlyOptions(h)           => helper(t.drop(1), acc)
-        case h :: t if hasValue(h, installOnlyOptions) => helper(t, acc)
-        case h :: t                                    => helper(t, h :: acc)
+        case Nil                                        => acc.reverse
+        case "--" :: _                                  => acc.reverse ::: args
+        case h :: t if installOnlyFlags(h)              => helper(t, acc)
+        case h :: t if hasValue(h, installOnlyFlags)    => helper(t, acc)
+        case h :: t if installOnlyOptions0(h)           => helper(t.drop(1), acc)
+        case h :: t if hasValue(h, installOnlyOptions0) => helper(t, acc)
+        case h :: t                                     => helper(t, h :: acc)
       }
     helper(args, Nil)
   }
@@ -430,13 +437,17 @@ object Install {
       env,
       extraStartupClassPath,
       Nil,
-      None
+      None,
+      Set.empty
     )
 
   /** @param javaOptions
     *   JVM options of the kernel, when its command is that of the current app
     * @param metadata
     *   metadata of the kernel spec, like `{"debugger": true}`
+    * @param extraInstallOnlyOptions
+    *   options of the current app taking a value, that shouldn't be written in the kernel spec,
+    *   like `--java-opt` for the kernel, whose values are already passed via `javaOptions`
     */
   def install(
     defaultId: String,
@@ -449,7 +460,8 @@ object Install {
     env: Map[String, String],
     extraStartupClassPath: Seq[String],
     javaOptions: Seq[String],
-    metadata: Option[RawJson]
+    metadata: Option[RawJson],
+    extraInstallOnlyOptions: Set[String]
   ): Path = {
 
     val jupyterCommand = options.jupyterCommand.getOrElse(JupyterDirectories.defaultCommand)
@@ -511,7 +523,10 @@ object Install {
         case None =>
           if (options.arg.isEmpty) {
             val cmd0 =
-              Install.currentAppCommand0(extraStartupClassPath, withoutInstallArgs).getOrElse {
+              Install.currentAppCommand0(
+                extraStartupClassPath,
+                withoutInstallArgs(_, extraInstallOnlyOptions)
+              ).getOrElse {
                 throw new InstallException.CannotGetKernelCommand
               }
             // JVM options go right after the java command
@@ -650,7 +665,8 @@ object Install {
       env,
       extraStartupClassPath,
       Nil,
-      None
+      None,
+      Set.empty
     )
 
   def installOrError(
@@ -664,7 +680,8 @@ object Install {
     env: Map[String, String],
     extraStartupClassPath: Seq[String],
     javaOptions: Seq[String],
-    metadata: Option[RawJson]
+    metadata: Option[RawJson],
+    extraInstallOnlyOptions: Set[String]
   ): Either[InstallException, Path] =
     try {
       val dir = install(
@@ -678,7 +695,8 @@ object Install {
         env,
         extraStartupClassPath,
         javaOptions,
-        metadata
+        metadata,
+        extraInstallOnlyOptions
       )
       Right(dir)
     }
