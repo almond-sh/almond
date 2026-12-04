@@ -1798,7 +1798,7 @@ object dummy extends Module {
     )
   }
   // dummy module to get Scala Steward updates for the modules living in their own repositories
-  object `helper-projects` extends ScalaModule {
+  object `helper-projects` extends ScalaModule with AlmondRepositories {
     def scalaVersion = ScalaVersions.scala213
     // for jvm-repr, a dependency of almond-scalapy and json-api-jackson
     def repositories = Task {

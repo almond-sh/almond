@@ -31,7 +31,7 @@ object Deps {
 
   // Lives in its own repository (https://github.com/almond-sh/almond-scalapy) since 0.15.0. The
   // kernel adds it automatically, with this version by default, when ScalaPy is loaded.
-  def almondScalapy = mvn"sh.almond::almond-scalapy:0.15.0"
+  def almondScalapy = mvn"sh.almond::almond-scalapy:0.15.1-20261204.182046-27"
   // The ScalaPy version `//> using python` loads by default (not a dependency of ours)
   def scalapy = mvn"dev.scalapy::scalapy-core:0.5.3"
   // Lives in its own repository (https://github.com/almond-sh/almond-jackson) since 0.15.0. The
