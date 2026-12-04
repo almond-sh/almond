@@ -35,6 +35,26 @@ object Install {
   // make us install the kernel in the kernels directory itself, or in its parent
   private val kernelIdPattern = "^[a-zA-Z0-9._-]+$".r.pattern
 
+  /** Adds what all almond-based kernels support to kernel spec metadata
+    *
+    * For now, that's CurveZMQ transport encryption (JEP 145): the kernel channels use the CurveZMQ
+    * keys of connection files if they have some (see [[almond.channels.zeromq.ZeromqConnection]]),
+    * and clients only pass such keys to kernels advertising `"curve"` in
+    * `metadata.supported_encryption`.
+    */
+  private[almond] def withDefaultMetadata(metadata: Option[RawJson]): RawJson = {
+    val codec = ActualMap.codec[RawJson]
+    val map   = metadata.fold(Map.empty[String, RawJson])(m => readFromArray(m.value)(codec).map)
+    val key   = "supported_encryption"
+    val map0 =
+      if (map.contains(key)) map
+      else {
+        val value = "[\"" + almond.channels.CurveKeys.encryptionScheme + "\"]"
+        map + (key -> RawJson(value.getBytes(java.nio.charset.StandardCharsets.UTF_8)))
+      }
+    RawJson(writeToArray(ActualMap(map0))(codec))
+  }
+
   def validKernelId(kernelId: String): Boolean =
     kernelIdPattern.matcher(kernelId).matches() && kernelId != "." && kernelId != ".."
 
@@ -521,7 +541,7 @@ object Install {
         interrupt_mode = interruptMode,
         // values passed explicitly, like via --env, win
         env = ActualMap(defaultEnv ++ env),
-        metadata = metadata
+        metadata = Some(withDefaultMetadata(metadata))
       ),
       path,
       logo64PngOpt = logoOpt,

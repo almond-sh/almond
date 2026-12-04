@@ -35,7 +35,12 @@ final case class Registration(
   signature_scheme: Option[String],
   // not in the spec, but written by some implementations (xeus) - IP to bind the kernel channels to
   ip: Option[String] = None,
-  kernel_name: Option[String] = None
+  kernel_name: Option[String] = None,
+  // CurveZMQ keys (Z85-encoded), if transport encryption is enabled (JEP 145) - these are passed
+  // via the registration file, like with connection files, and the kernel channels use them
+  // (the registration socket itself isn't encrypted)
+  curve_publickey: Option[String] = None,
+  curve_secretkey: Option[Secret[String]] = None
 ) {
 
   def registrationUri: String =
@@ -53,7 +58,9 @@ final case class Registration(
       iopub_port = 0,
       key = key,
       signature_scheme = signature_scheme,
-      kernel_name = kernel_name
+      kernel_name = kernel_name,
+      curve_publickey = curve_publickey,
+      curve_secretkey = curve_secretkey
     )
 }
 
@@ -98,7 +105,9 @@ object Registration {
       key: String,
       signature_scheme: Option[String],
       ip: Option[String] = None,
-      kernel_name: Option[String] = None
+      kernel_name: Option[String] = None,
+      curve_publickey: Option[String] = None,
+      curve_secretkey: Option[String] = None
     )
 
     def parsePort(json: RawJson): Int = {
@@ -128,7 +137,9 @@ object Registration {
             Secret(raw.key),
             raw.signature_scheme,
             raw.ip,
-            raw.kernel_name
+            raw.kernel_name,
+            raw.curve_publickey,
+            raw.curve_secretkey.map(Secret(_))
           )
         }
       }
@@ -142,7 +153,9 @@ object Registration {
             x.key.value,
             x.signature_scheme,
             x.ip,
-            x.kernel_name
+            x.kernel_name,
+            x.curve_publickey,
+            x.curve_secretkey.map(_.value)
           ),
           out
         )

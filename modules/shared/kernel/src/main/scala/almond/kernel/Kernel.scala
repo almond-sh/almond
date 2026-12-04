@@ -382,6 +382,18 @@ final case class Kernel(
     onBound: (ConnectionParameters, Boolean) => IO[Unit]
   ): IO[(IO[Unit], Connection)] =
     for {
+      _ <- IO {
+        // Like ipykernel, warning users when traffic isn't encrypted (JEP 145). Not warning again
+        // when taking over the ports of a launcher (it passes us messages), that warned already.
+        val unencrypted = connection.curve_publickey.isEmpty && connection.curve_secretkey.isEmpty
+        if (unencrypted && connection.transport == "tcp" && leftoverMessages.isEmpty)
+          log.warn(
+            "Kernel is running over TCP without encryption. All traffic, including code, " +
+              "outputs, and any secrets they contain, is readable by other processes on this " +
+              "machine. Use the IPC transport, or start the kernel through a manager that " +
+              "provisions CurveZMQ keys."
+          )
+      }
       c <- connection.channels(
         bind = true,
         zeromqThreads,

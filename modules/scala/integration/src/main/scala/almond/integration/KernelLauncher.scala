@@ -1,7 +1,13 @@
 package almond.integration
 
 import almond.channels.zeromq.ZeromqThreads
-import almond.channels.{Channel, Connection, ConnectionParameters, Message => RawMessage}
+import almond.channels.{
+  Channel,
+  Connection,
+  ConnectionParameters,
+  CurveKeys,
+  Message => RawMessage
+}
 import almond.protocol.{Connection => ConnectionSpec, KernelSpec, Registration}
 import almond.testkit.Dsl._
 import almond.testkit.{ClientStreams, TestLogging}
@@ -194,7 +200,10 @@ object KernelLauncher {
   /** Pseudo registration service, receiving the connection info of kernels started with a
     * registration file (kernel startup handshake)
     */
-  private final class RegistrationService(key: almond.util.Secret[String]) {
+  private final class RegistrationService(
+    key: almond.util.Secret[String],
+    curveKeysOpt: Option[CurveKeys]
+  ) {
     private val delimiter = "<IDS|MSG>".getBytes(StandardCharsets.UTF_8)
     private val context   = ZMQ.context(1)
     private val socket    = context.socket(SocketType.ROUTER)
@@ -208,7 +217,9 @@ object KernelLauncher {
         registration_ip = "127.0.0.1",
         registration_port = port,
         key = key,
-        signature_scheme = Some("hmac-sha256")
+        signature_scheme = Some("hmac-sha256"),
+        curve_publickey = curveKeysOpt.map(_.publicKey),
+        curve_secretkey = curveKeysOpt.map(_.secretKey)
       )
 
     private def hmac(content: Array[Byte]): Array[Byte] = {
@@ -303,6 +314,11 @@ class KernelLauncher(
     * startup handshake), and get the kernel ports via a pseudo registration service
     */
   def kernelUseRegistrationFile: Boolean = false
+
+  /** Whether to pass CurveZMQ keys to the kernel (transport encryption, JEP 145), and use them to
+    * connect to it
+    */
+  def kernelUseCurveEncryption: Boolean = false
 
   /** Whether to generate a standalone launcher, embedding all the kernel JARs, rather than one
     * pointing at the coursier cache. Only applies to the [[KernelLauncher.LauncherType.Legacy]]
@@ -744,14 +760,20 @@ class KernelLauncher(
         val dir      = TmpDir.tmpDir()
         val connFile = dir / "connection.json"
 
-        val params =
-          if (kernelBindToRandomPorts || kernelUseRegistrationFile)
-            ConnectionParameters.randomZeroPorts()
-          else ConnectionParameters.randomLocal()
+        val params = {
+          val params0 =
+            if (kernelBindToRandomPorts || kernelUseRegistrationFile)
+              ConnectionParameters.randomZeroPorts()
+            else ConnectionParameters.randomLocal()
+          params0.withCurveKeys(if (kernelUseCurveEncryption) Some(CurveKeys.generate()) else None)
+        }
 
         val registrationServiceOpt =
           if (kernelUseRegistrationFile) {
-            val registrationService = new RegistrationService(params.key)
+            val registrationService = new RegistrationService(
+              params.key,
+              params.curveKeys.fold(err => sys.error(err), identity)
+            )
             os.write(connFile, writeToArray(registrationService.registration)(Registration.codec))
             Some(registrationService)
           }

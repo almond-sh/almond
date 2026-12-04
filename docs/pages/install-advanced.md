@@ -344,6 +344,28 @@ writes the value that variable has during installation. Pass `--env name=value` 
 
 To keep using Maven Central through a proxy or a mirror of it, see [proxies and mirrors](install-proxies.md).
 
+## Transport encryption
+
+Almond supports encrypting its traffic with Jupyter, with
+[CurveZMQ](https://rfc.zeromq.org/spec/26/), as described in
+[JEP 145](https://github.com/jupyter/enhancement-proposals/blob/master/145-transport-encryption/transport-encryption.md).
+Without it, other processes on the same machine can connect to the kernel ports, and read the code
+users run and its outputs.
+
+The kernel specs written when installing Almond advertise that support (with
+`"supported_encryption": ["curve"]` in their metadata). Encryption is then enabled on the Jupyter side,
+with `jupyter_client` 8.9 or later, and `jupyter_server` 2.20 or later, like
+```python
+# jupyter_server_config.py
+c.MappingKernelManager.transport_encryption = "auto"
+```
+
+`"auto"` encrypts the traffic of the kernels that support it, and `"required"` makes starting other
+kernels fail. Kernels installed with versions of Almond that don't support encryption need to be
+installed again for Jupyter to encrypt their traffic.
+
+When Almond runs over TCP without encryption, it prints a warning when it starts.
+
 ## Available options
 
 See [Options](install-options.md) for the options that the former and the newer launchers accept.

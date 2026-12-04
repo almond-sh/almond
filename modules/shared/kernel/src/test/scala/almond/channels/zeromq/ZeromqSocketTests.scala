@@ -82,7 +82,8 @@ object ZeromqSocketTests extends TestSuite {
         None,
         logCtx,
         bindToRandomPort = true,
-        maxMessageSize = Some(ZeromqThreads.defaultMaxMessageSize)
+        maxMessageSize = Some(ZeromqThreads.defaultMaxMessageSize),
+        curveKeys = None
       ))
 
       def newReq(port: Int) = tracked(ZeromqSocket(
@@ -98,7 +99,8 @@ object ZeromqSocketTests extends TestSuite {
         None,
         logCtx,
         bindToRandomPort = false,
-        maxMessageSize = Some(ZeromqThreads.defaultMaxMessageSize)
+        maxMessageSize = Some(ZeromqThreads.defaultMaxMessageSize),
+        curveKeys = None
       ))
 
       val msg = Message(
@@ -150,7 +152,8 @@ object ZeromqSocketTests extends TestSuite {
         None,
         logCtx,
         bindToRandomPort = true,
-        maxMessageSize = Some(ZeromqThreads.defaultMaxMessageSize)
+        maxMessageSize = Some(ZeromqThreads.defaultMaxMessageSize),
+        curveKeys = None
       ))
 
       def newReq(port: Int) = tracked(ZeromqSocket(
@@ -166,7 +169,8 @@ object ZeromqSocketTests extends TestSuite {
         None,
         logCtx,
         bindToRandomPort = false,
-        maxMessageSize = Some(ZeromqThreads.defaultMaxMessageSize)
+        maxMessageSize = Some(ZeromqThreads.defaultMaxMessageSize),
+        curveKeys = None
       ))
 
       val msg = Message(
@@ -223,7 +227,8 @@ object ZeromqSocketTests extends TestSuite {
         None,
         LoggerContext.nop,
         bindToRandomPort = true,
-        maxMessageSize = Some(ZeromqThreads.defaultMaxMessageSize)
+        maxMessageSize = Some(ZeromqThreads.defaultMaxMessageSize),
+        curveKeys = None
       ))
       socket.channel.setSelectorChooser(chooser)
 
@@ -261,7 +266,8 @@ object ZeromqSocketTests extends TestSuite {
         None,
         logCtx,
         bindToRandomPort = true,
-        maxMessageSize = Some(ZeromqThreads.defaultMaxMessageSize)
+        maxMessageSize = Some(ZeromqThreads.defaultMaxMessageSize),
+        curveKeys = None
       ))
 
       def newDealer(port: Int) = tracked(ZeromqSocket(
@@ -277,7 +283,8 @@ object ZeromqSocketTests extends TestSuite {
         None,
         logCtx,
         bindToRandomPort = false,
-        maxMessageSize = Some(ZeromqThreads.defaultMaxMessageSize)
+        maxMessageSize = Some(ZeromqThreads.defaultMaxMessageSize),
+        curveKeys = None
       ))
 
       def msg(content: String, buffers: String*) =

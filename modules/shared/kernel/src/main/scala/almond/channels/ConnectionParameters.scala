@@ -21,8 +21,25 @@ final case class ConnectionParameters(
   iopub_port: Int,
   key: Secret[String],
   signature_scheme: Option[String],
-  kernel_name: Option[String] = None // jupyter seems to add this
+  kernel_name: Option[String] = None, // jupyter seems to add this
+  // CurveZMQ keys (Z85-encoded), if transport encryption is enabled (JEP 145)
+  curve_publickey: Option[String] = None,
+  curve_secretkey: Option[Secret[String]] = None
 ) {
+
+  /** CurveZMQ keys, if transport encryption is enabled
+    *
+    * @return
+    *   an error message if only one of the keys is set, or if one of them is malformed
+    */
+  def curveKeys: Either[String, Option[CurveKeys]] =
+    CurveKeys.parse(curve_publickey, curve_secretkey)
+
+  def withCurveKeys(keysOpt: Option[CurveKeys]): ConnectionParameters =
+    copy(
+      curve_publickey = keysOpt.map(_.publicKey),
+      curve_secretkey = keysOpt.map(_.secretKey)
+    )
 
   def uri(channel: Channel): String = {
 
