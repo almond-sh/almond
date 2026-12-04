@@ -175,7 +175,8 @@ $ cs launch --use-bootstrap almond:@VERSION@ --scala @SCALA213_VERSION@ -- --hel
 
 ### Memory
 
-The kernel spawned by the launcher gets a maximum heap size of 512 MB by default. To change it, either
+The kernel spawned by the launcher gets a maximum heap size of 512 MB by default (1 GB when the
+[debugger](usage-extensions.md#debugger-experimental) is enabled). To change it, either
 pass a Java option at install time, like
 ```text
 $ cs launch --use-bootstrap sh.almond::launcher:@VERSION@ -- --scala @SCALA213_VERSION@ --install --java-opt -Xmx4g

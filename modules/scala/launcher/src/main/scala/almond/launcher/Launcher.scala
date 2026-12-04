@@ -239,10 +239,13 @@ object Launcher extends CaseApp[LauncherOptions] {
       else Nil
 
     // Options on the command-line take precedence over the ones in JDK_JAVA_OPTIONS or
-    // JAVA_TOOL_OPTIONS, so we don't pass our default max heap if users set one there
+    // JAVA_TOOL_OPTIONS, so we don't pass our default max heap if users set one there.
+    // The debugger runs in the kernel JVM, and needs more memory (512 MB isn't enough
+    // for it on some platforms, with OutOfMemoryErrors when setting breakpoints).
     val jvmEnvJavaOptions = Seq("JDK_JAVA_OPTIONS", "JAVA_TOOL_OPTIONS").flatMap(envOptions)
     val memOptions =
       if ((javaOptions ++ jvmEnvJavaOptions).exists(setsMaxHeap)) Nil
+      else if (options.debugger0) Seq("-Xmx1g")
       else Seq("-Xmx512m")
 
     val javaArgs = os.proc(
