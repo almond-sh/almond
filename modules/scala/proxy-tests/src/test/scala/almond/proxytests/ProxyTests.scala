@@ -94,15 +94,15 @@ class ProxyTests extends munit.FunSuite {
     */
   sealed abstract class Launcher(val name: String) {
 
-    /** What `cs launch` runs, along with its options */
-    def app: Seq[String]
+    /** What `cs launch` runs with `setup`, along with its options */
+    def app(setup: Setup): Seq[String]
 
     /** Options of the application `cs launch` runs, along with `--install` */
     def installArgs: Seq[String] = Launcher.installArgs
 
-    /** Shell command installing the kernel, with `cs launch` */
-    def installCommand: String =
-      cmd("cs", "launch", "--use-bootstrap", app, csRepositoryArgs, "--", installArgs)
+    /** Shell command installing the kernel with `setup`, with `cs launch` */
+    def installCommand(setup: Setup): String =
+      cmd("cs", "launch", "--use-bootstrap", app(setup), csRepositoryArgs, "--", installArgs)
   }
   object Launcher {
     private def installArgs = Seq(
@@ -117,9 +117,16 @@ class ProxyTests extends munit.FunSuite {
       s"COURSIER_REPOSITORIES=$kernelRepositories"
     )
 
-    /** The newer launcher, that resolves the kernel for the requested Scala version at startup */
+    /** The newer launcher, that resolves the kernel for the requested Scala version at startup
+      *
+      * Behind a mirror, the documentation says to use `launcher_3` rather than `::launcher`, as cs
+      * looks up the Scala versions `::` needs without the mirrors
+      */
     case object Newer extends Launcher("launcher") {
-      def app                  = Seq(s"sh.almond::launcher:$almondVersion")
+      def app(setup: Setup) = setup match {
+        case Mirror => Seq(s"sh.almond:launcher_3:$almondVersion")
+        case _      => Seq(s"sh.almond::launcher:$almondVersion")
+      }
       override def installArgs = super.installArgs ++ Seq("--scala", scalaVersion)
     }
 
@@ -127,7 +134,7 @@ class ProxyTests extends munit.FunSuite {
       * of the repository
       */
     case object Former extends Launcher("former launcher") {
-      def app = Seq(
+      def app(setup: Setup) = Seq(
         s"almond:$almondVersion",
         "--scala",
         scalaVersion,
@@ -291,7 +298,7 @@ class ProxyTests extends munit.FunSuite {
           for ((misconfigure, expectedMessage) <- setup.misconfigure) {
             misconfigure(home, ip)
             val (exitCode, output) =
-              runScript(networks, dir, script(Seq(launcher.installCommand)))
+              runScript(networks, dir, script(Seq(launcher.installCommand(setup))))
             assertNotEquals(exitCode, 0, "Installing the kernel should have failed")
             assert(
               output.contains(expectedMessage),
@@ -317,7 +324,7 @@ class ProxyTests extends munit.FunSuite {
           )
           val commands =
             Seq("echo '--- Installing the kernel'") ++
-              Seq(launcher.installCommand) ++
+              Seq(launcher.installCommand(setup)) ++
               Seq(
                 "echo '--- Kernel spec'",
                 s"cat /data/jupyter/kernels/$kernelId/kernel.json",

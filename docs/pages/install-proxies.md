@@ -99,6 +99,15 @@ snapshots.type=maven
 
 Like the proxy settings above, the mirrors are used everywhere: by the `cs` command when installing
 Almond, by the launchers when the kernel starts, and by the kernel when notebooks pull libraries.
+
+Install Almond with `sh.almond:launcher_3` rather than `sh.almond::launcher` though:
+```text
+$ cs launch --use-bootstrap sh.almond:launcher_3:@VERSION@ -- --scala @SCALA213_VERSION@ --install
+```
+With `::`, `cs` first looks up the Scala versions available, and current `cs` versions do that
+without the mirrors, which fails when Maven Central can't be reached directly. `launcher_3` is what
+`::` picks anyway: the launcher is written in Scala 3, whatever the Scala version of the kernel
+(`--scala`).
 The `COURSIER_MIRRORS` environment variable can point to that file if it lives elsewhere, and
 `COURSIER_EXTRA_MIRRORS` to a second one.
 
@@ -130,7 +139,7 @@ container.
 
 To be on the safe side, pin them in the kernel spec when installing Almond, with `--env`:
 ```text
-$ cs launch --use-bootstrap sh.almond::launcher:@VERSION@ -- \
+$ cs launch --use-bootstrap sh.almond:launcher_3:@VERSION@ -- \
     --scala @SCALA213_VERSION@ \
     --install \
     --env "COURSIER_MIRRORS=/etc/coursier/mirror.properties"
