@@ -1,6 +1,6 @@
 package almond
 
-import java.io.{ByteArrayOutputStream, PrintStream}
+import java.io.{ByteArrayOutputStream, OutputStream, PrintStream}
 import java.nio.charset.StandardCharsets
 
 import almond.api.{FullJupyterApi, JupyterApi}
@@ -8,6 +8,7 @@ import almond.internals.HtmlAnsiOutputStream
 import almond.interpreter.Message
 import almond.interpreter.api.CommHandler
 import almond.logger.LoggerContext
+import almond.util.ConsoleStreams
 import almond.protocol.{Codecs, Execute => ProtocolExecute, Header, RawJson}
 import ammonite.util.Ref
 import com.github.plokhotnyuk.jsoniter_scala.core._
@@ -181,6 +182,17 @@ final class JupyterApiImpl(
   }
   def exceptionHandlers(): Seq[JupyterApi.ExceptionHandler] =
     exceptionHandlers0.toList
+
+  def redirectConsole(out: OutputStream, err: OutputStream): Boolean =
+    ConsoleStreams.installed match {
+      case Some(streams) =>
+        streams.redirect(out, err)
+        true
+      case None =>
+        false
+    }
+  def resetConsole(): Unit =
+    ConsoleStreams.installed.foreach(_.reset())
 
   def currentExecuteRequest(): Option[JupyterApi.ExecuteRequest] =
     currentExecuteRequest0.map(JupyterApiImpl.executeRequest)

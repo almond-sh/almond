@@ -14,7 +14,7 @@ import almond.kernel.install.{Install, OptionGroups}
 import almond.launcher.directives.CustomGroup
 import almond.logger.{Level, LoggerContext}
 import almond.protocol.RawJson
-import almond.util.{ParentProcessWatcher, SigInt}
+import almond.util.{ConsoleStreams, ParentProcessWatcher, SigInt}
 import almond.util.ThreadUtil.{daemonThreadFactory, singleThreadedExecutionContextExecutorService}
 import caseapp._
 import caseapp.core.Scala3Helpers._
@@ -36,6 +36,10 @@ object ScalaKernel extends CaseApp[Options] {
     super.helpFormat.withSortedGroups(Some(OptionGroups.all))
 
   def run(options: Options, args: RemainingArgs): Unit = {
+
+    // Before anything (the logger, the interpreter, …) holds on to System.out or System.err, so
+    // that their output can be sent elsewhere later on (see JupyterApi.redirectConsole)
+    ConsoleStreams.install()
 
     // temporary files of the launcher that exec-ed us
     for (f <- options.deleteOnExit)

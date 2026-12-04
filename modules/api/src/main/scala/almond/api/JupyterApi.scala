@@ -3,7 +3,7 @@ package almond.api
 import almond.interpreter.api.{CommHandler, DisplayData, ExecuteResult, OutputHandler}
 import jupyter.{Displayer, Displayers}
 
-import java.io.PrintStream
+import java.io.{OutputStream, PrintStream}
 import java.util.concurrent.atomic.AtomicInteger
 import java.util.{Locale, UUID}
 
@@ -213,6 +213,28 @@ abstract class JupyterApi { api =>
 
   def consoleOut: PrintStream
   def consoleErr: PrintStream
+
+  /** Changes where the kernel's own console output goes
+    *
+    * That's the output of `consoleOut` and `consoleErr`, the kernel logs, and the cell output that
+    * the kernel mirrors to the console when it runs with `--quiet=false`. These are initially
+    * written to the kernel's file descriptors 1 and 2. Code that points these file descriptors at
+    * something else, to capture the output of native code, can call this to keep the kernel's own
+    * output out of what it captures.
+    *
+    * @param out
+    *   where to send the kernel's console standard output
+    * @param err
+    *   where to send the kernel's console standard error (logs, …)
+    * @return
+    *   whether the console output could be redirected (it can't if the kernel didn't set up
+    *   redirectable console streams when it started, when embedded in tests, say)
+    */
+  def redirectConsole(out: OutputStream, err: OutputStream): Boolean
+
+  /** Sends the kernel's own console output to its initial destination again (see `redirectConsole`)
+    */
+  def resetConsole(): Unit
 
   /** Details about the current execute request, if any */
   def currentExecuteRequest(): Option[ExecuteRequest]

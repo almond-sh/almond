@@ -379,3 +379,14 @@ Hooks get the whole cell code, and the cursor position as a `String` index in it
 returning a result wins: returning an empty result keeps Scala completions or inspections out of
 the cells a hook handles. These hooks are called from threads other than the one running cells,
 possibly while a cell is running, so they must be thread-safe.
+
+#### Kernel console output
+
+Code that points the file descriptors 1 and 2 of the kernel at something else, to capture the
+output of native code, can send the kernel's own console output (its logs, mainly) elsewhere, so
+that it doesn't end up in what it captures:
+```scala
+kernel.redirectConsole(savedStdout, savedStderr) // java.io.OutputStream-s
+// later on
+kernel.resetConsole()
+```
