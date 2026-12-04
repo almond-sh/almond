@@ -25,8 +25,11 @@ object DirectiveKeys {
   )
   val script      = Seq("script", "scripts")
   val outputStyle = Seq("outputStyle", "output-style")
+  // Load ScalaPy, and enable %%python cells. Its value, if any, is the ScalaPy version.
+  val python = Seq("python", "scalapy")
 
-  val kernel: Seq[String] = dependency ++ repository ++ scalacOption ++ script ++ outputStyle
+  val kernel: Seq[String] =
+    dependency ++ repository ++ scalacOption ++ script ++ outputStyle ++ python
 
   // Launcher directives - these are only taken into account by the launcher, before the kernel
   // is started

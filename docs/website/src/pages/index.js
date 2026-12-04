@@ -85,6 +85,19 @@ const features = [
     ),
   },
   {
+    title: 'Python cells',
+    video: 'frontpage/python',
+    imageAlt: 'Matplotlib plot from a Python cell',
+    content: (
+      <p>
+        Run Python code in <code>%%python</code> cells, with{' '}
+        <Link to="/docs/usage-python"><code>//&gt; using python</code></Link>. Python and Scala
+        share values, and libraries like{' '}
+        <a href="https://matplotlib.org">Matplotlib</a> display their plots in the notebook.
+      </p>
+    ),
+  },
+  {
     title: 'Spark support',
     video: 'frontpage/spark',
     imageAlt: 'Spark',

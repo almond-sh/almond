@@ -16,7 +16,6 @@ import com.github.plokhotnyuk.jsoniter_scala.macros._
 // - exclude
 // - objectWrapper
 // - plugin
-// - python
 // - resources
 // - toolkit
 final case class KernelOptions(
@@ -24,7 +23,9 @@ final case class KernelOptions(
   scalacOptions: Seq[String] = Nil,
   extraRepositories: Seq[String] = Nil,
   scripts: Seq[String] = Nil,
-  outputStyle: Option[String] = None
+  outputStyle: Option[String] = None,
+  python: Boolean = false,
+  scalapyVersion: Option[String] = None
 ) {
   def isEmpty: Boolean =
     this == KernelOptions()
@@ -34,7 +35,9 @@ final case class KernelOptions(
       scalacOptions = scalacOptions ++ other.scalacOptions,
       extraRepositories = extraRepositories ++ other.extraRepositories,
       scripts = scripts ++ other.scripts,
-      outputStyle = other.outputStyle.orElse(outputStyle)
+      outputStyle = other.outputStyle.orElse(outputStyle),
+      python = python || other.python,
+      scalapyVersion = other.scalapyVersion.orElse(scalapyVersion)
     )
 
   /** These options, as directives (key and values), in the order they should be loaded in */
@@ -49,7 +52,9 @@ final case class KernelOptions(
     ).collect {
       case (keys, values) if values.nonEmpty =>
         (keys.head, values)
-    }
+    } ++
+      // after the dependencies and repositories, for its dependencies to be resolved like them
+      (if (python) Seq((DirectiveKeys.python.head, scalapyVersion.toSeq)) else Nil)
 }
 
 object KernelOptions {
@@ -64,5 +69,7 @@ object KernelOptions {
     else if (DirectiveKeys.scalacOption.contains(key)) KernelOptions(scalacOptions = values)
     else if (DirectiveKeys.script.contains(key)) KernelOptions(scripts = values)
     else if (DirectiveKeys.outputStyle.contains(key)) KernelOptions(outputStyle = values.lastOption)
+    else if (DirectiveKeys.python.contains(key))
+      KernelOptions(python = true, scalapyVersion = values.filter(_.trim.nonEmpty).lastOption)
     else KernelOptions()
 }
