@@ -26,7 +26,10 @@ final case class Connection(
   iopub_port: Int,
   key: Secret[String],
   signature_scheme: Option[String],
-  kernel_name: Option[String] = None // jupyter seems to add this
+  kernel_name: Option[String] = None, // jupyter seems to add this
+  // CurveZMQ keys (Z85-encoded), if transport encryption is enabled (JEP 145)
+  curve_publickey: Option[String] = None,
+  curve_secretkey: Option[Secret[String]] = None
 ) {
   def connectionParameters =
     ConnectionParameters(
@@ -39,7 +42,9 @@ final case class Connection(
       iopub_port,
       key,
       signature_scheme,
-      kernel_name
+      kernel_name,
+      curve_publickey,
+      curve_secretkey
     )
 }
 
@@ -56,7 +61,9 @@ object Connection {
       params.iopub_port,
       params.key,
       params.signature_scheme,
-      params.kernel_name
+      params.kernel_name,
+      params.curve_publickey,
+      params.curve_secretkey
     )
 
   implicit val codec: JsonValueCodec[Connection] = {
@@ -71,7 +78,9 @@ object Connection {
       iopub_port: Int,
       key: String,
       signature_scheme: Option[String],
-      kernel_name: Option[String] = None
+      kernel_name: Option[String] = None,
+      curve_publickey: Option[String] = None,
+      curve_secretkey: Option[String] = None
     )
 
     implicit class RawConnectionOps(private val rawConn: RawConnection) {
@@ -88,7 +97,9 @@ object Connection {
             rawConn.iopub_port,
             Secret(rawConn.key),
             rawConn.signature_scheme,
-            rawConn.kernel_name
+            rawConn.kernel_name,
+            rawConn.curve_publickey,
+            rawConn.curve_secretkey.map(Secret(_))
           )
     }
 
@@ -105,7 +116,9 @@ object Connection {
           conn.iopub_port,
           conn.key.value,
           conn.signature_scheme,
-          conn.kernel_name
+          conn.kernel_name,
+          conn.curve_publickey,
+          conn.curve_secretkey.map(_.value)
         )
 
     val underlying: JsonValueCodec[RawConnection] =

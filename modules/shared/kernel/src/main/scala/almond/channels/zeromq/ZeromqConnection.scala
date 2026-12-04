@@ -82,6 +82,16 @@ final class ZeromqConnection(
 
   private val log = logCtx(getClass)
 
+  // CurveZMQ transport encryption (JEP 145), if the connection file has keys
+  private val curveKeysOpt: Option[CurveKeys] =
+    params.curveKeys match {
+      case Left(err)      => throw new InvalidCurveKeysException(err)
+      case Right(keysOpt) => keysOpt
+    }
+
+  if (bind && curveKeysOpt.nonEmpty)
+    log.debug("Using CurveZMQ transport encryption")
+
   private def routerDealer =
     if (bind) SocketType.ROUTER
     else SocketType.DEALER
@@ -107,7 +117,8 @@ final class ZeromqConnection(
     lingerPeriod,
     logCtx,
     bindToRandomPort = bindToRandomPorts,
-    maxMessageSize = threads.maxMessageSize
+    maxMessageSize = threads.maxMessageSize,
+    curveKeys = curveKeysOpt
   )
 
   private val control0 = ZeromqSocket(
@@ -123,7 +134,8 @@ final class ZeromqConnection(
     lingerPeriod,
     logCtx,
     bindToRandomPort = bindToRandomPorts,
-    maxMessageSize = threads.maxMessageSize
+    maxMessageSize = threads.maxMessageSize,
+    curveKeys = curveKeysOpt
   )
 
   private val publish0 = ZeromqSocket(
@@ -139,7 +151,8 @@ final class ZeromqConnection(
     lingerPeriod,
     logCtx,
     bindToRandomPort = bindToRandomPorts,
-    maxMessageSize = threads.maxMessageSize
+    maxMessageSize = threads.maxMessageSize,
+    curveKeys = curveKeysOpt
   )
 
   private val stdin0 = ZeromqSocket(
@@ -155,7 +168,8 @@ final class ZeromqConnection(
     lingerPeriod,
     logCtx,
     bindToRandomPort = bindToRandomPorts,
-    maxMessageSize = threads.maxMessageSize
+    maxMessageSize = threads.maxMessageSize,
+    curveKeys = curveKeysOpt
   )
 
   if (bind && threads.reusePort)
@@ -192,6 +206,8 @@ final class ZeromqConnection(
               heartbeat = threads.context.socket(repReq)
 
               heartbeat.setLinger(1000)
+              for (keys <- curveKeysOpt)
+                keys.setupServer(heartbeat)
               if (threads.reusePort)
                 heartbeat.setSelectorChooser(ReusePort.selectorChooser)
               for (size <- threads.maxMessageSize)
@@ -633,6 +649,12 @@ final class ZeromqConnection(
 }
 
 object ZeromqConnection {
+
+  /** Thrown when the CurveZMQ keys of a connection file are invalid, or when only one of them is
+    * set
+    */
+  final class InvalidCurveKeysException(message: String)
+      extends Exception(s"Invalid CurveZMQ keys: $message")
 
   private def defaultSignatureScheme = "hmacsha256"
 

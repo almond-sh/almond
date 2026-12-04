@@ -1,6 +1,6 @@
 package almond.channels.zeromq
 
-import almond.channels.Message
+import almond.channels.{CurveKeys, Message}
 import almond.logger.LoggerContext
 import almond.util.Secret
 import cats.effect.IO
@@ -95,7 +95,8 @@ object ZeromqSocket {
     lingerPeriod: Option[Duration],
     logCtx: LoggerContext,
     bindToRandomPort: Boolean,
-    maxMessageSize: Option[Long]
+    maxMessageSize: Option[Long],
+    curveKeys: Option[CurveKeys]
   ): ZeromqSocket =
     new ZeromqSocketImpl(
       ec,
@@ -110,7 +111,41 @@ object ZeromqSocket {
       lingerPeriod,
       logCtx,
       bindToRandomPort = bindToRandomPort,
-      maxMessageSize = maxMessageSize
+      maxMessageSize = maxMessageSize,
+      curveKeys = curveKeys
+    )
+
+  @deprecated("Use the override accepting curveKeys", "0.15.1")
+  def apply(
+    ec: ExecutionContext,
+    socketType: SocketType,
+    bind: Boolean,
+    uri: String,
+    identityOpt: Option[Array[Byte]],
+    subscribeOpt: Option[Array[Byte]],
+    context: ZMQ.Context,
+    key: Secret[String],
+    algorithm: String,
+    lingerPeriod: Option[Duration],
+    logCtx: LoggerContext,
+    bindToRandomPort: Boolean,
+    maxMessageSize: Option[Long]
+  ): ZeromqSocket =
+    apply(
+      ec,
+      socketType,
+      bind,
+      uri,
+      identityOpt,
+      subscribeOpt,
+      context,
+      key,
+      algorithm,
+      lingerPeriod,
+      logCtx,
+      bindToRandomPort = bindToRandomPort,
+      maxMessageSize = maxMessageSize,
+      curveKeys = None
     )
 
   @deprecated("Use the override accepting maxMessageSize", "0.15.1")
@@ -141,7 +176,8 @@ object ZeromqSocket {
       lingerPeriod,
       logCtx,
       bindToRandomPort = bindToRandomPort,
-      maxMessageSize = Some(ZeromqThreads.defaultMaxMessageSize)
+      maxMessageSize = Some(ZeromqThreads.defaultMaxMessageSize),
+      curveKeys = None
     )
 
   @deprecated("Use the override accepting bindToRandomPort", "0.14.2")

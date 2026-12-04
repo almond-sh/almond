@@ -2,7 +2,7 @@ package almond.channels.zeromq
 
 import java.nio.charset.StandardCharsets.UTF_8
 
-import almond.channels.Message
+import almond.channels.{CurveKeys, Message}
 import almond.logger.LoggerContext
 import almond.util.Secret
 import cats.effect.IO
@@ -32,8 +32,41 @@ final class ZeromqSocketImpl(
   lingerPeriod: Option[Duration],
   logCtx: LoggerContext,
   bindToRandomPort: Boolean,
-  maxMessageSize: Option[Long]
+  maxMessageSize: Option[Long],
+  curveKeys: Option[CurveKeys]
 ) extends ZeromqSocket {
+
+  @deprecated("Use the override accepting curveKeys", "0.15.1")
+  def this(
+    ec: ExecutionContext,
+    socketType: SocketType,
+    bind: Boolean,
+    uri: String,
+    identityOpt: Option[Array[Byte]],
+    subscribeOpt: Option[Array[Byte]],
+    context: ZMQ.Context,
+    key: Secret[String],
+    algorithm: String,
+    lingerPeriod: Option[Duration],
+    logCtx: LoggerContext,
+    bindToRandomPort: Boolean,
+    maxMessageSize: Option[Long]
+  ) = this(
+    ec = ec,
+    socketType = socketType,
+    bind = bind,
+    uri = uri,
+    identityOpt = identityOpt,
+    subscribeOpt = subscribeOpt,
+    context = context,
+    key = key,
+    algorithm = algorithm,
+    lingerPeriod = lingerPeriod,
+    logCtx = logCtx,
+    bindToRandomPort = bindToRandomPort,
+    maxMessageSize = maxMessageSize,
+    curveKeys = None
+  )
 
   @deprecated("Use the override accepting maxMessageSize", "0.15.1")
   def this(
@@ -62,7 +95,8 @@ final class ZeromqSocketImpl(
     lingerPeriod = lingerPeriod,
     logCtx = logCtx,
     bindToRandomPort = bindToRandomPort,
-    maxMessageSize = Some(ZeromqThreads.defaultMaxMessageSize)
+    maxMessageSize = Some(ZeromqThreads.defaultMaxMessageSize),
+    curveKeys = None
   )
 
   @deprecated("Use the override accepting bindToRandomPort", "0.14.2")
@@ -91,7 +125,8 @@ final class ZeromqSocketImpl(
     lingerPeriod = lingerPeriod,
     logCtx = logCtx,
     bindToRandomPort = true,
-    maxMessageSize = Some(ZeromqThreads.defaultMaxMessageSize)
+    maxMessageSize = Some(ZeromqThreads.defaultMaxMessageSize),
+    curveKeys = None
   )
 
   import ZeromqSocketImpl._
@@ -139,6 +174,11 @@ final class ZeromqSocketImpl(
   // allocate up to 2 GB.
   for (size <- maxMessageSize)
     channel.setMaxMsgSize(size)
+  // CurveZMQ transport encryption (JEP 145): sockets that bind act as CurveZMQ servers, and only
+  // accept connections from clients that know their public key
+  for (keys <- curveKeys)
+    if (bind) keys.setupServer(channel)
+    else keys.setupClient(channel)
   // We keep the default high water mark (1000 messages) of publisher sockets, like ipykernel
   // and xeus do: if a subscriber doesn't read its messages, new messages for it get dropped
   // rather than queued indefinitely in memory. And we don't enable XPUB verbose mode, so that
