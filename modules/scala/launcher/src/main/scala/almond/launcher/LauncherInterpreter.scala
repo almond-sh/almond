@@ -37,6 +37,11 @@ class LauncherInterpreter(
   ) => Launcher.KernelCommand
 ) extends Interpreter {
 
+  // the actual kernel supports debugging if we start it with the right Java options, but we have
+  // to answer debug requests until then
+  override def debugger: Option[almond.interpreter.Debugger] =
+    if (options.debugger0) Some(LauncherDebugger) else None
+
   def kernelInfo(): KernelInfo = {
     val (sv, svOrigin) = LauncherInterpreter.computeScalaVersion(params, options)
     KernelInfo(
@@ -57,6 +62,9 @@ class LauncherInterpreter(
            |Scala $sv (from $svOrigin)""".stripMargin, // +
       // params.extraBannerOpt.fold("")("\n\n" + _),
       help_links = None // Some(params.extraLinks.toList).filter(_.nonEmpty)
+    ).copy(
+      supported_features = if (options.debugger0) List("debugger") else Nil,
+      debugger = options.debugger0
     )
   }
 

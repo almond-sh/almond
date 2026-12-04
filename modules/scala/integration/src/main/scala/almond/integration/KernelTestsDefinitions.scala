@@ -24,6 +24,23 @@ abstract class KernelTestsDefinitions extends AlmondFunSuite {
       }
     }
 
+  test0("debugger") { implicit forceVersion =>
+    // The debugger is only enabled by default from Java 17 on
+    kernelLauncher.withKernelOnJava(17) { implicit runner =>
+      implicit val sessionId: SessionId = SessionId()
+      almond.integration.Tests.debugger()
+    }
+  }
+
+  test0("debugger on Java 25") { implicit forceVersion =>
+    // JDK 24 removed onjcmd, so the JDWP agent starts listening on demand via onthrow there (and
+    // the debugger isn't enabled by default, Tests.debugger enables it)
+    kernelLauncher.withKernelOnJava(25) { implicit runner =>
+      implicit val sessionId: SessionId = SessionId()
+      almond.integration.Tests.debugger()
+    }
+  }
+
   test0("interrupt ignored by user code") { implicit forceVersion =>
     kernelLauncher.withKernel { implicit runner =>
       implicit val sessionId: SessionId = SessionId()

@@ -389,9 +389,12 @@ object ClientStreams {
       if (msgType.endsWith("_reply")) {
         if (message.parent_header.isEmpty)
           issues += "no parent header in reply"
-        val hasStatus = Try(readFromArray(message.content.value)(statusProbeCodec))
-          .toOption
-          .exists(_.status.exists(_.nonEmpty))
+        // the content of debug replies is a DAP response, with a 'success' field rather than a
+        // 'status' one
+        val hasStatus = msgType == "debug_reply" ||
+          Try(readFromArray(message.content.value)(statusProbeCodec))
+            .toOption
+            .exists(_.status.exists(_.nonEmpty))
         if (!hasStatus)
           issues += "no status in reply content"
       }

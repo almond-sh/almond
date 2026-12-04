@@ -4,6 +4,7 @@ import almond.channels.{Channel, Message => RawMessage}
 import almond.interpreter.Message
 import almond.interpreter.messagehandlers.MessageHandler
 import almond.protocol.{Execute => ProtocolExecute, _}
+import almond.testkit.Conversation
 import almond.testkit.Dsl._
 import com.eed3si9n.expecty.Expecty.expect
 import coursier.version.Version
@@ -12,6 +13,7 @@ import java.io.File
 import java.nio.charset.StandardCharsets
 import java.util.UUID
 
+import scala.concurrent.duration.DurationInt
 import scala.jdk.CollectionConverters._
 import scala.util.Properties
 
@@ -3048,5 +3050,197 @@ object Tests {
         "",
         stdout = ""
       )
+    }
+
+  /** Sends a request of the Jupyter debugger protocol, and returns the content of its reply */
+  private def debugRequest(
+    conv: Conversation,
+    seq: Int,
+    command: String,
+    arguments: ujson.Obj = ujson.Obj()
+  ): ujson.Obj = {
+    val request = ujson.Obj(
+      "type"      -> "request",
+      "seq"       -> seq,
+      "command"   -> command,
+      "arguments" -> arguments
+    )
+    val reply = conv.request(
+      Channel.Control,
+      Debug.requestType,
+      RawJson(ujson.write(request).getBytes(StandardCharsets.UTF_8)),
+      timeout = 2.minutes
+    )
+    expect(reply.header.msg_type == Debug.replyType.messageType)
+    val content = ujson.Obj.from(ujson.read(reply.content.value).obj)
+    expect(content("command").str == command)
+    expect(content("request_seq").num.toInt == seq)
+    content
+  }
+
+  /** Drives the debugger of a kernel like JupyterLab does, via the Jupyter debugger protocol
+    *
+    * This sets a breakpoint in a cell, runs it, inspects the stack and the variables of the paused
+    * cell, steps, and resumes it. It then checks that a second debug session works, and that
+    * disconnecting while a cell is paused (like JupyterLab does when users turn off its debugger)
+    * resumes it.
+    *
+    * With the launcher, this also checks that it answers the debugInfo request front-ends send upon
+    * connecting, before the actual kernel starts.
+    */
+  def debugger()(implicit sessionId: SessionId, runner: Runner): Unit =
+    runner.withSession("--debugger") { implicit session =>
+      if (runner.differedStartUp)
+        Conversation() { conv =>
+          val info = debugRequest(conv, 1, "debugInfo")
+          expect(info("success").bool)
+          expect(!info("body")("isStarted").bool)
+          expect(info("body")("hashMethod").str == "Murmur2")
+          // nothing to debug before the actual kernel starts
+          val init = debugRequest(conv, 2, "initialize", ujson.Obj("adapterID" -> "almond"))
+          expect(!init("success").bool)
+        }
+
+      execute("val warmup = 1", "warmup: Int = 1")
+
+      Conversation() { conv =>
+
+        import Codecs.unitCodec
+        val kernelInfo = conv.request(Channel.Requests, KernelInfo.requestType, ())
+        expect(ujson.read(kernelInfo.content.value).obj.get("debugger").contains(ujson.True))
+
+        var seq = 0
+        def dap(command: String, arguments: ujson.Obj = ujson.Obj()): ujson.Obj = {
+          seq += 1
+          val content = debugRequest(conv, seq, command, arguments)
+          if (!content.value.get("success").contains(ujson.True))
+            sys.error(s"Debug request $command failed: $content")
+          content
+        }
+        def event(name: String): ujson.Obj =
+          conv.await(s"$name debug event", 2.minutes) {
+            case (Channel.Publish, m)
+                if m.header.msg_type == Debug.eventType.messageType &&
+                ujson.read(m.content.value)("event").str == name =>
+              ujson.Obj.from(ujson.read(m.content.value).obj)
+          }
+        def executeCell(code: String): Header =
+          conv.send(
+            Channel.Requests,
+            ProtocolExecute.requestType,
+            ProtocolExecute.Request(code, stop_on_error = Some(true))
+          )
+        def executeReply(request: Header): ujson.Obj = {
+          val reply = conv.reply(request, 2.minutes)
+          conv.idle(request)
+          ujson.Obj.from(ujson.read(reply.content.value).obj)
+        }
+        def executeResult(request: Header): String =
+          conv.await("execute result") {
+            case (Channel.Publish, m)
+                if m.header.msg_type == ProtocolExecute.resultType.messageType &&
+                m.parent_header.exists(_.msg_id == request.msg_id) =>
+              ujson.read(m.content.value)("data")("text/plain").str
+          }
+        def topFrame(threadId: Int): ujson.Obj = {
+          val frames = dap("stackTrace", ujson.Obj("threadId" -> threadId))("body")("stackFrames")
+          ujson.Obj.from(frames.arr.head.obj)
+        }
+        def variables(frameId: Int): Map[String, String] =
+          dap("scopes", ujson.Obj("frameId" -> frameId))("body")("scopes").arr.toVector
+            .flatMap { scope =>
+              val ref = scope("variablesReference")
+              dap("variables", ujson.Obj("variablesReference" -> ref))("body")("variables").arr
+            }
+            .map(v => v("name").str -> v("value").str)
+            .toMap
+
+        def startSession(): Unit = {
+          dap(
+            "initialize",
+            ujson.Obj(
+              "clientID"             -> "almond-tests",
+              "adapterID"            -> "almond",
+              "pathFormat"           -> "path",
+              "linesStartAt1"        -> true,
+              "columnsStartAt1"      -> true,
+              "supportsVariableType" -> true
+            )
+          )
+          val info = dap("debugInfo")("body")
+          expect(info("hashMethod").str == "Murmur2")
+          dap("attach")
+        }
+        def setBreakpoint(code: String, line: Int): String = {
+          val path = dap("dumpCell", ujson.Obj("code" -> code))("body")("sourcePath").str
+          val bps = dap(
+            "setBreakpoints",
+            ujson.Obj(
+              "source"      -> ujson.Obj("path" -> path),
+              "breakpoints" -> ujson.Arr(ujson.Obj("line" -> line)),
+              "lines"       -> ujson.Arr(line)
+            )
+          )("body")("breakpoints").arr
+          expect(bps.length == 1)
+          expect(bps.head("line").num.toInt == line)
+          path
+        }
+
+        startSession()
+        val code =
+          """def f(x: Int) = {
+            |  val y = x * 2
+            |  y + 1
+            |}
+            |val r = f(20)
+            |""".stripMargin
+        val path = setBreakpoint(code, 2)
+        dap("configurationDone")
+
+        val exec     = executeCell(code)
+        val threadId = event("stopped")("body")("threadId").num.toInt
+
+        val frame = topFrame(threadId)
+        expect(frame("source")("path").str == path)
+        expect(frame("line").num.toInt == 2)
+        val vars = variables(frame("id").num.toInt)
+        expect(vars.get("x").contains("20"))
+
+        dap("next", ujson.Obj("threadId" -> threadId))
+        val threadId0 = event("stopped")("body")("threadId").num.toInt
+        val frame0    = topFrame(threadId0)
+        expect(frame0("source")("path").str == path)
+        expect(frame0("line").num.toInt == 3)
+        expect(variables(frame0("id").num.toInt).get("y").contains("40"))
+
+        dap("continue", ujson.Obj("threadId" -> threadId0))
+        event("continued")
+        expect(executeReply(exec)("status").str == "ok")
+        expect(executeResult(exec).linesIterator.toVector.last == "r: Int = 41")
+
+        dap("disconnect", ujson.Obj("restart" -> false, "terminateDebuggee" -> false))
+
+        // a second debug session, disconnecting while the cell is paused
+        startSession()
+        val code2 =
+          """val a = r + 1
+            |val b = a + 1
+            |""".stripMargin
+        val path2 = setBreakpoint(code2, 2)
+        dap("configurationDone")
+        val exec2 = executeCell(code2)
+        val frame2 =
+          topFrame(event("stopped")("body")("threadId").num.toInt)
+        expect(frame2("source")("path").str == path2)
+        expect(frame2("line").num.toInt == 2)
+        dap("disconnect", ujson.Obj("restart" -> false, "terminateDebuggee" -> false))
+        expect(executeReply(exec2)("status").str == "ok")
+        expect(executeResult(exec2).linesIterator.toVector.last == "b: Int = 43")
+
+        // the kernel still runs cells fine, without debugger
+        val exec3 = executeCell("val c = b + 1")
+        expect(executeReply(exec3)("status").str == "ok")
+        expect(executeResult(exec3) == "c: Int = 44")
+      }
     }
 }

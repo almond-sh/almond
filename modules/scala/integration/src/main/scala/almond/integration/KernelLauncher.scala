@@ -511,7 +511,9 @@ class KernelLauncher(
       def helperIORuntime = ioRuntime
       override def sendInterruptSignal(): Unit =
         sendInterruptSignal0()
-      def run(streams: ClientStreams): Unit = {
+      def run(streams: ClientStreams): Unit =
+        run(streams, 1.minute)
+      override def run(streams: ClientStreams, timeout: FiniteDuration): Unit = {
 
         val s = SignallingRef[IO, Boolean](false).unsafeRunSync()(ioRuntime)
 
@@ -534,7 +536,7 @@ class KernelLauncher(
           }
         } yield ()
 
-        try Await.result(t.unsafeToFuture()(ioRuntime), 1.minute)
+        try Await.result(t.unsafeToFuture()(ioRuntime), timeout)
         catch {
           case NonFatal(e) => throw new Exception(e)
         }

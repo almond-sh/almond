@@ -4,6 +4,7 @@ import almond.channels.{Channel, Connection, ConnectionParameters, Message => Ra
 import almond.channels.relay.RelayServer
 import almond.channels.zeromq.{ReusePort, ZeromqThreads}
 import almond.cslogger.NotebookCacheLogger
+import almond.debugger.JdwpOptions
 import almond.directives.KernelOptions
 import almond.display.HtmlUtils
 import almond.interpreter.KernelSession
@@ -13,7 +14,7 @@ import almond.kernel.install.{Install, OptionGroups}
 import almond.kernel.{Kernel, KernelThreads, MessageFile}
 import almond.launcher.directives.LauncherParameters
 import almond.logger.{Level, Logger, LoggerContext}
-import almond.protocol.{Registration, Connection => JsonConnection}
+import almond.protocol.{RawJson, Registration, Connection => JsonConnection}
 import almond.util.{ParentProcessWatcher, SigInt}
 import almond.util.ThreadUtil.singleThreadedExecutionContextExecutorService
 import caseapp.core.RemainingArgs
@@ -31,6 +32,7 @@ import java.io.{File, FileOutputStream, PrintStream}
 import java.lang.ref.Reference
 import java.net.{InetSocketAddress, UnknownHostException}
 import java.nio.channels.{ClosedSelectorException, SocketChannel}
+import java.nio.charset.StandardCharsets
 import java.nio.file.{Files, Paths}
 
 import scala.collection.mutable.ListBuffer
@@ -231,15 +233,24 @@ object Launcher extends CaseApp[LauncherOptions] {
     // JAVA_OPTS comes first, so that options from the command-line or from directives win
     val javaOptions = envOptions("JAVA_OPTS") ++ options.javaOpt ++ params0.javaOptions
 
+    // The JDWP agent the debugger of the actual kernel attaches to
+    val debuggerJavaOptions =
+      if (options.debugger0) JdwpOptions.javaOptions(kernelJavaMajorVersion(javaCommand))
+      else Nil
+
     // Options on the command-line take precedence over the ones in JDK_JAVA_OPTIONS or
-    // JAVA_TOOL_OPTIONS, so we don't pass our default max heap if users set one there
+    // JAVA_TOOL_OPTIONS, so we don't pass our default max heap if users set one there.
+    // The debugger runs in the kernel JVM, and needs more memory (512 MB isn't enough
+    // for it on some platforms, with OutOfMemoryErrors when setting breakpoints).
     val jvmEnvJavaOptions = Seq("JDK_JAVA_OPTIONS", "JAVA_TOOL_OPTIONS").flatMap(envOptions)
     val memOptions =
       if ((javaOptions ++ jvmEnvJavaOptions).exists(setsMaxHeap)) Nil
+      else if (options.debugger0) Seq("-Xmx1g")
       else Seq("-Xmx512m")
 
     val javaArgs = os.proc(
       memOptions,
+      debuggerJavaOptions,
       javaOptions,
       "-cp",
       (options.extraStartupClassPath :+ launcher.toString)
@@ -255,6 +266,7 @@ object Launcher extends CaseApp[LauncherOptions] {
       // processes are the same kernel from the point of view of the frontend
       "--kernel-session-id",
       session.id,
+      if (options.debugger0) Seq("--debugger=true") else Nil,
       optionsArgs,
       options.kernelOptions,
       params0.kernelOptions
@@ -267,6 +279,20 @@ object Launcher extends CaseApp[LauncherOptions] {
       launcher +: optionsFileOpt.toSeq
     )
     (command, scalaVersion, jvmIdOpt)
+  }
+
+  /** Major version of the JVM the actual kernel runs on, assuming ours if we can't tell */
+  private def kernelJavaMajorVersion(javaCommand: Seq[String]): Int = {
+    // javaCommand can have JVM options after the java executable, like when custom directive
+    // handlers pass system properties via javaCmd
+    val fromCommand = javaCommand.headOption.flatMap(resolveExecutable).flatMap { path =>
+      try javaMajorVersion(path)
+      catch {
+        case NonFatal(_) =>
+          None
+      }
+    }
+    fromCommand.getOrElse(JdwpOptions.currentJavaMajorVersion)
   }
 
   private def envOptions(name: String): Seq[String] =
@@ -576,7 +602,14 @@ object Launcher extends CaseApp[LauncherOptions] {
           else
             None,
         env = options.installOptions.envMap(),
-        extraStartupClassPath = Nil
+        extraStartupClassPath = Nil,
+        javaOptions = Nil,
+        // tells front-ends that the kernel supports debugging (we pass the JDWP agent options to
+        // the actual kernel ourselves)
+        metadata =
+          if (options.debugger0)
+            Some(RawJson("""{"debugger":true}""".getBytes(StandardCharsets.UTF_8)))
+          else None
       ) match {
         case Left(e) =>
           log.debug("Cannot install kernel", e)
