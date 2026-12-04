@@ -11,7 +11,7 @@ import scala.reflect.{ClassTag, classTag}
 
 abstract class JupyterApi { api =>
 
-  import JupyterApi.{ExceptionHandler, ExecuteHook, ExecuteRequest}
+  import JupyterApi.{CompletionHook, ExceptionHandler, ExecuteHook, ExecuteRequest, InspectionHook}
 
   /** Request input from the the Jupyter UI */
   final def stdin(prompt: String = "", password: Boolean = false): String =
@@ -94,6 +94,52 @@ abstract class JupyterApi { api =>
 
   /** List of hooks to run after each cell that can alter the cell's result */
   def postRunHooks(): Seq[JupyterApi.PostRunHook]
+
+  /** Add a hook that can complete code, rather than the Scala compiler
+    *
+    * Use it for cells whose code isn't Scala, like the ones of a custom cell magic handled by an
+    * execute hook.
+    *
+    * @param hook
+    *   the hook to add
+    * @return
+    *   true if the hook was freshly added, false it was already added before this call
+    */
+  def addCompletionHook(hook: CompletionHook): Boolean
+
+  /** Remove a hook that can complete code
+    *
+    * @param hook
+    *   the hook to remove
+    * @return
+    *   true if the hook was removed, false it wasn't found in the current hook list
+    */
+  def removeCompletionHook(hook: CompletionHook): Boolean
+
+  /** List of hooks that can complete code, in the order they're tried */
+  def completionHooks(): Seq[CompletionHook]
+
+  /** Add a hook that can inspect code (show details about what's under the cursor), rather than the
+    * Scala compiler
+    *
+    * @param hook
+    *   the hook to add
+    * @return
+    *   true if the hook was freshly added, false it was already added before this call
+    */
+  def addInspectionHook(hook: InspectionHook): Boolean
+
+  /** Remove a hook that can inspect code
+    *
+    * @param hook
+    *   the hook to remove
+    * @return
+    *   true if the hook was removed, false it wasn't found in the current hook list
+    */
+  def removeInspectionHook(hook: InspectionHook): Boolean
+
+  /** List of hooks that can inspect code, in the order they're tried */
+  def inspectionHooks(): Seq[InspectionHook]
 
   /** Add a hook to be run right after a cell is interrupted
     *
@@ -210,6 +256,81 @@ object JupyterApi {
       */
     def process(result: ExecuteResult): ExecuteResult
   }
+
+  /** A hook, that can complete code instead of the Scala compiler
+    *
+    * Unlike execute hooks, completion hooks are called from threads other than the one running
+    * cells, possibly while a cell is running. Implementations must be thread-safe.
+    */
+  @FunctionalInterface
+  abstract class CompletionHook {
+
+    /** Completes code
+      *
+      * Hooks are tried in the order they were added. The first one returning a result wins. If none
+      * does, the code is completed as Scala code.
+      *
+      * @param code
+      *   the whole code of the cell, as is (cell magics included)
+      * @param pos
+      *   position of the cursor in `code`, as a `String` (UTF-16 char) index
+      * @return
+      *   `None` to let the next hooks or the Scala compiler complete the code, or the completions,
+      *   possibly empty
+      */
+    def complete(code: String, pos: Int): Option[CompletionHookResult]
+  }
+
+  /** Completions returned by a [[CompletionHook]]
+    *
+    * @param from
+    *   start of the text that a match replaces, as a `String` index in the cell code
+    * @param until
+    *   end (exclusive) of the text that a match replaces, as a `String` index in the cell code
+    * @param matches
+    *   possible replacements of the text between `from` and `until`
+    * @param types
+    *   if not empty, the kind of each match ("function", "class", "module", …), aligned with
+    *   `matches` (ignored if it doesn't have as many elements as `matches`)
+    */
+  final case class CompletionHookResult(
+    from: Int,
+    until: Int,
+    matches: Seq[String],
+    types: Seq[String] = Nil
+  )
+
+  /** A hook, that can inspect code instead of the Scala compiler
+    *
+    * Like completion hooks, inspection hooks are called from threads other than the one running
+    * cells, possibly while a cell is running. Implementations must be thread-safe.
+    */
+  @FunctionalInterface
+  abstract class InspectionHook {
+
+    /** Inspects code, typically to show details about the identifier under the cursor
+      *
+      * Hooks are tried in the order they were added. The first one returning a result wins. If none
+      * does, the code is inspected as Scala code.
+      *
+      * @param code
+      *   the whole code of the cell, as is (cell magics included)
+      * @param pos
+      *   position of the cursor in `code`, as a `String` (UTF-16 char) index
+      * @param detailLevel
+      *   0 for `obj?`-like inspections, 1 for `obj??`-like ones (more details, like sources)
+      * @return
+      *   `None` to let the next hooks or the Scala compiler inspect the code, or what to show
+      */
+    def inspect(code: String, pos: Int, detailLevel: Int): Option[InspectionHookResult]
+  }
+
+  /** Inspection returned by an [[InspectionHook]]
+    *
+    * @param data
+    *   what to show, or `None` if there's nothing to show (no Scala inspection is attempted then)
+    */
+  final case class InspectionHookResult(data: Option[DisplayData])
 
   /** Can be returned by `ExecuteHook.hook` to stop code execution.
     */

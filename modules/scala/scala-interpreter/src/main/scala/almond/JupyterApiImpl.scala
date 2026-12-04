@@ -120,6 +120,26 @@ final class JupyterApiImpl(
     }
   }
 
+  // accessed from cells, and from the threads computing completions and inspections
+  private val completionHooks0 =
+    new java.util.concurrent.CopyOnWriteArrayList[JupyterApi.CompletionHook]
+  def completionHooks(): Seq[JupyterApi.CompletionHook] =
+    completionHooks0.toArray(Array.empty[JupyterApi.CompletionHook]).toList
+  def addCompletionHook(hook: JupyterApi.CompletionHook): Boolean =
+    completionHooks0.addIfAbsent(hook)
+  def removeCompletionHook(hook: JupyterApi.CompletionHook): Boolean =
+    completionHooks0.remove(hook)
+
+  // accessed from cells, and from the threads computing completions and inspections
+  private val inspectionHooks0 =
+    new java.util.concurrent.CopyOnWriteArrayList[JupyterApi.InspectionHook]
+  def inspectionHooks(): Seq[JupyterApi.InspectionHook] =
+    inspectionHooks0.toArray(Array.empty[JupyterApi.InspectionHook]).toList
+  def addInspectionHook(hook: JupyterApi.InspectionHook): Boolean =
+    inspectionHooks0.addIfAbsent(hook)
+  def removeInspectionHook(hook: JupyterApi.InspectionHook): Boolean =
+    inspectionHooks0.remove(hook)
+
   // accessed from cells, and from the thread handling interrupts (runPostInterruptHooks)
   private val postInterruptHooks0 = new mutable.ListBuffer[(String, Any => Any)]
   def addPostInterruptHook(name: String, hook: Any => Any): Boolean =
