@@ -188,6 +188,15 @@ use a `//> using javaOpt "-Xmx4g"` directive in the first cells of a notebook, o
 The launcher passes the content of `JAVA_OPTS` to the kernel it spawns, before the
 options passed via `--java-opt` or `//> using javaOpt`, which take precedence over it.
 
+`--java-opt` can also be passed when installing the kernel without the launcher, like
+```text
+$ cs launch --use-bootstrap almond:@VERSION@ --scala @SCALA213_VERSION@ -- --install --java-opt -Xmx4g
+```
+The Java options are then written in the kernel spec, right after the `java` command.
+
+The same options can raise the stack size of the kernel threads, if compiling large cells
+fails with a `StackOverflowError`, like `--java-opt -Xss16m`.
+
 ## Custom URL protocol support
 
 Custom protocol support for `java.net.URL` needs the JARs supporting it to be passed to the `-cp`

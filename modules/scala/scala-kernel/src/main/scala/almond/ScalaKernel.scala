@@ -104,12 +104,14 @@ object ScalaKernel extends CaseApp[Options] {
         env = options.installOptions.envMap(),
         extraStartupClassPath = options.extraStartupClassPath,
         javaOptions =
-          if (options.installDebugger) ammonite.debugger.Jdwp.javaOptions
-          else Nil,
+          (if (options.installDebugger) ammonite.debugger.Jdwp.javaOptions else Nil) ++
+            options.javaOpt,
         metadata =
           if (options.installDebugger)
             Some(RawJson("""{"debugger":true}""".getBytes(StandardCharsets.UTF_8)))
-          else None
+          else None,
+        // already passed to java above
+        extraInstallOnlyOptions = Set("--java-opt")
       ) match {
         case Left(e) =>
           log.debug("Cannot install kernel", e)

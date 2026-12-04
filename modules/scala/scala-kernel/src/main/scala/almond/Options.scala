@@ -487,6 +487,16 @@ final case class Options(
   )
   @ExtraName("extraStartupClasspath")
     extraStartupClassPath: List[String] = Nil,
+  @Group(OptionGroups.installation)
+  @HelpMessage(
+    "Java option to pass to the kernel, like -Xss16m (can be repeated)",
+    """A Java option to pass to the JVM of the kernel, like `--java-opt -Xss16m` or `--java-opt -Xmx4g`
+      |(see [Memory](install-advanced.md#memory)). Can be repeated. With `--install`, these get written
+      |in the kernel spec, right after the `java` command (unless `--command` or `--arg` are passed).
+      |The newer launcher passes them to the kernel it spawns, and notebooks can pass more of them with
+      |`//> using javaOpt` directives there.""".stripMargin
+  )
+    javaOpt: List[String] = Nil,
 
   @HelpMessage("JSON file containing messages to handle before those originating from the ZeroMQ sockets")
   @Hidden
