@@ -25,6 +25,7 @@ These can be used in any cell, and are taken into account before the cell is com
 | `//> using repository` | Add repositories to resolve dependencies from, like `//> using repository jitpack`, `//> using repository sonatype:snapshots`, `//> using repository m2Local`, or the URL of the root of a Maven repository. |
 | `//> using option` | Add Scala compiler options, like `//> using option "-Xfatal-warnings"`. Also available as `options`. See [Compiler options](usage-compiler-options.md). |
 | `//> using script` | Compile and run [Ammonite scripts](api-ammonite.md#load-scripts), like `//> using script path/to/script.sc`, or [other notebooks](api-ammonite.md#load-other-notebooks), like `//> using script other.ipynb`. Also available as `scripts`. |
+| `//> using python` | Load [ScalaPy](https://scalapy.dev), import `py`, and enable `%%python` cells. Also available as `scalapy`. Accepts a ScalaPy version, like `//> using scalapy @SCALAPY_VERSION@`. See [Python cells](usage-python.md). |
 | `//> using outputStyle` | Change how the results of the next cells are displayed: `default`, `last`, or `python`. See [`--output-style`](install-options.md#--output-style). |
 
 ## Launcher directives
@@ -74,4 +75,4 @@ The command prints updates of these parameters on its standard output, as JSON, 
 ```
 `launcherParameters` accepts the `jvm`, `javaOptions`, `scala`, and `javaCmd` fields, and
 `kernelParameters` accepts the `dependencies`, `scalacOptions`, `extraRepositories`, `scripts`,
-and `outputStyle` fields.
+`outputStyle`, `python` (a boolean), and `scalapyVersion` fields.

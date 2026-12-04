@@ -28,6 +28,10 @@ object Properties {
     Option(props.getProperty("ammonite-spark-version")).getOrElse("[unknown]")
   lazy val almondScalapyVersion =
     Option(props.getProperty("almond-scalapy-version")).getOrElse("[unknown]")
+
+  /** The ScalaPy version `//> using python` loads by default */
+  lazy val scalapyVersion =
+    Option(props.getProperty("scalapy-version")).getOrElse("[unknown]")
   lazy val jsonApiJacksonVersion =
     Option(props.getProperty("json-api-jackson-version")).getOrElse("[unknown]")
   lazy val defaultScalafmtVersionOpt = Option(props.getProperty("default-scalafmt-version"))

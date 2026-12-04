@@ -154,8 +154,18 @@ isn't very active anymore (its last release dates from 2024), but still works fi
 
 ## Matplotlib
 
-[ScalaPy](https://scalapy.dev) lets you call Python libraries from Scala, including
-[Matplotlib](https://matplotlib.org). See the
+[Matplotlib](https://matplotlib.org) can be used from [Python cells](usage-python.md), whose
+figures get displayed when they end:
+```scala
+//> using python
+```
+```python
+%%python
+import matplotlib.pyplot as plt
+plt.plot([1, 2, 3], [1, 4, 9]);
+```
+
+[ScalaPy](https://scalapy.dev) also lets you call it from Scala. See the
 [ScalaPy example notebook](https://github.com/almond-sh/examples/blob/main/notebooks/scalapy.ipynb).
 
 ## Other libraries

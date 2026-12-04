@@ -862,6 +862,7 @@ object docs extends ScalaModule with AlmondRepositories {
     val latestRelease = AlmondPublishModule.latestTaggedVersion()
     val ammVer        = Deps.ammoniteReplApi.dep.versionConstraint.asString
     val ammSparkVer   = Deps.ammoniteSpark.dep.versionConstraint.asString
+    val scalapyVer    = Deps.scalapy.dep.versionConstraint.asString
     val scalaVer      = scalaVersion0
 
     val isSnapshot = ver.endsWith("SNAPSHOT")
@@ -887,6 +888,8 @@ object docs extends ScalaModule with AlmondRepositories {
       ammVer,
       "--site.AMMONITE_SPARK_VERSION",
       ammSparkVer,
+      "--site.SCALAPY_VERSION",
+      scalapyVer,
       "--site.SCALA_VERSION",
       scalaVer,
       "--site.SCALA_BINARY_VERSION",
@@ -1803,7 +1806,8 @@ object dummy extends Module {
     }
     def mvnDeps = super.mvnDeps() ++ Seq(
       Deps.almondJackson,
-      Deps.almondScalapy
+      Deps.almondScalapy,
+      Deps.scalapy
     )
   }
 }

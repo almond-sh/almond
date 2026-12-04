@@ -142,7 +142,11 @@ final class Execute(
       doPrint(_),
       // to stdout in notebooks, not to get a red background,
       // but stderr in the console, not to pollute stdout
-      doPrint(_, toClientStdout = true)
+      s =>
+        // Ammonite reports the compilation of the code of `//> using python` (see PythonHook),
+        // that users didn't write
+        if (!PythonHook.isCompilingMessage(s))
+          doPrint(s, toClientStdout = true)
     )
   }
 
@@ -384,6 +388,7 @@ final class Execute(
       launcherDirectiveGroups.flatMap(group => Seq(group.prefix, group.prefix + ".*"))
     scriptHooks.directiveHooks ++
       DirectiveKeys.outputStyle.map(_ -> OutputStyleHook) ++
+      DirectiveKeys.python.map(_ -> PythonHook) ++
       launcherKeys.map(_ -> LauncherDirectiveHook)
   }
 
@@ -408,6 +413,67 @@ final class Execute(
       prefix: String
     ): (Int, Seq[String]) =
       (0, OutputStyle.all.map(_.name).filter(_.startsWith(prefix)))
+  }
+
+  private var pythonInitCount = 0
+
+  /** Loads ScalaPy, and enables `%%python` cells (`//> using python`, or `//> using scalapy`)
+    *
+    * Adds ScalaPy to the class path (the kernel then adds almond-scalapy, see
+    * `--default-auto-dependencies`), then runs code importing `py` in the cell, and enabling
+    * `%%python` cells via `almond.scalapy.initPython`. The directive accepts the ScalaPy version as
+    * value, like `//> using scalapy 0.5.3`.
+    */
+  private object PythonHook extends DirectiveHook {
+    private val pkgName = "$python"
+    def isCompilingMessage(message: String): Boolean =
+      message.startsWith("Compiling (synthetic)/") && message.contains(s"/$pkgName/")
+
+    def handle(
+      source: CodeSource,
+      directive: UsingDirective,
+      interp: ImportHook.InterpreterInterface,
+      wrapperPath: Seq[Name]
+    ): Either[String, Seq[ImportHook.Result]] = {
+      val versions = directive.values.collect {
+        case value
+            if !value.isInstanceOf[DirectiveValue.EmptyVal] && value.stringValue.trim.nonEmpty =>
+          value.stringValue.trim
+      }
+      for {
+        version <- versions match {
+          case Seq()        => Right(almond.api.Properties.scalapyVersion)
+          case Seq(version) => Right(version)
+          case _ =>
+            Left(
+              s"Expected at most one value (the ScalaPy version) after '//> using ${directive.key}'"
+            )
+        }
+        resolved <- ImportHook.Ivy.resolve(
+          interp,
+          Seq(s"dev.scalapy::scalapy-core:$version"),
+          "dependencies"
+        )
+      } yield {
+        val (deps, files) = resolved
+        pythonInitCount += 1
+        // run like `import $exec`, so that its imports (py) are those of the cell
+        val code =
+          """import me.shadaj.scalapy.py
+            |_root_.almond.scalapy.initPython()(_root_.almond.api.JupyterAPIHolder.value)
+            |""".stripMargin
+        val codeSource = CodeSource(
+          Name(s"python$pythonInitCount"),
+          Seq(Name(pkgName)),
+          source.pkgRoot,
+          None
+        )
+        Seq(
+          ImportHook.Result.ClassPath(Some(deps), files.map(os.Path(_)), plugin = false),
+          ImportHook.Result.Source(code, codeSource, Imports(), exec = true)
+        )
+      }
+    }
   }
 
   /** Ignores the directives of the launcher (`//> using scala …`, `//> using spark.version …` for a
