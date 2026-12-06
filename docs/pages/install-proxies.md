@@ -111,7 +111,7 @@ without the mirrors, which fails when Maven Central can't be reached directly. `
 The `COURSIER_MIRRORS` environment variable can point to that file if it lives elsewhere, and
 `COURSIER_EXTRA_MIRRORS` to a second one.
 
-Mirrors can also be set in the [Scala CLI configuration file](https://get-coursier.io/docs/reference-mirrors)
+Mirrors can also be set in the [Scala CLI configuration file](https://get-coursier.io/docs/other-mirrors)
 with `cs config repositories.mirrors`. Like for proxies, the launchers then need the `cs` command
 in the `PATH` when Jupyter starts the kernel.
 
