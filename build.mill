@@ -1434,16 +1434,136 @@ object dev extends Module {
     for (sv <- ScalaVersions.binaries)
       mill.api.SystemStreams.original.out.println(sv)
   }
-  def ciScalaVersionsJson() = Task.Command {
-    // Modules are built once per binary Scala version and their tests once per full Scala
-    // version, so CI needs both to run the tests of a Scala version.
-    def entry(sv: String) = ujson.Obj(
-      "scalaVersion"       -> sv,
-      "binaryScalaVersion" -> ScalaVersions.binary(sv)
-    )
+
+  /** Computes the CI execution plan as JSON using Mill selective execution.
+    *
+    * When `.github/scripts/selective-prepare.sh` wrote selective execution metadata to
+    * `out/mill-selective-execution.json`, resolves which jobs and tasks are affected in one pass so
+    * unaffected CI jobs can be skipped without spinning up runners. When no metadata is present or
+    * it is empty (on `main`, tags, or on fallback), selects every job and task.
+    */
+  def ciPlan(evaluator: Evaluator) = Task.Command(exclusive = true) {
+    def resolveSelector(selector: String): Seq[Task.Named[?]] =
+      evaluator.resolveTasks(Seq(selector), SelectMode.Separated).get
+
+    val examplesResolved = resolveSelector("scala.examples[_].test")
+    val testResolvedBySv: Seq[(String, String, Seq[Task.Named[?]])] =
+      ScalaVersions.ci.map { sv =>
+        val binSv = ScalaVersions.binary(sv)
+        val tasks =
+          (resolveSelector(s"__[$binSv].test") ++ resolveSelector(s"__.test[$sv].testForked"))
+            .distinctBy(_.toString)
+        (sv, binSv, tasks)
+      }
+    val echoResolved        = resolveSelector("echo.test")
+    val integrationResolved = resolveSelector("scala.integration.test.testForked")
+    val proxyResolved       = resolveSelector("scala.proxy-tests.test")
+    val ossScannerResolved  = resolveSelector("oss-scanner.dockerCheck")
+    val bincompatResolved   = resolveSelector("__.mimaReportBinaryIssues")
+    val websiteResolved =
+      resolveSelector("docs.checkOptionsPage") ++ resolveSelector("docs.mdoc")
+
+    val publishLocalByBin: Seq[(Seq[Task.Named[?]], Seq[Task.Named[?]], Seq[Task.Named[?]])] =
+      ScalaVersions.binaries.map { sv =>
+        (
+          resolveSelector(s"__[$sv].compile"),
+          resolveSelector(s"__[$sv].docJar"),
+          resolveSelector(s"__[$sv].publishLocal")
+        )
+      }
+    val crossPublishLocalNames =
+      publishLocalByBin.flatMap(_._3).map(_.toString).toSet
+    val remainingPublishLocalResolved =
+      resolveSelector("__.publishLocal").filterNot(t =>
+        crossPublishLocalNames.contains(t.toString)
+      )
+
+    val allTasks: Seq[Task.Named[?]] = (
+      examplesResolved ++
+        testResolvedBySv.flatMap(_._3) ++
+        echoResolved ++
+        integrationResolved ++
+        proxyResolved ++
+        ossScannerResolved ++
+        bincompatResolved ++
+        websiteResolved ++
+        publishLocalByBin.flatMap((c, d, p) => c ++ d ++ p) ++
+        remainingPublishLocalResolved
+    ).distinctBy(_.toString)
+
+    val computed = evaluator.selective.computeMetadata(allTasks)
+    val changed =
+      try evaluator.selective.computeChangedTasks0(allTasks, computed)
+      catch {
+        case _: java.nio.file.NoSuchFileException => None
+      }
+    val affectedNames: Set[String] =
+      changed
+        .getOrElse(SelectiveExecution.ChangedTasks.all(allTasks))
+        .downstreamTasks
+        .map(_.toString)
+        .toSet
+
+    def select(tasks: Seq[Task.Named[?]]): Seq[String] =
+      tasks.map(_.toString).distinct.filter(affectedNames.contains)
+
+    def joinTasks(tasks: Seq[String]): String =
+      tasks.mkString(" + ")
+
+    val examplesTasks    = joinTasks(select(examplesResolved))
+    val echoTasks        = select(echoResolved)
+    val integrationTasks = select(integrationResolved)
+    val proxyTasks       = select(proxyResolved)
+    val ossScannerTasks  = select(ossScannerResolved)
+    val bincompatTasks   = joinTasks(select(bincompatResolved))
+    val websiteTasks     = joinTasks(select(websiteResolved))
+
+    val testMatrixEntries = Seq.newBuilder[ujson.Obj]
+    val testTasksMap      = ujson.Obj()
+    for ((sv, binSv, resolved) <- testResolvedBySv) {
+      val selected = select(resolved)
+      if (selected.nonEmpty) {
+        testTasksMap(sv) = joinTasks(selected)
+        testMatrixEntries += ujson.Obj(
+          "OS"           -> "ubuntu-latest",
+          "SCALA"        -> sv,
+          "BINARY_SCALA" -> binSv
+        )
+        if (sv == ScalaVersions.scala213) {
+          testMatrixEntries += ujson.Obj(
+            "OS"           -> "windows-latest",
+            "SCALA"        -> sv,
+            "BINARY_SCALA" -> binSv
+          )
+          testMatrixEntries += ujson.Obj(
+            "OS"           -> "macos-15",
+            "SCALA"        -> sv,
+            "BINARY_SCALA" -> binSv
+          )
+        }
+      }
+    }
+    val testMatrix = testMatrixEntries.result()
+
+    val publishLocalSteps: Seq[String] = (
+      publishLocalByBin.flatMap { (compile, docJar, publishLocal) =>
+        Seq(select(compile), select(docJar), select(publishLocal))
+      } :+ select(remainingPublishLocalResolved)
+    ).filter(_.nonEmpty).map(joinTasks)
+
     val json = ujson.Obj(
-      "all"      -> ujson.Arr(ScalaVersions.ci.map(entry)*),
-      "scala213" -> entry(ScalaVersions.scala213)
+      "examplesTasks"       -> examplesTasks,
+      "runTest"             -> testMatrix.nonEmpty,
+      "testMatrix"          -> ujson.Arr(testMatrix*),
+      "testTasks"           -> testTasksMap,
+      "runEcho"             -> echoTasks.nonEmpty,
+      "runIntegrationTests" -> integrationTasks.nonEmpty,
+      "runProxyTests"       -> proxyTasks.nonEmpty,
+      "runOssScanner"       -> ossScannerTasks.nonEmpty,
+      "bincompatTasks"      -> bincompatTasks,
+      "websiteTasks"        -> websiteTasks,
+      "runPublishLocal"     -> publishLocalSteps.nonEmpty,
+      "publishLocalSteps"   -> ujson.Arr(publishLocalSteps.map(ujson.Str(_))*)
     )
     mill.api.SystemStreams.original.out.println(json.render())
   }
