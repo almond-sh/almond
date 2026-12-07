@@ -256,10 +256,13 @@ jobs:
         job: ${{ runner.os }}
         ignoreMatrix: true
         cacheMode: read
-    # The option lists of the options page are generated from the sources of the options
-    - run: ./mill docs.checkOptionsPage
+    # Only run the docs checks affected by the changes of pull requests (runs everything elsewhere)
+    - run: .github/scripts/selective-prepare.sh
       shell: bash
-    - run: ./mill docs.generate
+    # The option lists of the options page are generated from the sources of the options
+    - run: ./mill -i selective.run docs.checkOptionsPage
+      shell: bash
+    - run: ./mill -i selective.run docs.mdoc
       shell: bash
 
   format:
@@ -270,11 +273,23 @@ jobs:
       with:
         fetch-depth: 0
         submodules: true
+    - id: changes
+      run: |
+        if [ "${GITHUB_EVENT_NAME:-}" != "pull_request" ] || ! git rev-parse -q --verify "HEAD^2" > /dev/null; then
+          echo "run=true" >> "$GITHUB_OUTPUT"
+        elif git diff --name-only HEAD^1 HEAD | grep -qE '(^|/)\.scalafmt\.conf$|\.(scala|sbt|sc|mill)$'; then
+          echo "run=true" >> "$GITHUB_OUTPUT"
+        else
+          echo "No Scala/Mill files or .scalafmt.conf changed, skipping scalafmt"
+        fi
+      shell: bash
     - uses: coursier/setup-action@v3.1
+      if: steps.changes.outputs.run == 'true'
       with:
         jvm: 21
         apps: scalafmt
-    - run: scalafmt --check
+    - if: steps.changes.outputs.run == 'true'
+      run: scalafmt --check
 
   publishLocal:
     runs-on: ubuntu-latest

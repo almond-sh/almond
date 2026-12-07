@@ -1013,12 +1013,14 @@ object docs extends ScalaModule with AlmondRepositories {
     def zincIncrementalCompilation = false
   }
 
-  private def optionsPage = BuildCtx.workspaceRoot / "docs" / "pages" / "install-options.md"
+  /** The options page, checked by [[checkOptionsPage]] */
+  def optionsPage = Task.Source(BuildCtx.workspaceRoot / "docs" / "pages" / "install-options.md")
 
   private def runOptionsPage = Task.Anon {
-    val runner0 = `options-page`.runner()
+    val runner0      = `options-page`.runner()
+    val optionsPage0 = optionsPage().path
     (args: Seq[String]) =>
-      try runner0.run(args = args :+ optionsPage.toString)
+      try runner0.run(args = args :+ optionsPage0.toString)
       catch {
         // the generator already printed why it failed
         case _: RuntimeException =>
