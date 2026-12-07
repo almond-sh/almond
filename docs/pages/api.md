@@ -3,6 +3,8 @@ title: Intro
 hide_title: true
 ---
 
+check
+
 # API
 
 The API of Almond is two-fold:
