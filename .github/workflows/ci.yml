@@ -179,7 +179,10 @@ jobs:
         job: ${{ runner.os }}
         ignoreMatrix: true
         cacheMode: read
-    - run: ./mill -i scala.proxy-tests.test
+    # Only run the tests affected by the changes of pull requests (runs everything elsewhere)
+    - run: .github/scripts/selective-prepare.sh
+      shell: bash
+    - run: ./mill -i selective.run scala.proxy-tests.test
       shell: bash
 
   oss-scanner:
@@ -287,15 +290,20 @@ jobs:
         ignoreMatrix: true
         # This job compiles every module, for all the Scala versions we publish for
         cacheMode: ${{ github.ref == 'refs/heads/main' && 'write' || 'read' }}
+    # Only build and publish the modules affected by the changes of pull requests (runs everything
+    # elsewhere, including on main where this job writes the Linux cache). Run before touching
+    # .mill-jvm-opts so selective-prepare.sh sees a clean working tree.
+    - run: .github/scripts/selective-prepare.sh
+      shell: bash
     - run: |
         mv .mill-jvm-opts .mill-jvm-opts.bak
         echo "-Xmx2g" > .mill-jvm-opts
         cat .mill-jvm-opts.bak | grep -v Xmx >> .mill-jvm-opts
         # sometimes running into memory issues when attempting __.publishLocal upfront
         for SV in $(./mill -i dev.binaryScalaVersions); do
-          ./mill -i '__['"$SV"'].compile'
-          ./mill -i '__['"$SV"'].docJar'
-          ./mill -i '__['"$SV"'].publishLocal'
+          ./mill -i selective.run '__['"$SV"'].compile'
+          ./mill -i selective.run '__['"$SV"'].docJar'
+          ./mill -i selective.run '__['"$SV"'].publishLocal'
         done
-        ./mill -i __.publishLocal
+        ./mill -i selective.run __.publishLocal
       shell: bash
