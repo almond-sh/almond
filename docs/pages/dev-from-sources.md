@@ -340,7 +340,14 @@ $ ./mill selective.run '__[2.13.3].test'
 $ ./mill selective.run '__.test[2.13.18].testForked'
 ```
 Use `selective.resolve` rather than `selective.run` to only print the tasks that would be run.
-This is what CI does on pull requests.
+
+On pull requests, CI does the same, once, in its `plan` job: after running
+`selective-prepare.sh`, it runs
+```text
+$ ./mill -i --ticker false dev.ciPlan
+```
+which prints, as JSON, the affected tasks of each CI job. Jobs with no affected tasks are
+skipped, and the others only run the affected tasks.
 
 ### Compile specific modules
 ```text

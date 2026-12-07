@@ -19,11 +19,26 @@ concurrency:
 # and fetch what they lack on their own. Besides the coursier cache, coursier/cache-action handles
 # the Mill one, which has the Mill distributions the ./mill launcher downloads.
 jobs:
-  scala-versions:
+  plan:
+    # Computes the selective execution plan once for pull requests (and selects everything on main,
+    # tags, or on fallback) so unaffected jobs don't spin up runners and running jobs don't repeat
+    # selective-prepare.sh.
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     outputs:
-      json: ${{ steps.versions.outputs.json }}
+      examples-tasks: ${{ steps.plan.outputs.examples-tasks }}
+      run-test: ${{ steps.plan.outputs.run-test }}
+      test-matrix: ${{ steps.plan.outputs.test-matrix }}
+      test-tasks: ${{ steps.plan.outputs.test-tasks }}
+      run-echo: ${{ steps.plan.outputs.run-echo }}
+      run-integration-tests: ${{ steps.plan.outputs.run-integration-tests }}
+      run-proxy-tests: ${{ steps.plan.outputs.run-proxy-tests }}
+      run-oss-scanner: ${{ steps.plan.outputs.run-oss-scanner }}
+      bincompat-tasks: ${{ steps.plan.outputs.bincompat-tasks }}
+      website-tasks: ${{ steps.plan.outputs.website-tasks }}
+      run-format: ${{ steps.plan.outputs.run-format }}
+      run-publish-local: ${{ steps.plan.outputs.run-publish-local }}
+      publish-local-steps: ${{ steps.plan.outputs.publish-local-steps }}
     steps:
     - uses: actions/checkout@v7
       with:
@@ -34,10 +49,43 @@ jobs:
         job: ${{ runner.os }}
         ignoreMatrix: true
         cacheMode: read
-    - id: versions
-      run: echo "json=$(./mill -i dev.ciScalaVersionsJson)" >> "$GITHUB_OUTPUT"
+    - run: .github/scripts/selective-prepare.sh
+      shell: bash
+    - id: plan
+      run: |
+        plan_json="$(./mill -i --ticker false dev.ciPlan)"
+        echo "CI plan:"
+        echo "$plan_json" | jq .
+
+        if [ "${GITHUB_EVENT_NAME:-}" != "pull_request" ] || ! git rev-parse -q --verify "HEAD^2" > /dev/null; then
+          run_format=true
+        elif git diff --name-only HEAD^1 HEAD | grep -qE '(^|/)\.scalafmt\.conf$|\.(scala|sbt|sc|mill)$'; then
+          run_format=true
+        else
+          run_format=false
+        fi
+        echo "runFormat: $run_format"
+
+        {
+          echo "examples-tasks=$(echo "$plan_json" | jq -r '.examplesTasks')"
+          echo "run-test=$(echo "$plan_json" | jq -r '.runTest')"
+          echo "test-matrix=$(echo "$plan_json" | jq -c '.testMatrix')"
+          echo "test-tasks=$(echo "$plan_json" | jq -c '.testTasks')"
+          echo "run-echo=$(echo "$plan_json" | jq -r '.runEcho')"
+          echo "run-integration-tests=$(echo "$plan_json" | jq -r '.runIntegrationTests')"
+          echo "run-proxy-tests=$(echo "$plan_json" | jq -r '.runProxyTests')"
+          echo "run-oss-scanner=$(echo "$plan_json" | jq -r '.runOssScanner')"
+          echo "bincompat-tasks=$(echo "$plan_json" | jq -r '.bincompatTasks')"
+          echo "website-tasks=$(echo "$plan_json" | jq -r '.websiteTasks')"
+          echo "run-format=$run_format"
+          echo "run-publish-local=$(echo "$plan_json" | jq -r '.runPublishLocal')"
+          echo "publish-local-steps=$(echo "$plan_json" | jq -c '.publishLocalSteps')"
+        } >> "$GITHUB_OUTPUT"
+      shell: bash
 
   examples:
+    needs: plan
+    if: needs.plan.outputs.examples-tasks != ''
     runs-on: ${{ matrix.OS }}
     timeout-minutes: 30
     strategy:
@@ -54,27 +102,24 @@ jobs:
         job: ${{ runner.os }}
         ignoreMatrix: true
         cacheMode: read
-    # Only run the tests affected by the changes of pull requests (runs everything elsewhere)
-    - run: .github/scripts/selective-prepare.sh
+    # Runs the affected example notebooks with the Scala versions of ScalaVersions.examples
+    - run: |
+        read -ra ARGS <<< "$TASKS"
+        ${{ runner.os == 'Windows' && './mill.bat' || './mill' }} -i "${ARGS[@]}"
       shell: bash
-    # Runs the example notebooks with each of the Scala versions of ScalaVersions.examples
-    - run: ./mill -i selective.run 'scala.examples[_].test'
+      env:
+        TASKS: ${{ needs.plan.outputs.examples-tasks }}
 
   test:
-    needs: scala-versions
+    needs: plan
+    if: needs.plan.outputs.run-test == 'true'
     runs-on: ${{ matrix.OS }}
     # Usually takes a few minutes, fail fast rather than waiting for GitHub's 6h default on a hang
     timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        OS: [ubuntu-latest]
-        SCALA: ${{ fromJSON(needs.scala-versions.outputs.json).all }}
-        include:
-          - OS: windows-latest
-            SCALA: ${{ fromJSON(needs.scala-versions.outputs.json).scala213 }}
-          - OS: macos-15
-            SCALA: ${{ fromJSON(needs.scala-versions.outputs.json).scala213 }}
+        include: ${{ fromJSON(needs.plan.outputs.test-matrix) }}
     steps:
     - uses: actions/checkout@v7
       with:
@@ -85,32 +130,18 @@ jobs:
         job: ${{ runner.os }}
         ignoreMatrix: true
         cacheMode: read
-    # Only run the tests affected by the changes of pull requests (runs everything elsewhere)
-    - run: .github/scripts/selective-prepare.sh
-      shell: bash
-    # Modules are built once per binary Scala version, and their tests once per full Scala
-    # version - the former selector runs the tests of the modules that have no full Scala
-    # version cross, the latter the tests of those that do. The latter names the test task
-    # explicitly, so that modules that merely happen to be named "test" are left out.
     - run: |
-        ./mill -i selective.run "__[$BINARY_SCALA].test"
-        ./mill -i selective.run "__.test[$SCALA].testForked"
+        read -ra ARGS <<< "$TASKS"
+        ${{ runner.os == 'Windows' && './mill.bat' || './mill' }} -i "${ARGS[@]}"
       shell: bash
-      if: runner.os != 'Windows'
       env:
-        SCALA: ${{ matrix.SCALA.scalaVersion }}
-        BINARY_SCALA: ${{ matrix.SCALA.binaryScalaVersion }}
-    - run: |
-        ./mill -i selective.run __[%BINARY_SCALA%].test
-        ./mill -i selective.run __.test[%SCALA%].testForked
-      if: runner.os == 'Windows'
-      env:
-        SCALA: ${{ matrix.SCALA.scalaVersion }}
-        BINARY_SCALA: ${{ matrix.SCALA.binaryScalaVersion }}
+        TASKS: ${{ fromJSON(needs.plan.outputs.test-tasks)[matrix.SCALA] }}
 
   echo:
     # The echo demo kernel is built for Scala 3 only, so the cross-version test job above
     # doesn't pick its tests up.
+    needs: plan
+    if: needs.plan.outputs.run-echo == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -123,13 +154,12 @@ jobs:
         job: ${{ runner.os }}
         ignoreMatrix: true
         cacheMode: read
-    # Only run the tests affected by the changes of pull requests (runs everything elsewhere)
-    - run: .github/scripts/selective-prepare.sh
-      shell: bash
-    - run: ./mill -i selective.run echo.test
+    - run: ./mill -i echo.test
       shell: bash
 
   integration-tests:
+    needs: plan
+    if: needs.plan.outputs.run-integration-tests == 'true'
     runs-on: ${{ matrix.OS }}
     # Room for the retry below to run the suite a second time on a transient infrastructure flake.
     timeout-minutes: 150
@@ -152,9 +182,6 @@ jobs:
         # Except on Windows, group 213 runs KernelTestsTwoStepStartup, whose kernels switch to every
         # Scala version we test. On macOS and Windows, this saves the cache of all the jobs there.
         cacheMode: ${{ github.ref == 'refs/heads/main' && matrix.GROUP == '213' && 'write' || 'read' }}
-    # Only run the tests affected by the changes of pull requests (runs everything elsewhere)
-    - run: .github/scripts/selective-prepare.sh
-      shell: bash
     # Retry the whole suite once as a backstop: the integration tests occasionally hit transient
     # infrastructure issues (overloaded runner, ZeroMQ connection timeouts) that the in-test retries
     # don't fully absorb. This is a coarse safety net - the per-test retries and the ZeroMQ cleanup
@@ -172,6 +199,8 @@ jobs:
     # Docker-based tests: the kernels are installed and run from containers that can't reach Maven
     # Central, only an authenticated proxy or a repository mirror (see docs/pages/install-proxies.md).
     # Docker only being around on the Linux runners, these run on Linux only.
+    needs: plan
+    if: needs.plan.outputs.run-proxy-tests == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
@@ -192,6 +221,8 @@ jobs:
     # .oss-scanner/Dockerfile, and checks that tests run in it without network access. On pull
     # requests, only when that Dockerfile, the selectors of the commands it runs (like when the
     # Scala versions are updated), or the code of the check itself change.
+    needs: plan
+    if: needs.plan.outputs.run-oss-scanner == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -204,29 +235,19 @@ jobs:
         job: ${{ runner.os }}
         ignoreMatrix: true
         cacheMode: read
-    - run: .github/scripts/selective-prepare.sh
-      shell: bash
-    - id: selective
-      run: |
-        tasks="$(./mill -i --ticker false selective.resolve oss-scanner.dockerCheck)"
-        echo "Selected tasks: ${tasks:-none}"
-        if [ -n "$tasks" ]; then
-          echo "run=true" >> "$GITHUB_OUTPUT"
-        fi
-      shell: bash
     # The image holds the dependencies of several Scala versions, and the compiled modules and
     # tests for them
     - name: Free disk space
-      if: steps.selective.outputs.run == 'true'
       run: |
         sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
         df -h /
       shell: bash
-    - if: steps.selective.outputs.run == 'true'
-      run: ./mill -i oss-scanner.dockerCheck
+    - run: ./mill -i oss-scanner.dockerCheck
       shell: bash
 
   bincompat:
+    needs: plan
+    if: needs.plan.outputs.bincompat-tasks != ''
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -239,13 +260,16 @@ jobs:
         job: ${{ runner.os }}
         ignoreMatrix: true
         cacheMode: read
-    # Only check the modules affected by the changes of pull requests (checks everything elsewhere)
-    - run: .github/scripts/selective-prepare.sh
+    - run: |
+        read -ra ARGS <<< "$TASKS"
+        ./mill -i "${ARGS[@]}"
       shell: bash
-    - run: ./mill selective.run __.mimaReportBinaryIssues
-      shell: bash
+      env:
+        TASKS: ${{ needs.plan.outputs.bincompat-tasks }}
 
   website:
+    needs: plan
+    if: needs.plan.outputs.website-tasks != ''
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -258,13 +282,17 @@ jobs:
         job: ${{ runner.os }}
         ignoreMatrix: true
         cacheMode: read
-    # The option lists of the options page are generated from the sources of the options
-    - run: ./mill docs.checkOptionsPage
+    # Runs docs.checkOptionsPage and/or docs.mdoc depending on what changed
+    - run: |
+        read -ra ARGS <<< "$TASKS"
+        ./mill -i "${ARGS[@]}"
       shell: bash
-    - run: ./mill docs.generate
-      shell: bash
+      env:
+        TASKS: ${{ needs.plan.outputs.website-tasks }}
 
   format:
+    needs: plan
+    if: needs.plan.outputs.run-format == 'true'
     timeout-minutes: 15
     runs-on: ubuntu-latest
     steps:
@@ -279,6 +307,8 @@ jobs:
     - run: scalafmt --check
 
   publishLocal:
+    needs: plan
+    if: needs.plan.outputs.run-publish-local == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -297,10 +327,10 @@ jobs:
         echo "-Xmx2g" > .mill-jvm-opts
         cat .mill-jvm-opts.bak | grep -v Xmx >> .mill-jvm-opts
         # sometimes running into memory issues when attempting __.publishLocal upfront
-        for SV in $(./mill -i dev.binaryScalaVersions); do
-          ./mill -i '__['"$SV"'].compile'
-          ./mill -i '__['"$SV"'].docJar'
-          ./mill -i '__['"$SV"'].publishLocal'
-        done
-        ./mill -i __.publishLocal
+        while IFS= read -r step; do
+          read -ra ARGS <<< "$step"
+          ./mill -i "${ARGS[@]}"
+        done < <(jq -r '.[]' <<< "$STEPS")
       shell: bash
+      env:
+        STEPS: ${{ needs.plan.outputs.publish-local-steps }}
