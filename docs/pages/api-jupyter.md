@@ -280,11 +280,11 @@ def sc = spark.sparkContext
 // Add new hook with name "CancelAllSparkJobs"
 kernel.addPostInterruptHook(
   "CancelAllSparkJobs",
-  _ => sc.cancelAllJobs()
+  () => sc.cancelAllJobs()
 )
 
 // Return a list with all registered hooks
-kernel.postInterruptHooks
+kernel.postInterruptHooks()
 
 // Remove hook by name
 kernel.removePostInterruptHook("CancelAllSparkJobs")
@@ -294,6 +294,12 @@ kernel.runPostInterruptHooks()
 ```
 Since Scala anonymous functions don't print well after being compiled to bytecode
 each hook is registered with a name.
+
+These hooks are the same as those of the Ammonite API (`interp.addPostInterruptHook`,
+`interp.removePostInterruptHook`, `interp.postInterruptHooks()`), that libraries can rely on
+to work both in Almond and in the Ammonite REPL, where hooks run upon Ctrl-C. Hooks run in
+the order they were added, and an exception thrown by one of them doesn't prevent the next
+ones from running.
 
 
 ### Hooks

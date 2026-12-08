@@ -19,7 +19,6 @@ import scala.collection.mutable
 import scala.concurrent.Await
 import scala.concurrent.duration.Duration
 import scala.reflect.ClassTag
-import scala.util.control.NonFatal
 
 /** Actual [[almond.api.JupyterApi]] instance */
 final class JupyterApiImpl(
@@ -141,31 +140,29 @@ final class JupyterApiImpl(
   def removeInspectionHook(hook: JupyterApi.InspectionHook): Boolean =
     inspectionHooks0.remove(hook)
 
-  // accessed from cells, and from the thread handling interrupts (runPostInterruptHooks)
-  private val postInterruptHooks0 = new mutable.ListBuffer[(String, Any => Any)]
-  def addPostInterruptHook(name: String, hook: Any => Any): Boolean =
-    postInterruptHooks0.synchronized {
-      !postInterruptHooks0.map(_._1).contains(name) && {
-        postInterruptHooks0.append((name, hook))
-        true
-      }
+  // Post-interrupt hooks are those of the Ammonite interpreter (interp.addPostInterruptHook,
+  // …), so that hooks added via either API are the same. AmmInterpreter sets this right after
+  // creating the Ammonite interpreter, before running the predefs, and before any cell can run.
+  @volatile private var ammInterpOpt0 = Option.empty[ammonite.interp.Interpreter]
+  private[almond] def setAmmInterp(interp: ammonite.interp.Interpreter): Unit = {
+    ammInterpOpt0 = Some(interp)
+  }
+  private def ammInterp: ammonite.interp.Interpreter =
+    ammInterpOpt0.getOrElse {
+      throw new IllegalStateException("Ammonite interpreter not initialized yet")
     }
+
+  def addPostInterruptHook(name: String, hook: () => Unit): Boolean =
+    ammInterp.addPostInterruptHook(name, hook)
   def removePostInterruptHook(name: String): Boolean =
-    postInterruptHooks0.synchronized {
-      val idx = postInterruptHooks0.map(_._1).indexOf(name)
-      idx >= 0 && {
-        postInterruptHooks0.remove(idx)
-        true
-      }
-    }
-  def postInterruptHooks(): Seq[(String, Any => Any)] =
-    postInterruptHooks0.synchronized(postInterruptHooks0.toList)
+    ammInterp.removePostInterruptHook(name)
+  def postInterruptHooks(): Seq[(String, () => Unit)] =
+    ammInterpOpt0.fold(Seq.empty[(String, () => Unit)])(_.postInterruptHooks())
   def runPostInterruptHooks(): Unit =
-    try Function.chain(postInterruptHooks().map(_._2)).apply(())
-    catch {
-      case NonFatal(e) =>
-        log.warn("Caught exception while running post-interrupt hooks", e)
-    }
+    for (interp <- ammInterpOpt0)
+      interp.runPostInterruptHooks { e =>
+        log.warn("Caught exception while running post-interrupt hook", e)
+      }
 
   private val exceptionHandlers0 = new mutable.ListBuffer[JupyterApi.ExceptionHandler]
   def addExceptionHandler(handler: JupyterApi.ExceptionHandler): Boolean =

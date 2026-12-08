@@ -68,7 +68,12 @@ trait Api extends Cross.Module[String] with AlmondModule with AlmondMima
     ProblemFilter.exclude[ReversedMissingMethodProblem](
       "almond.interpreter.api.OutputHandler.*"
     ),
-    ProblemFilter.exclude[ReversedMissingMethodProblem]("almond.api.JupyterApi.*")
+    ProblemFilter.exclude[ReversedMissingMethodProblem]("almond.api.JupyterApi.*"),
+    // post-interrupt hooks are () => Unit since they're those of Ammonite, rather than chained
+    // Any => Any - meant to be called from notebooks or predefs, compiled against the current API
+    ProblemFilter.exclude[IncompatibleMethTypeProblem](
+      "almond.api.JupyterApi.addPostInterruptHook"
+    )
   )
 
   // Our classes used to be published as two modules, interpreter-api and jupyter-api,

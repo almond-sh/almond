@@ -143,6 +143,9 @@ abstract class JupyterApi { api =>
 
   /** Add a hook to be run right after a cell is interrupted
     *
+    * These hooks are those of the Ammonite interpreter (`interp.addPostInterruptHook`, …): hooks
+    * added via either API are run, listed, and can be removed, via both.
+    *
     * @param name
     *   name to identify the hook (see `removePostInterruptHook`)
     * @param hook
@@ -150,7 +153,7 @@ abstract class JupyterApi { api =>
     * @return
     *   true if the hook was freshly added, false it was already added before this call
     */
-  def addPostInterruptHook(name: String, hook: Any => Any): Boolean
+  def addPostInterruptHook(name: String, hook: () => Unit): Boolean
 
   /** Remove a hook to be run right after a cell is interrupted
     *
@@ -162,7 +165,7 @@ abstract class JupyterApi { api =>
   def removePostInterruptHook(name: String): Boolean
 
   /** List of hooks to be run right after a cell is interrupted */
-  def postInterruptHooks(): Seq[(String, Any => Any)]
+  def postInterruptHooks(): Seq[(String, () => Unit)]
 
   /** Runs hooks meant to be run right after a cell is interrupted */
   def runPostInterruptHooks(): Unit

@@ -265,9 +265,9 @@ final class Execute(
     * received while we handle the outputs of a cell only get logged, rather than going to the
     * handler that was there before.
     */
-  private def withSigIntHandler[T](jupyterApi: JupyterApi)(t: => T): T =
+  private def withSigIntHandler[T](ammInterp: ammonite.interp.Interpreter)(t: => T): T =
     SigInt.scoped { () =>
-      interruptCurrentThread(jupyterApi, "Received SIGINT", fromSignal = true)
+      interruptCurrentThread(Some(ammInterp), "Received SIGINT", fromSignal = true)
     } {
       t
     }
@@ -294,13 +294,13 @@ final class Execute(
       }
   }
 
-  private def interruptible[T](jupyterApi: JupyterApi)(t: => T): T =
-    withSigIntHandler(jupyterApi) {
+  private def interruptible[T](ammInterp: ammonite.interp.Interpreter)(t: => T): T =
+    withSigIntHandler(ammInterp) {
       interruptibleSection(t)
     }
 
   private def interruptCurrentThread(
-    jupyterApi: JupyterApi,
+    ammInterpOpt: Option[ammonite.interp.Interpreter],
     reason: String,
     fromSignal: Boolean
   ): Unit = {
@@ -322,13 +322,23 @@ final class Execute(
     }
 
     if (interrupted)
-      jupyterApi.runPostInterruptHooks()
+      // Hooks added via kernel.addPostInterruptHook are Ammonite ones too (see JupyterApiImpl)
+      for (ammInterp <- ammInterpOpt)
+        ammInterp.runPostInterruptHooks { e =>
+          log.warn("Caught exception while running post-interrupt hook", e)
+        }
     else
       log.warn(s"$reason, but no execution is running")
   }
 
-  def interrupt(jupyterApi: JupyterApi): Unit =
-    interruptCurrentThread(jupyterApi, "Interrupt asked", fromSignal = false)
+  /** Interrupts the cell being run, if any
+    *
+    * @param ammInterpOpt
+    *   the Ammonite interpreter, if it was initialized, whose post-interrupt hooks are run if a
+    *   cell was interrupted
+    */
+  def interrupt(ammInterpOpt: Option[ammonite.interp.Interpreter]): Unit =
+    interruptCurrentThread(ammInterpOpt, "Interrupt asked", fromSignal = false)
 
   private var lastExceptionOpt0 = Option.empty[Throwable]
 
@@ -556,7 +566,7 @@ final class Execute(
         val count = standaloneSourceCount
         standaloneSourceCount = standaloneSourceCount + 1
         for {
-          output <- interruptible(jupyterApi) {
+          output <- interruptible(ammInterp) {
             capturingOutput {
               Res(
                 ammInterp.compilerManager.compileClass(
@@ -593,7 +603,7 @@ final class Execute(
               Res.Failure(err)
           }
           _ = log.debug(s"splitted '$code0'")
-          ev <- withSigIntHandler(jupyterApi) {
+          ev <- withSigIntHandler(ammInterp) {
             withInputManager(inputManager, done = false) {
               withClientStdin {
                 capturingOutput {
@@ -748,7 +758,7 @@ final class Execute(
       if (executeHooks.isEmpty) Success(Right(code))
       else
         withOutputHandler(outputHandler) {
-          interruptible(jupyterApi) {
+          interruptible(ammInterp) {
             withInputManager(inputManager, done = false) {
               withClientStdin {
                 capturingOutput {
@@ -860,7 +870,7 @@ final class Execute(
       }
       else {
         val maybeRes = withOutputHandler(outputHandler) {
-          interruptible(jupyterApi) {
+          interruptible(ammInterp) {
             withInputManager(inputManager, done = true) {
               withClientStdin {
                 capturingOutput {
