@@ -16,6 +16,8 @@ set -eu
 #     the build command.
 
 DOCKER_REPO=almondsh/almond
+# Snapshots go to a repository of their own, so that they don't show up among the tags of releases
+SNAPSHOT_DOCKER_REPO=almondsh/almond-snapshot
 
 [[ $# -eq 2 ]] || { echo "Usage: $0 build|merge <dir>" ; exit 1; }
 MODE="$1"
@@ -26,6 +28,7 @@ echo "$DOCKER_PASSWORD" | docker login -u "$DOCKER_USERNAME" --password-stdin
 
 # Builds an image for DOCKER_PLATFORM, pushes it by digest, and writes its digest and tags
 # under DIR/<first tag, sanitized>/
+# The image is pushed to the repository of the first tag.
 # The image is built from DOCKERFILE (docker/Dockerfile by default), with the root of the
 # repository as build context.
 # Usage: [DOCKERFILE=docker/<name>.Dockerfile] build_image <scala versions> <tag>... [-- <extra docker buildx build args>...]
@@ -38,6 +41,7 @@ build_image() {
     shift
   done
   [[ $# -gt 0 ]] && shift
+  local repo="${tags[0]%:*}"
   local image_dir="$DIR/$(echo "${tags[0]}" | tr ':/' '__')"
   local platform_id="$(echo "$DOCKER_PLATFORM" | tr '/' '-')"
   mkdir -p "$image_dir"
@@ -48,7 +52,7 @@ build_image() {
     --build-arg SCALA_VERSIONS="$scala_versions" \
     -f "${DOCKERFILE:-docker/Dockerfile}" \
     "$@" \
-    --output "type=image,name=${DOCKER_REPO},push-by-digest=true,name-canonical=true,push=true" \
+    --output "type=image,name=${repo},push-by-digest=true,name-canonical=true,push=true" \
     --metadata-file "$image_dir/metadata-$platform_id.json" \
     .
   jq -r '."containerimage.digest"' "$image_dir/metadata-$platform_id.json" > "$image_dir/digest-$platform_id"
@@ -67,14 +71,11 @@ build() {
 
   if [[ ${TAG} != v* ]]; then
     echo "Not on a git tag, creating snapshot image"
-    ALMOND_VERSION="$(./mill show 'scala.scala-kernel['"$SCALA213_VERSION"'].publishVersion' | jq -r .)"
-    IMAGE_NAME=${DOCKER_REPO}:snapshot
-    ./mill '__['"$SCALA3_VERSION"'].publishLocal'
-    ./mill '__['"$SCALA213_VERSION"'].publishLocal'
-    ./mill '__['"$SCALA212_VERSION"'].publishLocal'
-    cp -r $HOME/.ivy2/local/ ivy-local/
-    build_image "$SCALA3_VERSION $SCALA213_VERSION $SCALA212_VERSION" ${IMAGE_NAME} \
-      -- --build-arg LOCAL_IVY=yes
+    # The kernels are installed from the snapshots the release job just pushed to the Sonatype
+    # Central snapshots repository (see install-kernels.sh), so nothing needs to be built here
+    ALMOND_VERSION="$(./mill --ticker false show 'scala.scala-kernel[2.13].publishVersion' | jq -r .)"
+    [[ ${ALMOND_VERSION} == *-SNAPSHOT ]] || { echo "Expected a snapshot version, got ${ALMOND_VERSION}" ; exit 1; }
+    build_image "$SCALA3_VERSION $SCALA213_VERSION $SCALA212_VERSION" ${SNAPSHOT_DOCKER_REPO}:latest
   else
     ALMOND_VERSION="$(git describe --tags --abbrev=0 --match 'v*' | sed 's/^v//')"
     echo "Creating release images for almond ${ALMOND_VERSION}"
@@ -99,11 +100,13 @@ merge_image() {
   local image_dir="$1"
   local args=()
   local tag digest_file
+  local repo="$(head -n 1 "$image_dir/tags")"
+  repo="${repo%:*}"
   while read -r tag; do
     args+=(-t "$tag")
   done < "$image_dir/tags"
   for digest_file in "$image_dir"/digest-*; do
-    args+=("${DOCKER_REPO}@$(cat "$digest_file")")
+    args+=("${repo}@$(cat "$digest_file")")
   done
   echo "Creating ${args[*]}"
   docker buildx imagetools create "${args[@]}"

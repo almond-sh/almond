@@ -136,7 +136,7 @@ function HomeSplash() {
         <div className={styles.buttons}>
           <Link
             className="button button--primary button--lg"
-            href="https://mybinder.org/v2/gh/almond-sh/examples/main?urlpath=lab%2Ftree%2Fnotebooks%2Findex.ipynb">
+            href="https://mybinder.org/v2/gh/almond-sh/examples/main?urlpath=lab%2Ftree%2Findex.ipynb">
             Try it online
           </Link>
           <Link className="button button--primary button--lg" to="/docs/try-docker">

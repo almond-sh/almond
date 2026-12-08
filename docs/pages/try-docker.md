@@ -25,6 +25,13 @@ while the `@LATEST_RELEASE@-scala-…` ones only have a kernel for the Scala ver
 See [here](install-versions.md) for the compatible Almond versions / Scala
 versions.
 
+Snapshot images, with kernels for Scala 3, Scala 2.13 and Scala 2.12 built from the latest
+commit of the `main` branch of Almond, are published on
+[dockerhub](https://hub.docker.com/r/almondsh/almond-snapshot) after each push to it:
+```
+$ docker run -it --rm -p 8888:8888 almondsh/almond-snapshot
+```
+
 The images are based on the `base-notebook` image of the
 [Jupyter Docker Stacks](https://jupyter-docker-stacks.readthedocs.io), and run Jupyter as the
 `jovyan` user, from `/home/jovyan`. To work on notebooks of your machine, mount their directory
