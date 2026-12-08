@@ -251,6 +251,29 @@ object Tests {
 
     runner.withSession() { implicit session =>
       execute(
+        "object Hook { @volatile var ran = false; @volatile var ammRan = false }",
+        "defined object Hook"
+      )
+      // post-interrupt hooks can be added via the Almond API and via the Ammonite one
+      execute(
+        """val added = kernel.addPostInterruptHook("test", () => Hook.ran = true)""",
+        "added: Boolean = true"
+      )
+      execute(
+        """val ammAdded = interp.addPostInterruptHook("amm-test", () => Hook.ammRan = true)""",
+        "ammAdded: Boolean = true"
+      )
+      // both APIs share the same hooks
+      execute(
+        "val sameHooks = kernel.postInterruptHooks() == interp.postInterruptHooks()",
+        "sameHooks: Boolean = true"
+      )
+      execute(
+        "val hookNames = interp.postInterruptHooks().map(_._1)",
+        """hookNames: Seq[String] = List("test", "amm-test")"""
+      )
+
+      execute(
         "val n = scala.io.StdIn.readInt()",
         ignoreStreams = true,
         expectError = true,
@@ -261,6 +284,11 @@ object Tests {
       execute(
         """val s = "ok done"""",
         """s: String = "ok done""""
+      )
+
+      execute(
+        "val hooksRan = (Hook.ran, Hook.ammRan)",
+        "hooksRan: (Boolean, Boolean) = (true, true)"
       )
     }
   }
@@ -295,12 +323,16 @@ object Tests {
   def interruptViaSignal()(implicit sessionId: SessionId, runner: Runner): Unit =
     runner.withSession() { implicit session =>
       execute(
-        "object Hook { @volatile var ran = false }",
+        "object Hook { @volatile var ran = false; @volatile var ammRan = false }",
         "defined object Hook"
       )
       execute(
-        """val added = kernel.addPostInterruptHook("test", _ => Hook.ran = true)""",
+        """val added = kernel.addPostInterruptHook("test", () => Hook.ran = true)""",
         "added: Boolean = true"
+      )
+      execute(
+        """val ammAdded = interp.addPostInterruptHook("amm-test", () => Hook.ammRan = true)""",
+        "ammAdded: Boolean = true"
       )
 
       // SIGINT while no cell is running shouldn't kill the kernel (JVMs exit upon SIGINT by
@@ -325,7 +357,10 @@ object Tests {
         handler = sendSignal.orElse(ignoreInterruptReplies)
       )
 
-      execute("val hookRan = Hook.ran", "hookRan: Boolean = true")
+      execute(
+        "val hooksRan = (Hook.ran, Hook.ammRan)",
+        "hooksRan: (Boolean, Boolean) = (true, true)"
+      )
     }
 
   /** Interrupts a cell running code that doesn't check for interruptions

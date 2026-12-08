@@ -245,6 +245,10 @@ object AmmInterpreter {
           }
         }
 
+      // Before running the predefs, so that these can use the parts of the kernel API that rely on
+      // the Ammonite interpreter (post-interrupt hooks)
+      jupyterApi.setAmmInterp(ammInterp0)
+
       if (useNotebookCoursierLogger)
         ammInterp0.resolutionHooks.append { fetch =>
           val cache  = fetch.getCache

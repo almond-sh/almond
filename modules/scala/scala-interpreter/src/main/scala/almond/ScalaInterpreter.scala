@@ -289,7 +289,7 @@ final class ScalaInterpreter(
   override def interruptSupported: Boolean =
     true
   override def interrupt(): Unit =
-    execute0.interrupt(jupyterApi)
+    execute0.interrupt(if (ammInterpInitialized) Some(ammInterp) else None)
 
   override def supportComm: Boolean = true
   override def setCommHandler(commHandler0: CommHandler): Unit =
