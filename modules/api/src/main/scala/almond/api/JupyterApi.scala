@@ -392,13 +392,6 @@ object JupyterApi {
 
   abstract class UpdatableResults {
 
-    @deprecated("Use updatable instead", "0.4.1")
-    def addVariable(k: String, v: String): Unit =
-      updatable(k, v)
-    @deprecated("Use update instead", "0.4.1")
-    def updateVariable(k: String, v: String, last: Boolean): Unit =
-      update(k, v, last)
-
     def updatable(k: String, v: String): Unit = {
       // temporary dummy implementation for binary compatibility
     }
