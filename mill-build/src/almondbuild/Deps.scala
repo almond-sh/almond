@@ -131,11 +131,10 @@ object Deps {
   def scalaCompiler(sv: String) =
     if (sv.startsWith("2.")) mvn"org.scala-lang:scala-compiler:$sv"
     else mvn"org.scala-lang::scala3-compiler:$sv"
-  def scalaRx    = mvn"com.lihaoyi::scalarx:0.4.3"
-  def scalatags  = mvn"com.lihaoyi::scalatags:0.13.1"
-  def slf4jNop   = mvn"org.slf4j:slf4j-nop:1.7.36"
-  def sourcecode = mvn"com.lihaoyi::sourcecode:0.3.0"
-  def testUtil   = mvn"io.github.alexarchambault::test-util:0.1.7"
+  def scalaRx   = mvn"com.lihaoyi::scalarx:0.4.3"
+  def scalatags = mvn"com.lihaoyi::scalatags:0.13.1"
+  def slf4jNop  = mvn"org.slf4j:slf4j-nop:1.7.36"
+  def testUtil  = mvn"io.github.alexarchambault::test-util:0.1.7"
   // same version as our Ammonite fork, to avoid bin compat issues
   def upickle = mvn"com.lihaoyi::upickle:4.4.3"
   def utest   = mvn"com.lihaoyi::utest:0.9.5"
