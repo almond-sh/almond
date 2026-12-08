@@ -1,10 +1,29 @@
 {
   "docs": {
-    "Intro": ["intro"],
-    "Try it": ["try-mybinder", "try-docker", "try-deepnote"],
-    "Installation": ["quick-start-install", "install-options", "install-multiple", "install-versions", "install-other", "install-proxies", "install-advanced"],
-    "Usage": ["usage-directives", "usage-compiler-options", "usage-completion", "usage-extensions", "usage-plotting", "usage-python", "usage-spark"],
-    "User API": ["api", "api-ammonite", "api-jupyter", "api-access-instances"],
-    "Development": ["dev-from-sources", "dev-custom-kernel", "dev-libraries", "dev-website"]
+    "Getting started": ["intro", "try-online", "try-docker"],
+    "Installation": [
+      "quick-start-install",
+      "install-multiple",
+      "install-versions",
+      "install-other",
+      "install-proxies",
+      "install-options",
+      "install-advanced"
+    ],
+    "Usage": [
+      "usage-notebooks",
+      "usage-directives",
+      "usage-completion",
+      "usage-compiler-options",
+      "usage-debugger",
+      "usage-extensions",
+      "usage-widgets",
+      "usage-plotting",
+      "usage-python",
+      "usage-spark",
+      "usage-toree"
+    ],
+    "User API": ["api", "api-jupyter", "api-ammonite", "api-access-instances"],
+    "Development": ["dev-from-sources", "dev-libraries", "dev-custom-kernel", "dev-website"]
   }
 }
