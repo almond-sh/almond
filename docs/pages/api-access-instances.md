@@ -1,17 +1,16 @@
 ---
-title: Access API instances
+title: Accessing API instances
 ---
 
-## From the Jupyter cells
+## From Jupyter cells
 
-These can be accessed directly by their names, like
+The API instances are available directly by name in every cell:
 ```scala
-interp
-repl
-kernel
+interp // ammonite.interp.api.InterpAPI
+repl   // ammonite.repl.api.ReplAPI
+kernel // almond.api.JupyterApi
 ```
-
-or via implicits, like
+or implicitly:
 ```scala
 implicitly[ammonite.interp.api.InterpAPI]
 implicitly[ammonite.repl.api.ReplAPI]
@@ -20,81 +19,71 @@ implicitly[almond.api.JupyterApi]
 
 ## From a library
 
-To access API instances from libraries, depend on either
-- `sh.almond.ammonite:ammonite-repl-api_@SCALA_BINARY_VERSION@:@AMMONITE_VERSION@` for [`ammonite.interp.api.InterpAPI`](api-ammonite.md#interpapi) and [`ammonite.repl.api.ReplAPI`](api-ammonite.md#replapi),
-- `sh.almond:scala-kernel-api_@SCALA_BINARY_VERSION@:@VERSION@` for [`almond.api.JupyterApi`](api-jupyter.md#jupyterapi).
+To interact with Almond from a library, add compile-time-only ("provided") dependencies on:
+- `sh.almond::scala-kernel-api:@VERSION@` for [`almond.api.JupyterApi`](api-jupyter.md#jupyterapi),
+- `sh.almond.ammonite::ammonite-repl-api:@AMMONITE_VERSION@` for
+  [`ammonite.interp.api.InterpAPI`](api-ammonite.md#interpapi) and
+  [`ammonite.repl.api.ReplAPI`](api-ammonite.md#replapi).
 
-You can depend on those libraries as "provided" dependencies, as these libraries
-are guaranteed to be already loaded by Almond itself.
+Both artifacts are already present on the kernel's user-facing classpath at runtime, and since
+Almond `0.15.0` they are published once per **binary** Scala version (`_2.12`, `_2.13`, `_3`), so
+use `::` / `%%` rather than full Scala cross-versioning.
 
-In practice, with [Mill](https://mill-build.org), you can add something along those
-lines to your module in `build.mill`,
+With [Mill](https://mill-build.org) (`build.mill`):
 ```scala
 def compileMvnDeps = Seq(
-  mvn"sh.almond.ammonite::ammonite-repl-api:@AMMONITE_VERSION@", // for ammonite.interp.api.InterpAPI and ammonite.repl.api.ReplAPI
-  mvn"sh.almond::scala-kernel-api:@VERSION@" // for almond.api.JupyterApi
+  mvn"sh.almond::scala-kernel-api:@VERSION@",
+  mvn"sh.almond.ammonite::ammonite-repl-api:@AMMONITE_VERSION@"
 )
 ```
 
-With [Scala CLI](https://scala-cli.virtuslab.org), you can add directives like
+With [Scala CLI](https://scala-cli.virtuslab.org):
 ```scala
-// for ammonite.interp.api.InterpAPI and ammonite.repl.api.ReplAPI
-//> using compileOnly.dep sh.almond.ammonite::ammonite-repl-api:@AMMONITE_VERSION@
-// for almond.api.JupyterApi
-//> using compileOnly.dep sh.almond::scala-kernel-api:@VERSION@
+//> using compileOnly.dep "sh.almond::scala-kernel-api:@VERSION@"
+//> using compileOnly.dep "sh.almond.ammonite::ammonite-repl-api:@AMMONITE_VERSION@"
 ```
 
-With [sbt](https://www.scala-sbt.org), you can add something along those lines in `build.sbt`,
+With [sbt](https://www.scala-sbt.org) (`build.sbt`):
 ```scala
 libraryDependencies ++= Seq(
-  "sh.almond.ammonite" %% "ammonite-repl-api" % "@AMMONITE_VERSION@" % Provided, // for ammonite.interp.api.InterpAPI and ammonite.repl.api.ReplAPI
-  "sh.almond" %% "scala-kernel-api" % "@VERSION@" % Provided // for almond.api.JupyterApi
+  "sh.almond" %% "scala-kernel-api" % "@VERSION@" % Provided,
+  "sh.almond.ammonite" %% "ammonite-repl-api" % "@AMMONITE_VERSION@" % Provided
 )
 ```
 
-You can then write methods looking for implicit
-API instances, like
+Your library methods can then accept an implicit `JupyterApi` (or `OutputHandler` / `CommHandler`
+from `sh.almond::api:@VERSION@`) so notebook users do not have to pass it manually:
 ```scala
-def displayTimer()(implicit kernel: almond.api.JupyterApi): Unit = {
-  val count = 5
+def displayCountdown(seconds: Int)(implicit kernel: almond.api.JupyterApi): Unit = {
   val id = java.util.UUID.randomUUID().toString
-  kernel.publish.html(s"<b>$count</b>", id)
-  for (i <- (0 until count).reverse) {
+  kernel.publish.html(s"<b>$seconds</b>", id)
+  for (i <- (0 until seconds).reverse) {
     Thread.sleep(1000L)
     kernel.publish.updateHtml(s"<b>$i</b>", id)
   }
-  Thread.sleep(200L)
-  kernel.publish.updateHtml(Character.toChars(0x1f981).mkString, id)
 }
 ```
 
-Users can then load the library defining this method, and call it themselves
-from a notebook. The library can interact with the front-end, without overhead
-for users.
-
-A library defining this method, along with instructions to set up the library and
-a notebook using it, are available in
-[this repository](https://github.com/almond-sh/example-library-jupyter-api).
+See [Writing libraries for Almond](dev-libraries.md) for more patterns and real-world library
+examples.
 
 ## Showing results
 
-By default, Almond shows both the results of bare expressions, like `res0: Int = 2`
-for `1 + 1`, and the values of named definitions, like `n: Int = 2` for
-`val n = 1 + 1`. Values with a rich representation ([displays](api-jupyter.md#display),
-values with a [jvm-repr](https://github.com/almond-sh/almond/tree/main/modules/api/src/main/java/jupyter) displayer) are displayed
-via it, rather than printed as text.
+By default, Almond shows both bare expression results (`res0: Int = 2` for `1 + 1`) and named
+definitions (`n: Int = 2` for `val n = 1 + 1`). Values with a rich representation
+([`almond.display.Display`](api-jupyter.md#display) or a registered
+[jvm-repr](https://github.com/almond-sh/almond/tree/main/modules/api/src/main/java/jupyter)
+displayer) are rendered richly rather than printed as text.
 
-Libraries can change that for their own types via `almond.display.ResultDisplay`, like
+Libraries can customize this per type with `almond.display.ResultDisplay`:
 ```scala
 import almond.display.ResultDisplay
 
-// Handles, only printed when they're assigned to a variable
+// Handles: hidden when evaluated as bare expressions, printed when assigned to a val
 ResultDisplay.register(classOf[Handle], expressions = ResultDisplay.Mode.Hidden)
 
-// Widgets, only displayed when they're the result of a bare expression,
-// and printed as text when they're assigned to a variable
+// Widgets: rendered richly as bare expressions, printed as text when assigned to a val
 ResultDisplay.register(classOf[Widget], definitions = ResultDisplay.Mode.Text)
 ```
-
-Like jvm-repr displayers, these settings apply to sub-classes too, and are looked up
-from the static type of values.
+Like jvm-repr displayers, `ResultDisplay` registrations apply to subclasses and are resolved from
+the static type of the expression or definition. Unregister with `ResultDisplay.unregister(cls)`.

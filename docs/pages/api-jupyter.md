@@ -2,57 +2,65 @@
 title: Almond Jupyter API
 ---
 
-The Almond Jupyter API can be accessed via an instance of [`almond.api.JupyterApi`](#jupyterapi). Such an
-instance is created by Almond upon start-up. This instance accessible via the `kernel` variable and in the
-implicit scope via e.g. `implicitly[almond.api.JupyterApi]`.
+The Almond Jupyter API is exposed via an instance of
+[`almond.api.JupyterApi`](https://github.com/almond-sh/almond/blob/main/modules/api/src/main/scala/almond/api/JupyterApi.scala),
+created automatically when the kernel starts. In notebook cells, it is available as `kernel` and
+implicitly as `implicitly[almond.api.JupyterApi]`.
 
-A number of higher level helpers rely on it, and provide [a more convenient API to display objects](#display).
+For everyday notebook use, a [high-level API](#high-level-api) wraps the most common operations.
 
-## High level API
+## High-level API
 
 ### Display
 
-A number of classes under [`almond.display`](https://github.com/almond-sh/almond/tree/main/modules/api/src/main/scala/almond/display)
-provide an API similar to the
-[IPython display module](https://ipython.readthedocs.io/en/stable/api/generated/IPython.display.html).
-They're imported by default in notebooks:
-- `Html`, `Markdown`, `Latex`, `Math`, `Javascript`, `Svg`, `Json`, `Text`: text-based content,
-  passed as a string, or loaded from a URL or a file, like `Svg.fromFile("plot.svg")`,
-- `Image`: images, passed as bytes (`Image(bytes)`), as a `java.awt.image.RenderedImage`
-  (`Image.fromRenderedImage(img)`), or loaded from a URL or a file,
-- `IFrame`: an iframe pointing at a URL,
-- `FileLink`: a link to a local file,
-- `ProgressBar`: a progress bar, that can be updated (see below),
-- `Data`: content with arbitrary MIME types, like `Data("application/vnd.vegalite.v5+json" -> spec)`.
+Classes under
+[`almond.display`](https://github.com/almond-sh/almond/tree/main/modules/api/src/main/scala/almond/display)
+provide an API similar to
+[`IPython.display`](https://ipython.readthedocs.io/en/stable/api/generated/IPython.display.html) and
+are imported automatically in every notebook:
 
-Examples:
+- `Html`, `Markdown`, `Latex`, `Math`, `Javascript`, `Svg`, `Json`, `Text`: text-based displays,
+  created from a string, URL (`.from(url)`), or file (`.fromFile(path)`),
+- `Image`: images from bytes (`Image(bytes)`), a `java.awt.image.RenderedImage`
+  (`Image.fromRenderedImage(img, Image.PNG)`), a URL, or a file,
+- `IFrame`: embeds a URL in an `<iframe>`,
+- `FileLink`: renders a clickable link to a local file,
+- `ProgressBar`: an updatable progress bar (rendering HTML `<progress>` with a plain-text fallback),
+- `PrettyPrint`: pretty-prints a Scala value using Ammonite's `pprinter`, optionally updating it in
+  place with `.withValue(...)`,
+- `Data`: arbitrary MIME-type bundles, such as `Data("application/vnd.vegalite.v5+json" -> spec)`.
+
+Shorthand helper functions `Display.html`, `Display.markdown`, `Display.latex`, `Display.svg`,
+`Display.js`, and `Display.text` (imported directly as `html(...)`, `markdown(...)`, …) publish
+immediately, and `DisplayDataSyntax` adds `.asHtml`, `.asMarkdown`, `.asLatex`, `.asJs`,
+`.asText`, and `.as(mimeType)` extension methods to `String`.
+
+Display a value directly:
 ```scala
-// These can be used to display things straightaway
 Html("<b>Bold</b>")
 ```
 
+Keep a handle to update or clear an `UpdatableDisplay` in place (even from later cells or
+background threads):
 ```scala
-// A handle can also be retained, to later update or clear things
 val handle = Markdown("""
-# title
-## section
-text
+# Title
+Initial content
 """)
+handle.display()
 
-// can be updated in later cells
-// (this updates the previous display)
+// Update the display above in place
 handle.withContent("""
-# updated title
-## new section
-_content_
+# Updated title
+_New content_
 """).update()
 
-// can be later cleared
+// Clear it later
 handle.clear()
 ```
 
+Progress bars:
 ```scala
-// Progress bars
 val bar = ProgressBar(0, 100)
   .withLabel("Step {progress} / {total}")
 bar.display()
@@ -66,32 +74,23 @@ for (i <- 1 to 100) {
 ### Input
 
 ```scala
-// Request input from user
-val result = Input().request()
-```
-
-```scala
-val result = Input().withPrompt(">>> ").request()
-```
-
-```scala
-// Request input via password field
-val result = Input().withPassword().request()
+val name   = Input().withPrompt("Name: ").request()
+val secret = Input().withPrompt("Password: ").withPassword().request()
 ```
 
 ### Auto-updated variables
 
-The output of some cells gets updated later on, while or after other cells run:
-- the output of a `Future` is updated when it completes,
-- when using Scala 2, the output of a top-level `var` is updated when the `var` is modified,
-- when using Scala 2, the output of a top-level `lazy val` is updated when it gets computed.
+The output of certain values updates automatically in place while or after other cells run:
+- `Future` values update when they complete (Scala 2 and Scala 3),
+- top-level `var`s update when reassigned (Scala 2 only),
+- top-level `lazy val`s update when evaluated (Scala 2 only).
 
 ```scala
 import scala.concurrent.Future
 import scala.concurrent.ExecutionContext.Implicits.global
 
 val f = Future { Thread.sleep(2000L); 2 } // output: "f: Future[Int] = [running]"
-// two seconds later, the output above becomes "f: Future[Int] = Success(value = 2)"
+// two seconds later, the output updates to: "f: Future[Int] = Success(value = 2)"
 ```
 
 With Scala 2:
@@ -99,145 +98,93 @@ With Scala 2:
 var n = 0 // output: "n: Int = 0"
 ```
 ```scala
-n += 1 // the output of the cell above becomes "n: Int = 1"
+n += 1 // the output of the cell above updates to: "n: Int = 1"
 ```
 
-Updates are coalesced: when a variable changes many times in a short amount of time (like when
-it's modified in a loop), only its latest value is sent to the front-end, at most every
-100 milliseconds or so, and when the cell modifying it completes.
-
-Keeping track of changes has a small cost upon each modification of a top-level `var`.
-For performance-sensitive code (tight loops modifying a counter from another cell, for example),
-prefer keeping the state in a class or an object, whose fields aren't tracked:
+Updates are coalesced (sent at most every ~100 ms and flushed when the modifying cell finishes).
+Tracking top-level `var`s adds small overhead on each write; in tight loops, keep mutable fields
+inside an `object` or `class`:
 ```scala
 object Counter {
   var count = 0L
 }
 ```
 
-The automatic updates of `var`s and `lazy val`s can be disabled with the
+Auto-updates of `var`s and `lazy val`s can be disabled with
 [`--auto-update-vars=false`](install-options.md#--auto-update-vars) and
-[`--auto-update-lazy-vals=false`](install-options.md#--auto-update-lazy-vals) kernel options.
+[`--auto-update-lazy-vals=false`](install-options.md#--auto-update-lazy-vals).
 
 ## `JupyterApi`
 
-`almond.api.JupyterApi` allows to
-- [request input](#request-input) (password input in particular),
-- [exchange comm messages](#comm-messages) with the front-end,
-- [display data](#display-data) (HTML, text, images, …) in the front-end while a cell is running,
-- [update a previous display](#updatable-display-data) in the background (while the initial cell is running or not),
-- [run code after a cell is interrupted](#after-interrupt-hooks),
-- [pre-process the code of cells](#hooks).
+`almond.api.JupyterApi` (`kernel`) exposes lower-level capabilities used by notebooks and
+[libraries](dev-libraries.md):
 
-Note that most of its capabilities have more convenient alternatives, see [High level API](#high-level-api).
+- [Requesting user input](#request-input) (`stdin`, `stdinOpt`),
+- [Publishing, updating, and clearing display data](#display-data) (`publish`),
+- [Execute reply payloads](#execute-reply-payloads) and [JSON serialization with `almond-jackson`](#json-serialization-with-almond-jackson),
+- [Comm messages & binary buffers](#comm-messages) (`comm`),
+- [Registering custom displayers](#custom-displayers) (`register`),
+- [Interrupting cells & after-interrupt hooks](#interrupting-cells),
+- [Execute hooks](#execute-hooks), [post-run hooks](#post-run-hooks), [completion and inspection hooks](#completion-and-inspection-hooks), and [exception handlers](#exception-handlers),
+- [Inspecting the current execute request](#execute-request-metadata-and-headers), [silencing output](#silencing-output), and [redirecting kernel console output](#kernel-console-output).
 
 ### Request input
 
-Call `stdin` on `JupyterApi` to request user input, e.g.
 ```scala
-kernel.stdin() // clear text input
-kernel.stdin(prompt = ">> ", password = true) // password input, with custom prompt
+val line   = kernel.stdin()
+val secret = kernel.stdin(prompt = ">> ", password = true)
+val opt    = kernel.stdinOpt(prompt = "Optional: ") // None if stdin is unavailable
 ```
-
-![](/demo/stdin.gif)
-
-### Comm messages
-
-[Comm messages](https://jupyter-client.readthedocs.io/en/stable/messaging.html#custom-messages) are part of the
-[Jupyter messaging protocol](https://jupyter-client.readthedocs.io/en/stable/messaging.html). They
-allow the exchange of arbitrary messages between code running in the front-end (typically JavaScript code)
-and kernels.
-
-The comm API can be used to receive messages, or send them.
-
-`kernel.comm.receiver` allows to register a target to receive messages from the front-end, like
-```scala
-val id = java.util.UUID.randomUUID().toString
-kernel.publish.html("Waiting", id)
-
-kernel.comm.receiver("A") { data =>
-  // received message `data` from front-end
-  val content = new String(data, java.nio.charset.StandardCharsets.UTF_8)
-  kernel.publish.updateHtml(s"<code>$content</code>", id)
-}
-```
-
-![](/demo/comm-receive.gif)
-
-`kernel.comm.sender` opens a comm with a target registered in the front-end, and allows to send
-it messages, like
-```scala
-import java.nio.charset.StandardCharsets.UTF_8
-
-val comm = kernel.comm.sender(
-  "B",
-  onMessage = (_, data) => println(s"Got ${new String(data, UTF_8)}") // messages sent back by the front-end
-)
-
-comm.message("""{"count": 1}""".getBytes(UTF_8), "{}".getBytes(UTF_8))
-
-comm.close("{}".getBytes(UTF_8), "{}".getBytes(UTF_8))
-```
-Messages are JSON objects, passed as UTF-8 encoded bytes. The front-end side needs to
-register the target first, like `kernel.registerCommTarget("B", (comm, msg) => …)` with
-the JavaScript API of JupyterLab.
 
 ### Display data
 
-The `publish` field, of type [`almond.interpreter.api.OutputHandler`](https://github.com/almond-sh/almond/blob/main/modules/api/src/main/scala/almond/interpreter/api/OutputHandler.scala), has numerous methods to push display data to the front-end.
+`kernel.publish` (also imported as `publish`), of type
+[`almond.interpreter.api.OutputHandler`](https://github.com/almond-sh/almond/blob/main/modules/api/src/main/scala/almond/interpreter/api/OutputHandler.scala),
+pushes output to the front-end while a cell is executing (`stdout`, `stderr`, `display`,
+`updateDisplay`, `clearOutput`, `addPayload`).
 
-The most generic is `display`, accepting an `almond.interpreter.api.DisplayData`.
-
+Build multi-MIME bundles with `DisplayData()` using `.add` (for plain strings: HTML, Markdown,
+text, …) and `.addStringifiedJson` (for JSON payloads serialized as raw JSON rather than escaped
+strings):
 ```scala
+import almond.interpreter.api.DisplayData
+
 kernel.publish.display(
-  almond.interpreter.api.DisplayData()
-    // if the front-end has an extension for application/myapp+json, it should display that
+  DisplayData()
+    // if the front-end has a renderer for application/myapp+json, it uses this
     .addStringifiedJson("application/myapp+json", """{"a": "A"}""")
-    // else, it should fall back to text/html
+    // otherwise it falls back to text/html
     .add("text/html", "<b>A</b>")
 )
 ```
 
-`add` adds textual content (HTML, Markdown, plain text, …), and `addStringifiedJson` adds JSON
-content, passed as a string.
-
-![](/demo/display-alternative.gif)
-
-`OutputHandler` also has helper methods to push HTML straightaway.
-
+Convenience helpers push HTML or JavaScript directly:
 ```scala
 for (i <- 1 to 10) {
   kernel.publish.html(s"Got item <b>#$i</b>")
-  Thread.sleep((200.0 + 200.0 * scala.util.Random.nextGaussian).toLong max 0L)
+  Thread.sleep(200L)
 }
 ```
 
-![](/demo/display.gif)
-
 ### Updatable display data
 
-If passed an id, when pushing some display data, `OutputHandler` allows to update
-that data later.
-
+Attach an id to a display to update it later with `updateHtml` or `updateDisplay`:
 ```scala
 val id = java.util.UUID.randomUUID().toString
 kernel.publish.html("Starting", id)
 
 for (i <- 1 to 10) {
-  Thread.sleep((200.0 + 200.0 * scala.util.Random.nextGaussian).toLong max 0L)
+  Thread.sleep(200L)
   kernel.publish.updateHtml(s"Got item <b>#$i</b>", id)
 }
 
 kernel.publish.updateHtml("Got all items", id)
 ```
 
-![](/demo/updatable.gif)
-
 ### Clearing output
 
-`clearOutput` clears the output of the current cell. Passing `waitForNewOutput = true` makes
-the front-end wait for new output before clearing the former one, which avoids flickering.
-
+`clearOutput` clears the current cell's output. Pass `waitForNewOutput = true` so the front-end
+waits for the next output before clearing, avoiding flicker:
 ```scala
 for (i <- 1 to 10) {
   kernel.publish.clearOutput(waitForNewOutput = true)
@@ -246,54 +193,125 @@ for (i <- 1 to 10) {
 }
 ```
 
-### Interrupting cells
+### Execute reply payloads
 
-Interrupting the kernel (the ■ button or <kbd>I</kbd>, <kbd>I</kbd> in JupyterLab) stops the
-cell being run, then runs the [after interrupt hooks](#after-interrupt-hooks).
-
-On JDK 20 and later, Almond stops cells with `Thread.interrupt`, as `Thread.stop`
-isn't supported any more. That stops code waiting in `Thread.sleep`, `Object.wait`,
-blocking I/O calls or the like, which then throws an `InterruptedException` or a
-`ClosedByInterruptException`. But it can't stop code that doesn't check for interruptions,
-like busy loops: such code runs until its end. Long-running loops can check for
-interruptions themselves:
+`kernel.publish.addPayload` attaches a stringified JSON object to the `payload` list of the
+Jupyter `execute_reply` message (for example, `set_next_input` or `page` payloads). Payloads are
+only sent when the cell succeeds, per the Jupyter messaging specification:
 ```scala
-while (!Thread.currentThread().isInterrupted()) {
-  // do some work
+kernel.publish.addPayload("""{"source": "page", "data": {"text/plain": "Details..."}}""")
+```
+
+### JSON serialization with `almond-jackson`
+
+The optional [almond-jackson](https://github.com/almond-sh/almond-jackson) module
+(`sh.almond::json-api-jackson:_`, where `_` picks the version matching your kernel) adds extension
+methods to `OutputHandler` and `DisplayData` that serialize arbitrary Scala/Java values to JSON
+with [Jackson](https://github.com/FasterXML/jackson):
+```scala
+//> using dep "sh.almond::json-api-jackson:_"
+
+import almond.api.AlmondJackson.Extensions._
+import almond.interpreter.api.DisplayData
+
+case class Record(foo: String, ok: Boolean)
+val records = Seq(Record("thing", true), Record("other", false))
+
+publish.displayData("application/json", records)
+publish.display(DisplayData().addJson("application/json", records))
+publish.addPayloadObject(records)
+```
+
+### Comm messages
+
+[Comm messages](https://jupyter-client.readthedocs.io/en/stable/messaging.html#custom-messages)
+enable bidirectional custom messaging between JavaScript extensions in the front-end and the
+kernel. Higher-level interactive UI controls built on comms are provided by
+[almond-widgets](usage-widgets.md).
+
+Register a target to receive messages from the front-end with `kernel.comm.receiver`:
+```scala
+import java.nio.charset.StandardCharsets.UTF_8
+
+val id = java.util.UUID.randomUUID().toString
+kernel.publish.html("Waiting", id)
+
+kernel.comm.receiver("my-target") { data =>
+  val content = new String(data, UTF_8)
+  kernel.publish.updateHtml(s"<code>$content</code>", id)
 }
 ```
 
-Before JDK 20, Almond stops cells with `Thread.stop`, unless
-[`--use-thread-interrupt`](install-options.md#--use-thread-interrupt) is passed.
-`Thread.stop` stops busy loops too.
-
-### After Interrupt Hooks
-
-After Interrupt Hooks allow clean-up code to be run after cell
-execution is interrupted. For example, with a [Spark](usage-spark.md) session:
+Open a comm to a target registered in the front-end (for example via
+`kernel.registerCommTarget("my-front-end-target", …)` in a JupyterLab extension) with
+`kernel.comm.sender`:
 ```scala
-val spark = NotebookSparkSession.builder()
-  .master("local[*]")
-  .getOrCreate()
-def sc = spark.sparkContext
+import java.nio.charset.StandardCharsets.UTF_8
 
-// Add new hook with name "CancelAllSparkJobs"
-kernel.addPostInterruptHook(
-  "CancelAllSparkJobs",
-  () => sc.cancelAllJobs()
+val comm = kernel.comm.sender(
+  "my-front-end-target",
+  onMessage = (_, data) => println(s"Got ${new String(data, UTF_8)}")
 )
 
-// Return a list with all registered hooks
-kernel.postInterruptHooks()
-
-// Remove hook by name
-kernel.removePostInterruptHook("CancelAllSparkJobs")
-
-// Run after-interrupt hooks (called internally after a cell interrupt)
-kernel.runPostInterruptHooks()
+comm.message("""{"count": 1}""".getBytes(UTF_8), "{}".getBytes(UTF_8))
+comm.close("{}".getBytes(UTF_8), "{}".getBytes(UTF_8))
 ```
-Since Scala anonymous functions don't print well after being compiled to bytecode
-each hook is registered with a name.
+
+#### Binary buffers
+
+The low-level `CommHandler` (`kernel.comm`) and `CommTarget` APIs also support Jupyter binary
+buffers (`buffers: Seq[Array[Byte]]`) for sending and receiving binary payloads without base64
+overhead:
+- `kernel.comm.commOpen(targetName, id, data, metadata, buffers)` and
+  `kernel.comm.commMessage(id, data, metadata, buffers)` send binary frames alongside JSON data.
+- Subclass `almond.interpreter.api.CommTarget` and override
+  `open(id, data, buffers)` / `message(id, data, buffers)`, then register it via
+  `kernel.comm.registerCommTarget(name, target)` or `registerCommId(id, target)`.
+
+### Custom displayers
+
+Register a rich displayer for a custom Scala type with `kernel.register`:
+```scala
+case class Badge(label: String, color: String)
+
+kernel.register[Badge] { b =>
+  Map("text/html" -> s"""<span style="padding:2px 6px;border-radius:4px;background:${b.color};color:#fff">${b.label}</span>""")
+}
+
+Badge("OK", "#2e7d32")
+```
+This is a Scala convenience wrapper around `jupyter.Displayers.register` (jvm-repr). To control
+whether values are rendered richly for bare expressions, `val` definitions, or hidden altogether,
+see [`almond.display.ResultDisplay`](api-access-instances.md#showing-results).
+
+### Interrupting cells
+
+Interrupting the kernel (the stop button or <kbd>I</kbd>, <kbd>I</kbd> in JupyterLab) stops the
+currently running cell and runs any registered [after-interrupt hooks](#after-interrupt-hooks).
+
+On JDK 20 and later, Almond stops cells with `Thread.interrupt` (`Thread.stop` is no longer
+supported). Blocking calls (`Thread.sleep`, `Object.wait`, blocking I/O) wake up with
+`InterruptedException` or `ClosedByInterruptException`, while busy loops run to completion unless
+they check for interruption explicitly:
+```scala
+while (!Thread.currentThread().isInterrupted()) {
+  // work
+}
+```
+Before JDK 20, Almond uses `Thread.stop` unless
+[`--use-thread-interrupt`](install-options.md#--use-thread-interrupt) is enabled.
+
+### After-interrupt hooks
+
+Register cleanup callbacks to run right after a cell is interrupted (each hook is named for easy
+inspection and removal):
+```scala
+kernel.addPostInterruptHook("CancelWork", () => cancelActiveJobs())
+
+kernel.postInterruptHooks()             // list registered hooks
+kernel.removePostInterruptHook("CancelWork")
+kernel.runPostInterruptHooks()          // invoked automatically after an interrupt
+```
 
 These hooks are the same as those of the Ammonite API (`interp.addPostInterruptHook`,
 `interp.removePostInterruptHook`, `interp.postInterruptHooks()`), that libraries can rely on
@@ -301,65 +319,57 @@ to work both in Almond and in the Ammonite REPL, where hooks run upon Ctrl-C. Ho
 the order they were added, and an exception thrown by one of them doesn't prevent the next
 ones from running.
 
+### Execute hooks
 
-### Hooks
-
-Hooks allow to pre-process code right before it's executed. Use like
+Execute hooks pre-process raw cell code before Scala compilation. Each hook receives the cell
+source and returns either `Right(transformedCode)` to continue processing or
+`Left(ExecuteHookResult)` (`Success`, `Error`, `Abort`, or `Exit`) to short-circuit execution:
 ```scala
-private def runSql(sql: String): String = {
-  println("Running query...")
-  val fakeResult =
-    """<table>
-      |<tr>
-      |<th>Id</th>
-      |<th>Name</th>
-      |</tr>
-      |<tr>
-      |<td>1</td>
-      |<td>Tree</td>
-      |</tr>
-      |<tr>
-      |<td>2</td>
-      |<td>Apple</td>
-      |</tr>
-      |</table>
-      |""".stripMargin
-  fakeResult
-}
-
 kernel.addExecuteHook { code =>
   import almond.api.JupyterApi
   import almond.interpreter.api.DisplayData
 
   if (code.linesIterator.take(1).toList == List("%sql")) {
-    val sql = code.linesWithSeparators.drop(1).mkString // drop first line with "%sql"
-    val result = runSql(sql)
-    Left(JupyterApi.ExecuteHookResult.Success(DisplayData.html(result)))
+    val sql = code.linesWithSeparators.drop(1).mkString
+    val htmlTable = runSql(sql)
+    Left(JupyterApi.ExecuteHookResult.Success(DisplayData.html(htmlTable)))
   }
   else
-    Right(code) // just pass on code
+    Right(code)
 }
 ```
+Hooks run in registration order and can be registered in a cell or a
+[`--predef`](install-options.md#--predef) script. Remove a hook with `kernel.removeExecuteHook`.
 
-Such code can be run either in a cell or in a predef file.
+### Post-run hooks
 
-Later on, users can run things like
-```text
-%sql
-SELECT id, name FROM my_table
+Post-run hooks run after every cell finishes and can inspect or transform its
+`almond.interpreter.api.ExecuteResult`:
+```scala
+import almond.interpreter.api.{DisplayData, ExecuteResult}
+
+val hook: almond.api.JupyterApi.PostRunHook = {
+  case s: ExecuteResult.Success if !s.data.isEmpty =>
+    // e.g. observe or enrich successful cell results
+    s
+  case other =>
+    other
+}
+
+kernel.addPostRunHook(hook)
+// later: kernel.removePostRunHook(hook)
 ```
 
-#### Completion and inspection hooks
+### Completion and inspection hooks
 
-Cells handled by an execute hook, like the `%sql` ones above, still get Scala completions and
-inspections (the details shown with Shift+Tab, say) by default. Completion and inspection hooks
-can provide their own, for the cells they handle:
+Cells handled by an execute hook (such as a custom `%sql` or `%%python` cell) still receive Scala
+completions and inspections by default. Register completion and inspection hooks to handle those
+cells yourself:
 ```scala
 kernel.addCompletionHook { (code: String, pos: Int) =>
   import almond.api.JupyterApi
 
   if (code.linesIterator.take(1).toList == List("%sql")) {
-    // start of the word before the cursor
     val start    = code.lastIndexWhere(c => !c.isLetter, pos - 1) + 1
     val prefix   = code.substring(start, pos).toUpperCase
     val keywords = Seq("SELECT", "FROM", "WHERE", "GROUP", "ORDER")
@@ -367,7 +377,7 @@ kernel.addCompletionHook { (code: String, pos: Int) =>
     Some(JupyterApi.CompletionHookResult(start, pos, matches, matches.map(_ => "keyword")))
   }
   else
-    None // let the next hooks, or the Scala compiler, complete the code
+    None // fall through to the next hook or the Scala compiler
 }
 
 kernel.addInspectionHook { (code: String, pos: Int, detailLevel: Int) =>
@@ -381,18 +391,66 @@ kernel.addInspectionHook { (code: String, pos: Int, detailLevel: Int) =>
 }
 ```
 
-Hooks get the whole cell code, and the cursor position as a `String` index in it. The first hook
-returning a result wins: returning an empty result keeps Scala completions or inspections out of
-the cells a hook handles. These hooks are called from threads other than the one running cells,
-possibly while a cell is running, so they must be thread-safe.
+Hooks receive the full cell code and the cursor position as a UTF-16 `String` index. The first hook
+returning `Some(...)` wins (returning an empty result suppresses Scala fallback). Because
+completion and inspection hooks run concurrently on background threads — potentially while a cell
+is executing — implementations must be thread-safe.
 
-#### Kernel console output
+### Exception handlers
 
-Code that points the file descriptors 1 and 2 of the kernel at something else, to capture the
-output of native code, can send the kernel's own console output (its logs, mainly) elsewhere, so
-that it doesn't end up in what it captures:
+Exception handlers intercept `Throwable`s thrown by user code before they are reported to the
+front-end.
+
+To observe specific exceptions without altering them, use `kernel.handleExceptions`:
 ```scala
-kernel.redirectConsole(savedStdout, savedStderr) // java.io.OutputStream-s
-// later on
+kernel.handleExceptions {
+  case ex: IllegalArgumentException =>
+    println(s"Caught bad argument: ${ex.getMessage}")
+}
+```
+
+To replace or suppress exceptions, register an `ExceptionHandler` with
+`kernel.addExceptionHandler` (returning `Some(newEx)` to replace, or `None` to discard the
+exception):
+```scala
+val handler: almond.api.JupyterApi.ExceptionHandler = {
+  case ex: MyInternalException => Some(new RuntimeException(ex.userFriendlyMessage))
+  case other                   => Some(other)
+}
+kernel.addExceptionHandler(handler)
+// later: kernel.removeExceptionHandler(handler)
+```
+
+### Execute request metadata and headers
+
+`kernel.currentExecuteRequest()` returns `Option[JupyterApi.ExecuteRequest]` for the cell
+currently being executed, exposing:
+- `metadata: String`: raw JSON metadata of the Jupyter `execute_request` message,
+- `header: JupyterApi.MessageHeader`: `msgId`, `userName`, `session`, `msgType`, `version`, and
+  `entries: Map[String, String]`,
+- `parentHeader: Option[JupyterApi.MessageHeader]`.
+
+```scala
+kernel.currentExecuteRequest().foreach { req =>
+  println(s"msgId=${req.header.msgId}, user=${req.header.userName}")
+}
+```
+
+### Silencing output
+
+Toggle whether Ammonite suppresses automatic printing of cell results programmatically:
+```scala
+kernel.silent(true)  // suppress automatic cell result printing
+kernel.silent(false) // restore default printing
+```
+
+### Kernel console output
+
+Code that redirects file descriptors 1 and 2 of the JVM process (for instance to capture output
+from native libraries) can redirect the kernel's own console output (such as kernel logs) elsewhere
+so it does not mix into the captured streams:
+```scala
+kernel.redirectConsole(savedStdout, savedStderr) // java.io.OutputStream instances
+// later:
 kernel.resetConsole()
 ```

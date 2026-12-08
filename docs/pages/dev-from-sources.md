@@ -332,7 +332,7 @@ $ ./mill -w '__.test[2.13.18]'
 Once your changes are committed, record the state of the build at the commit your branch
 started from with
 ```text
-$ .github/scripts/selective-prepare.sh "$(git merge-base master HEAD)"
+$ .github/scripts/selective-prepare.sh "$(git merge-base main HEAD)"
 ```
 then run the tests affected by the changes since then with
 ```text

@@ -1,19 +1,22 @@
 ---
-title: Intro
+title: API overview
 hide_title: true
 ---
 
-# API
+# User API
 
-The API of Almond is two-fold:
-- the [Ammonite API](api-ammonite.md) gives access to the REPL internals
-(loading dependencies, evaluating code, getting the full classpath),
-- the [Almond Jupyter API](api-jupyter.md) allows to communicate with
-Jupyter front-ends.
+Almond exposes two complementary APIs inside every notebook session:
 
-Both of these APIs can be used:
-- [directly from notebook sessions](api-access-instances.md#from-the-jupyter-cells),
-- [as libraries](api-access-instances.md#from-a-library), that your own libraries can depend on.
+- **[Almond Jupyter API](api-jupyter.md)** (`kernel`, plus `almond.display.*` and `almond.input.Input`):
+  rich displays, updatable outputs, progress bars, user prompts, comm channels (including binary
+  buffers), execute/post-run/completion/inspection/interrupt hooks, exception handlers, execute
+  request metadata, and JSON extensions via [almond-jackson](https://github.com/almond-sh/almond-jackson).
+- **[Ammonite API](api-ammonite.md)** (`interp` and `repl`):
+  programmatic access to the REPL internals — loading dependencies, JARs, and compiler plugins,
+  adding repositories, configuring the Scala compiler, customizing the pretty-printer, inspecting
+  history, and evaluating code.
 
-In the latter case, your libraries can be loaded during an Almond session,
-and then interact with the Jupyter front-end on their own.
+Both APIs are available:
+- directly [from notebook cells](api-access-instances.md#from-jupyter-cells) (by name or implicitly),
+- [from libraries](api-access-instances.md#from-a-library) compiled against `scala-kernel-api` or
+  `ammonite-repl-api` (see also [Writing libraries for Almond](dev-libraries.md)).
