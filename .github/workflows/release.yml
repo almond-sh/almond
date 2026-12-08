@@ -137,7 +137,9 @@ jobs:
             arch: arm64
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 30
-    if: startsWith(github.ref, 'refs/tags/v') && github.repository == 'almond-sh/almond'
+    # Release images on tags, almondsh/almond-snapshot (with the snapshots the release job just
+    # published) on main
+    if: (startsWith(github.ref, 'refs/tags/v') || github.ref == 'refs/heads/main') && github.repository == 'almond-sh/almond'
     steps:
     - uses: actions/checkout@v7
       with:
@@ -164,7 +166,12 @@ jobs:
     needs: build-docker-images
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    if: startsWith(github.ref, 'refs/tags/v') && github.repository == 'almond-sh/almond'
+    if: (startsWith(github.ref, 'refs/tags/v') || github.ref == 'refs/heads/main') && github.repository == 'almond-sh/almond'
+    # So that the images of an older commit don't replace those of a newer one under the same tags
+    # (almondsh/almond-snapshot:latest)
+    concurrency:
+      group: update-docker-images-${{ github.repository }}-${{ github.ref }}
+      cancel-in-progress: false
     steps:
     - uses: actions/checkout@v7
     - uses: actions/download-artifact@v8
@@ -181,6 +188,8 @@ jobs:
 
   build-website:
     needs: [upload-launcher, update-docker-images]
+    # Only on tags: pushes to main build snapshot Docker images, but don't update the website
+    if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     timeout-minutes: 30
     # This job runs npm packages, so it holds no secrets and gets a read-only token.
