@@ -114,7 +114,8 @@ final case class Options(
       |--auto-dependency "org.typelevel::cats-core=>org.typelevel::cats-effect:3.5.4"
       |```
       |Can be repeated. By default, `sh.almond::almond-spark` gets added when Spark is loaded (see
-      |[Spark](usage-spark.md)), and `sh.almond::almond-scalapy` when ScalaPy is loaded. Disable these
+      |[Spark](usage-spark.md)), and `sh.almond::almond-scalapy` when ScalaPy is loaded (see
+      |[Python & ScalaPy](usage-python.md)). Disable these
       |defaults with `--default-auto-dependencies=false`.""".stripMargin
   )
   @ValueDescription("module=>dependency")
@@ -430,15 +431,15 @@ final case class Options(
     "Add experimental support for Toree magics",
     """Enable experimental support for [Toree](https://toree.apache.org) magics.
       |
-      |Simple line magics such as `%AddDeps` (always assumed to be transitive as of writing this, `--transitive` is just ignored),
-      |`%AddJar`, and cell magics such as `%%html` or `%%javascript` are supported.
-      |See [Enabling Toree compatibility](install-advanced.md#enabling-toree-compatibility) for more details.""".stripMargin
+      |Line magics such as `%AddDeps` (supporting `--transitive` and `--repository`), `%AddJar`,
+      |`%LsMagic`, and `%Truncation`, and cell magics such as `%%html` and `%%javascript` are supported.
+      |See [Toree compatibility](usage-toree.md) for more details.""".stripMargin
   )
     toreeMagics: Option[Boolean] = None,
   @Group(OptionGroups.toree)
   @HelpMessage(
     "Add experimental support for Toree API compatibility",
-    "Enable basic support for the Toree API. See [Toree API](install-advanced.md#toree-api)."
+    "Enable basic support for the Toree API. See [Toree API](usage-toree.md#toree-api)."
   )
     toreeApi: Option[Boolean] = None,
   @Group(OptionGroups.toree)
