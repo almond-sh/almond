@@ -22,6 +22,18 @@ object ProtocolTests extends TestSuite {
         val decoded = readFromString(json)(KernelSpec.codec)
         assert(decoded == spec)
       }
+      test("kernel_protocol_version") {
+        val spec = KernelSpec(
+          argv = List("java", "--connection-file", "{connection_file}"),
+          display_name = "Scala",
+          language = "scala"
+        )
+        assert(!writeToString(spec).contains("kernel_protocol_version"))
+        val spec0 = spec.copy(kernel_protocol_version = Some("5.5"))
+        val json  = writeToString(spec0)
+        assert(json.contains(""""kernel_protocol_version":"5.5""""))
+        assert(readFromString(json)(KernelSpec.codec) == spec0)
+      }
     }
     test("history_request") {
       test("simple") {

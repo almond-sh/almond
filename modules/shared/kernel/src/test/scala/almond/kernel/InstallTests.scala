@@ -1,8 +1,9 @@
 package almond.kernel
 
-import almond.kernel.install.{Install, InstallException}
+import almond.kernel.install.{Install, InstallException, Options}
 import almond.kernel.util.OS
-import almond.protocol.{ActualMap, KernelSpec}
+import almond.protocol.{ActualMap, KernelSpec, Protocol}
+import com.github.plokhotnyuk.jsoniter_scala.core.readFromArray
 import utest._
 
 import java.nio.charset.StandardCharsets
@@ -100,6 +101,26 @@ object InstallTests extends TestSuite {
           assert(Files.exists(targetFile))
           assert(!Files.exists(target.resolve("kernel.json")))
         }
+    }
+
+    test("kernel spec advertises protocol version") {
+      // lets launchers know the kernel supports the startup handshake of JEP 66
+      withTmpDir { tmpDir =>
+        val kernelsDir = tmpDir.resolve("kernels")
+        val options = Options(
+          jupyterPath = Some(kernelsDir.toString),
+          jupyterCommand = Some(""),
+          logo = Some(""),
+          arg = List("java", "-jar", "launcher.jar")
+        )
+        val dir      = Install.install("test", "Test", "test", options)
+        val specJson = Files.readAllBytes(dir.resolve("kernel.json"))
+        val spec     = readFromArray(specJson)(KernelSpec.codec)
+        assert(spec.kernel_protocol_version.contains(Protocol.versionStr))
+        assert(spec.kernel_protocol_version.contains("5.5"))
+        val metadata = spec.metadata.map(m => new String(m.value, StandardCharsets.UTF_8))
+        assert(metadata.contains("""{"supported_encryption":["curve"]}"""))
+      }
     }
 
   }

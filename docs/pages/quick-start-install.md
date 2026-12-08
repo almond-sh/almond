@@ -156,7 +156,8 @@ writes three files in it:
     "{connection_file}"
   ],
   "display_name": "Scala",
-  "language": "scala"
+  "language": "scala",
+  "kernel_protocol_version": "5.5"
 }
 ```
 The [options](install-options.md) passed along `--install` are added to that command, except the

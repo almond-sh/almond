@@ -8,7 +8,7 @@ import java.util.jar.{Attributes, Manifest}
 import java.util.zip.ZipFile
 
 import almond.kernel.util.{JupyterPath, OS}
-import almond.protocol.{ActualMap, KernelSpec, RawJson}
+import almond.protocol.{ActualMap, KernelSpec, Protocol, RawJson}
 
 import scala.annotation.tailrec
 import scala.jdk.CollectionConverters._
@@ -553,6 +553,9 @@ object Install {
         argv = withConnectionFileArgs(cmd, connectionFileArgs).toList,
         display_name = options.displayName.getOrElse(defaultDisplayName),
         language = language,
+        // Lets launchers know we support the kernel startup handshake (JEP 66) - the launcher
+        // and the kernel accept registration files rather than connection files
+        kernel_protocol_version = Some(Protocol.versionStr),
         interrupt_mode = interruptMode,
         // values passed explicitly, like via --env, win
         env = ActualMap(defaultEnv ++ env),
