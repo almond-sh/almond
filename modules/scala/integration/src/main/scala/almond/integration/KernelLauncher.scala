@@ -149,13 +149,14 @@ object KernelLauncher {
     * coursier cache has them.
     */
   lazy val repositories: Seq[String] = {
-    val defaultRepos = sys.env.get("COURSIER_REPOSITORIES") match {
-      case Some(value) => value.split('|').toSeq.map(_.trim).filter(_.nonEmpty)
-      case None =>
-        Seq("ivy2Local", "central") ++
-          (if (useMavenSnapshots) Seq(mavenSnapshotsRepo) else Nil)
-    }
-    localRepoRoot.toNIO.toUri.toASCIIString.stripSuffix("/") +: defaultRepos
+    val defaultRepos = sys.env.get("COURSIER_REPOSITORIES")
+      .map(_.split('|').toSeq.map(_.trim).filter(_.nonEmpty))
+      .filter(_.nonEmpty)
+      .getOrElse(Seq("ivy2Local", "central"))
+    val snapshotRepos =
+      if (useMavenSnapshots && !defaultRepos.contains(mavenSnapshotsRepo)) Seq(mavenSnapshotsRepo)
+      else Nil
+    localRepoRoot.toNIO.toUri.toASCIIString.stripSuffix("/") +: (defaultRepos ++ snapshotRepos)
   }
 
   object TmpDir {
