@@ -18,7 +18,7 @@ The Almond sources contain a demo kernel relying on it, the
 
 You can try it with
 ```text
-$ cs launch --use-bootstrap sh.almond:echo_3:@VERSION@ -- --install
+$ cs launch --use-bootstrap @EXTRA_COURSIER_ARGS@sh.almond:echo_3:@VERSION@ -- --install
 ```
 then pick the "Echo" kernel in Jupyter.
 

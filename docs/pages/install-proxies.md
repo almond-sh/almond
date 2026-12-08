@@ -51,7 +51,7 @@ the directory that the `CS_MAVEN_HOME` environment variable points to first, the
 
 You can then install Almond like the other installation pages say to, without further options:
 ```text
-$ cs launch --use-bootstrap sh.almond::launcher:@VERSION@ -- --scala @SCALA213_VERSION@ --install
+$ cs launch --use-bootstrap @EXTRA_COURSIER_ARGS@sh.almond::launcher:@VERSION@ -- --scala @SCALA213_VERSION@ --install
 ```
 
 Alternatively, the proxy can be set in the [Scala CLI configuration file](https://get-coursier.io/docs/other-proxy)
@@ -102,7 +102,7 @@ Almond, by the launchers when the kernel starts, and by the kernel when notebook
 
 Install Almond with `sh.almond:launcher_3` rather than `sh.almond::launcher` though:
 ```text
-$ cs launch --use-bootstrap sh.almond:launcher_3:@VERSION@ -- --scala @SCALA213_VERSION@ --install
+$ cs launch --use-bootstrap @EXTRA_COURSIER_ARGS@sh.almond:launcher_3:@VERSION@ -- --scala @SCALA213_VERSION@ --install
 ```
 With `::`, `cs` first looks up the Scala versions available, and current `cs` versions do that
 without the mirrors, which fails when Maven Central can't be reached directly. `launcher_3` is what
@@ -139,7 +139,7 @@ container.
 
 To be on the safe side, pin them in the kernel spec when installing Almond, with `--env`:
 ```text
-$ cs launch --use-bootstrap sh.almond:launcher_3:@VERSION@ -- \
+$ cs launch --use-bootstrap @EXTRA_COURSIER_ARGS@sh.almond:launcher_3:@VERSION@ -- \
     --scala @SCALA213_VERSION@ \
     --install \
     --env "COURSIER_MIRRORS=/etc/coursier/mirror.properties"

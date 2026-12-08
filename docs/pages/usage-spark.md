@@ -214,7 +214,7 @@ vendored build), you can reuse its JARs instead of downloading Spark from Maven 
 1. **Expose `SPARK_HOME` to the kernel**, either in the shell launching Jupyter or pinned in the
    kernel spec with `--env`:
    ```bash
-   cs launch --use-bootstrap almond:@VERSION@ --scala @SCALA213_VERSION@ -- \
+   cs launch --use-bootstrap @EXTRA_COURSIER_ARGS@almond:@VERSION@ --scala @SCALA213_VERSION@ -- \
      --install --env SPARK_HOME=/path/to/spark-3.5.8-bin-hadoop3
    ```
    Make sure the kernel's Scala binary version (`2.12` or `2.13`) matches `$SPARK_HOME/jars/scala-library-*`.

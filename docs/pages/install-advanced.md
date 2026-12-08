@@ -53,7 +53,7 @@ instead of falling back.
 If the `jupyter` command of your Jupyter installation is not on your `PATH` (for instance on
 Windows outside an Anaconda Prompt), point Almond at it with `--jupyter-command`:
 ```bash
-cs launch --use-bootstrap almond:@VERSION@ --scala @SCALA213_VERSION@ -- \
+cs launch --use-bootstrap @EXTRA_COURSIER_ARGS@almond:@VERSION@ --scala @SCALA213_VERSION@ -- \
   --install --jupyter-command 'D:\anaconda3\Scripts\jupyter.exe'
 ```
 
@@ -84,14 +84,14 @@ directive groups.)
 
 Install the newer launcher with:
 ```bash
-cs launch --use-bootstrap sh.almond::launcher:@VERSION@ -- --scala @SCALA213_VERSION@ --install
+cs launch --use-bootstrap @EXTRA_COURSIER_ARGS@sh.almond::launcher:@VERSION@ -- --scala @SCALA213_VERSION@ --install
 ```
 (`sh.almond:launcher_3:@VERSION@` is equivalent and works behind Maven mirrors where `::` Scala
 version lookup fails; see [Proxies and mirrors](install-proxies.md#repository-mirrors).)
 
 Or build a reusable launcher first with `cs bootstrap`:
 ```bash
-cs bootstrap sh.almond::launcher:@VERSION@ -o almond
+cs bootstrap @EXTRA_COURSIER_ARGS@sh.almond::launcher:@VERSION@ -o almond
 ./almond --scala @SCALA213_VERSION@ --install
 rm -f almond
 ```
@@ -104,13 +104,13 @@ released with).
 
 To list the launcher's own options:
 ```bash
-cs launch --use-bootstrap sh.almond::launcher:@VERSION@ -- --help
+cs launch --use-bootstrap @EXTRA_COURSIER_ARGS@sh.almond::launcher:@VERSION@ -- --help
 ```
 
 Kernel options that the launcher does not expose directly can be forwarded to the spawned kernel
 after an extra `--`:
 ```bash
-cs launch --use-bootstrap sh.almond::launcher:@VERSION@ -- \
+cs launch --use-bootstrap @EXTRA_COURSIER_ARGS@sh.almond::launcher:@VERSION@ -- \
   --scala @SCALA213_VERSION@ --install -- --toree-api
 ```
 See [Options](install-options.md) for the complete list of kernel and launcher options.
@@ -121,7 +121,7 @@ Kernels spawned by the newer launcher default to a 512 MB maximum heap size (1 G
 [debugger](usage-debugger.md) is enabled). Override it in any of three ways:
 - at install time with `--java-opt`:
   ```bash
-  cs launch --use-bootstrap sh.almond::launcher:@VERSION@ -- \
+  cs launch --use-bootstrap @EXTRA_COURSIER_ARGS@sh.almond::launcher:@VERSION@ -- \
     --scala @SCALA213_VERSION@ --install --java-opt -Xmx4g
   ```
 - in a notebook's first cell with `//> using javaOpt "-Xmx4g"`,
@@ -134,7 +134,7 @@ The default heap limit is disabled as soon as any of these sets `-Xmx`, `-XX:Max
 
 `--java-opt` also works when installing a fixed-Scala kernel directly:
 ```bash
-cs launch --use-bootstrap almond:@VERSION@ --scala @SCALA213_VERSION@ -- \
+cs launch --use-bootstrap @EXTRA_COURSIER_ARGS@almond:@VERSION@ --scala @SCALA213_VERSION@ -- \
   --install --java-opt -Xmx4g
 ```
 The options are written into `kernel.json` right after the `java` executable.
@@ -149,7 +149,7 @@ own `-cp`. Pass them at install time via
 [`--extra-startup-class-path`](install-options.md#--extra-startup-class-path), for example using
 [coursier s3-support](https://github.com/coursier/s3-support):
 ```bash
-cs launch --use-bootstrap sh.almond::launcher:@VERSION@ -- \
+cs launch --use-bootstrap @EXTRA_COURSIER_ARGS@sh.almond::launcher:@VERSION@ -- \
   --install \
   --scala @SCALA213_VERSION@ \
   --extra-startup-class-path "$(cs fetch io.get-coursier:s3-support:0.1.0)"
@@ -162,7 +162,7 @@ To replace Maven Central with custom Maven repositories, set
 and in the installed kernel spec via `--env`:
 ```bash
 export COURSIER_REPOSITORIES="ivy2Local|https://artifacts.company.com/maven"
-cs launch --use-bootstrap almond:@VERSION@ --scala @SCALA213_VERSION@ -- \
+cs launch --use-bootstrap @EXTRA_COURSIER_ARGS@almond:@VERSION@ --scala @SCALA213_VERSION@ -- \
   --install \
   --env COURSIER_REPOSITORIES
 ```

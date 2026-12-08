@@ -54,7 +54,7 @@ installation, are ignored with a warning.
 The newer launcher supports custom directive groups handled by an external executable configured
 via [`--custom-directive-group`](install-options.md#--custom-directive-group) at install time:
 ```bash
-cs launch --use-bootstrap sh.almond::launcher:@VERSION@ -- --install \
+cs launch --use-bootstrap @EXTRA_COURSIER_ARGS@sh.almond::launcher:@VERSION@ -- --install \
   --custom-directive-group spark:/path/to/handle-spark-directives
 ```
 

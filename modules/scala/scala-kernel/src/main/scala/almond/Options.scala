@@ -264,7 +264,7 @@ final case class Options(
       |Enable it when installing the kernel:
       |
       |```bash
-      |cs launch --use-bootstrap almond:@VERSION@ --scala @SCALA213_VERSION@ -- --install --silent-imports
+      |cs launch --use-bootstrap @EXTRA_COURSIER_ARGS@almond:@VERSION@ --scala @SCALA213_VERSION@ -- --install --silent-imports
       |```
       |
       |Add `--force` when replacing an existing kernel installation.
@@ -289,14 +289,14 @@ final case class Options(
       |Enable it when installing the kernel:
       |
       |```bash
-      |cs launch --use-bootstrap almond:@VERSION@ --scala @SCALA213_VERSION@ -- --install --output-style python
+      |cs launch --use-bootstrap @EXTRA_COURSIER_ARGS@almond:@VERSION@ --scala @SCALA213_VERSION@ -- --install --output-style python
       |```
       |
       |The [newer launcher](install-advanced.md#creating-an-almond-launcher-and-installing-it---newer-launcher)
       |also accepts this option directly:
       |
       |```bash
-      |cs launch --use-bootstrap sh.almond::launcher:@VERSION@ -- --install --output-style python
+      |cs launch --use-bootstrap @EXTRA_COURSIER_ARGS@sh.almond::launcher:@VERSION@ -- --install --output-style python
       |```
       |
       |Add `--force` when replacing an existing kernel installation, then start a new

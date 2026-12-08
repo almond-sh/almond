@@ -218,7 +218,7 @@ Suppress the automatic output for `import` statements. Disabled by default.
 Enable it when installing the kernel:
 
 ```bash
-cs launch --use-bootstrap almond:@VERSION@ --scala @SCALA213_VERSION@ -- --install --silent-imports
+cs launch --use-bootstrap @EXTRA_COURSIER_ARGS@almond:@VERSION@ --scala @SCALA213_VERSION@ -- --install --silent-imports
 ```
 
 Add `--force` when replacing an existing kernel installation.
@@ -241,14 +241,14 @@ Accepts:
 Enable it when installing the kernel:
 
 ```bash
-cs launch --use-bootstrap almond:@VERSION@ --scala @SCALA213_VERSION@ -- --install --output-style python
+cs launch --use-bootstrap @EXTRA_COURSIER_ARGS@almond:@VERSION@ --scala @SCALA213_VERSION@ -- --install --output-style python
 ```
 
 The [newer launcher](install-advanced.md#creating-an-almond-launcher-and-installing-it---newer-launcher)
 also accepts this option directly:
 
 ```bash
-cs launch --use-bootstrap sh.almond::launcher:@VERSION@ -- --install --output-style python
+cs launch --use-bootstrap @EXTRA_COURSIER_ARGS@sh.almond::launcher:@VERSION@ -- --install --output-style python
 ```
 
 Add `--force` when replacing an existing kernel installation, then start a new
@@ -621,7 +621,7 @@ accepts most of the options above directly, along with a few options of its own,
 
 It accepts the other options of the kernel, marked as such above, after an extra `--`, like
 ```text
-$ cs launch --use-bootstrap sh.almond::launcher:@VERSION@ -- --scala @SCALA213_VERSION@ --install -- --toree-api
+$ cs launch --use-bootstrap @EXTRA_COURSIER_ARGS@sh.almond::launcher:@VERSION@ -- --scala @SCALA213_VERSION@ --install -- --toree-api
 ```
 
 Run the launchers with `--help` to list all the options they accept.

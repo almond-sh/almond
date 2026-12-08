@@ -18,7 +18,7 @@ the [newer launcher](install-advanced.md#creating-an-almond-launcher-and-install
 - [`--toree-compatibility`](install-options.md#--toree-compatibility): enables both.
 
 ```bash
-cs launch --use-bootstrap sh.almond::launcher:@VERSION@ -- \
+cs launch --use-bootstrap @EXTRA_COURSIER_ARGS@sh.almond::launcher:@VERSION@ -- \
   --install \
   --scala @SCALA213_VERSION@ \
   --toree-compatibility
@@ -78,7 +78,7 @@ cat > predef.sc <<'EOF'
 almond.spark.ToreeSql.setup()
 EOF
 
-cs launch --use-bootstrap sh.almond::launcher:@VERSION@ -- \
+cs launch --use-bootstrap @EXTRA_COURSIER_ARGS@sh.almond::launcher:@VERSION@ -- \
   --install \
   --scala @SCALA213_VERSION@ \
   --toree-compatibility \

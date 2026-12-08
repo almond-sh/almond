@@ -45,13 +45,13 @@ rm -f almond
 Instead of `cs launch --use-bootstrap`, you can generate a launcher file explicitly with
 `cs bootstrap` and run it yourself:
 ```bash
-cs bootstrap almond:@VERSION@ --scala @SCALA_VERSION@ -o almond
+cs bootstrap @EXTRA_COURSIER_ARGS@almond:@VERSION@ --scala @SCALA_VERSION@ -o almond
 ./almond --install
 rm -f almond
 ```
 The same works for the [newer launcher](install-advanced.md#creating-an-almond-launcher-and-installing-it---newer-launcher):
 ```bash
-cs bootstrap sh.almond::launcher:@VERSION@ -o almond
+cs bootstrap @EXTRA_COURSIER_ARGS@sh.almond::launcher:@VERSION@ -o almond
 ./almond --scala @SCALA_VERSION@ --install
 rm -f almond
 ```
@@ -65,7 +65,7 @@ self-contained launcher that embeds all of its JARs so nothing needs to be downl
 
 Pass `--standalone` to `cs bootstrap` to build an all-included launcher:
 ```bash
-cs bootstrap --standalone \
+cs bootstrap --standalone @EXTRA_COURSIER_ARGS@\
     almond:@VERSION@ --scala @SCALA_VERSION@ \
     -o almond
 ./almond --install
