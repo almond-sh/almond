@@ -37,7 +37,9 @@ for SCALA_FULL_VERSION in ${SCALA_VERSIONS}; do
     EXTRA_ARGS+=(--force-version "org.scala-lang:${SCALA_MODULE}:${SCALA_FULL_VERSION}")
   done
   if [[ ${ALMOND_VERSION} == *-SNAPSHOT ]]; then
-    EXTRA_ARGS+=('--standalone')
+    # snapshots (and the Ammonite snapshots they depend on) are pushed there from the main branch,
+    # the default repositories (ivy2Local, Maven Central) are still tried first
+    EXTRA_ARGS+=('--standalone' -r https://central.sonatype.com/repository/maven-snapshots)
   fi
   # scala-kernel-api is loaded in a class loader shared with user code
   "$COURSIER" bootstrap \
