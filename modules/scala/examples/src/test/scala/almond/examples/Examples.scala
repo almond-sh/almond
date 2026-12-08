@@ -20,10 +20,15 @@ class Examples extends munit.FunSuite {
     val path = ExampleProperties.jupyterPath
 
     val repoUri = ExampleProperties.repoRoot.toNIO.toUri.toASCIIString.stripSuffix("/")
-    val snapshotRepoArgs =
-      if (ExampleProperties.useMavenSnapshots)
-        Seq("-r", "https://central.sonatype.com/repository/maven-snapshots")
-      else Nil
+    // The local repository first, in place of the default repositories: coursier takes a version
+    // from the first repository that has it, and the snapshot repository (or Ivy2 local) may also
+    // have the versions under test
+    val repositoryArgs =
+      (Seq(repoUri, "ivy2Local", "central") ++
+        (if (ExampleProperties.useMavenSnapshots)
+           Seq("https://central.sonatype.com/repository/maven-snapshots")
+         else Nil))
+        .flatMap(repo => Seq("-r", repo))
 
     // Installing the kernel like the documentation says to, from the modules under test, with the
     // app descriptor of the repository
@@ -38,9 +43,8 @@ class Examples extends munit.FunSuite {
       ExampleProperties.appChannel,
       "--default-channels=false",
       "--file-channels=false",
-      "-r",
-      repoUri,
-      snapshotRepoArgs,
+      "--no-default",
+      repositoryArgs,
       "--",
       "--jupyter-path",
       path / "kernels",

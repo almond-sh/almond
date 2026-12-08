@@ -197,18 +197,25 @@ object JupyterServer {
         "--file-channels=false"
       )
 
-    /** Repositories passed to `cs launch`, on top of the default ones */
+    /** Repositories the kernels are installed and resolve from, the local repository first
+      *
+      * Coursier takes a version from the first repository that has it, and the snapshot repository
+      * (or Ivy2 local) may also have the versions we build.
+      */
+    private def repositories: Seq[String] =
+      Seq(localRepoUri, "ivy2Local", "central") ++
+        (if (useMavenSnapshots) Seq(mavenSnapshots) else Nil)
+
+    /** Repositories passed to `cs launch`, in place of the default ones */
     def csRepositoryArgs: Seq[String] =
-      Seq("-r", localRepoUri) ++
-        (if (useMavenSnapshots) Seq("-r", mavenSnapshots) else Nil)
+      "--no-default" +: repositories.flatMap(repo => Seq("-r", repo))
 
     /** Repositories the kernels resolve from at runtime, as a `COURSIER_REPOSITORIES` value: the
       * special kernel fetches the actual kernel from them, and all the kernels the dependencies
       * users add
       */
     def kernelRepositories: String =
-      (Seq(localRepoUri, "ivy2Local", "central") ++
-        (if (useMavenSnapshots) Seq(mavenSnapshots) else Nil)).mkString("|")
+      repositories.mkString("|")
   }
 
   /** Options passed to all the kernels */

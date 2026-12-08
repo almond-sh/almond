@@ -70,19 +70,26 @@ class ProxyTests extends munit.FunSuite {
   /** Where the local repository with the Almond modules under test is mounted in the runner */
   private def localRepoInContainer = "file:///local-repo"
 
-  /** Repositories the kernels resolve from: the defaults, plus the local repository */
-  private def kernelRepositories =
-    (Seq("ivy2Local", "central") ++
-      (if (useMavenSnapshots) Seq(mavenSnapshots) else Nil) ++
-      Seq(localRepoInContainer)).mkString("|")
+  /** Repositories the kernels are installed and resolve from: the local repository, then the
+    * defaults
+    *
+    * The local repository comes first, as coursier takes a version from the first repository that
+    * has it, and the snapshot repository (or Maven Central, for a release) also has the versions
+    * under test.
+    */
+  private def repositories =
+    Seq(localRepoInContainer, "ivy2Local", "central") ++
+      (if (useMavenSnapshots) Seq(mavenSnapshots) else Nil)
+
+  /** The same, as a `COURSIER_REPOSITORIES` value for the kernels */
+  private def kernelRepositories = repositories.mkString("|")
 
   /** Where the app descriptors of the repository are mounted in the runner */
   private def appChannelInContainer = "/app-channel"
 
-  /** The same, for the cs command installing the kernels */
+  /** The same, for the cs command installing the kernels, in place of its default ones */
   private def csRepositoryArgs: Seq[String] =
-    Seq("-r", localRepoInContainer) ++
-      (if (useMavenSnapshots) Seq("-r", mavenSnapshots) else Nil)
+    "--no-default" +: repositories.flatMap(repo => Seq("-r", repo))
 
   private def shellQuote(s: String): String =
     "'" + s.replace("'", "'\\''") + "'"
