@@ -66,7 +66,7 @@ correctly.
 
 You can specify explicit Almond and Scala versions:
 ```bash
-cs launch --use-bootstrap almond:@VERSION@ --scala @SCALA213_VERSION@ -- --install
+cs launch --use-bootstrap @EXTRA_COURSIER_ARGS@almond:@VERSION@ --scala @SCALA213_VERSION@ -- --install
 ```
 Short Scala versions like `3`, `2.13`, or `2.12` are accepted too. See
 [Supported versions](install-versions.md) for compatible Almond, Scala, and Java combinations, and

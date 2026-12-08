@@ -851,7 +851,7 @@ object docs extends ScalaModule with AlmondRepositories {
       if (isSnapshot) """resolvers += Resolver.sonatypeRepo("snapshots")""" + "\n"
       else ""
     val extraCoursierArgs =
-      if (isSnapshot) "-r sonatype:snapshots "
+      if (isSnapshot) "-r central:maven-snapshots "
       else ""
 
     Seq(
