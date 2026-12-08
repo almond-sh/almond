@@ -8,6 +8,34 @@ abstract class KernelTestsDefinitions extends AlmondFunSuite {
 
   override def mightRetry = true
 
+  test0("almond modules from the local repository") { implicit forceVersion =>
+    // The snapshot versions under test are also in the Maven snapshot repository: check the
+    // kernel and its session use what we built, rather than what got published from there
+    val localRepo = KernelLauncher.localRepoRoot.toNIO.toUri.toASCIIString
+    kernelLauncher.withKernel { implicit runner =>
+      implicit val sessionId: SessionId = SessionId()
+      runner.withSession() { implicit session =>
+        execute(
+          // The API is in the session class path, the kernel implements it. A single
+          // expression, as Ammonite would run the statements of a block as separate ones.
+          s"""Seq(
+             |  classOf[almond.api.JupyterApi].getProtectionDomain,
+             |  kernel.getClass.getProtectionDomain
+             |)
+             |  .map(_.getCodeSource.getLocation.toURI)
+             |  .filter { uri =>
+             |    uri.getScheme != "file" ||
+             |      !java.nio.file.Paths.get(uri)
+             |        .startsWith(java.nio.file.Paths.get(java.net.URI.create("$localRepo")))
+             |  }
+             |  .mkString(", ")
+             |""".stripMargin,
+          "res1: String = \"\""
+        )
+      }
+    }
+  }
+
   test0("user class path") { implicit forceVersion =>
     kernelLauncher.withKernel { implicit runner =>
       implicit val sessionId: SessionId = SessionId()

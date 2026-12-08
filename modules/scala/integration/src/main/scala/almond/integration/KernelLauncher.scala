@@ -138,6 +138,26 @@ object KernelLauncher {
     case other   => sys.error(s"Unrecognized ALMOND_INTEGRATION_MAVEN_SNAPSHOTS value '$other'")
   }
 
+  /** Repositories the launchers and kernels under test are installed and resolved from
+    *
+    * The local repository, with the modules we build, comes first. The snapshot versions we build
+    * also exist in the Maven snapshot repository (published from the main branch) and possibly in
+    * the Ivy2 local one, and coursier takes a snapshot from the first repository that has it -
+    * looking at repositories in order, first among what it has in cache (which includes everything
+    * from local repositories), then by downloading. So any repository listed before ours would have
+    * launchers pick almond modules from there rather than the ones under test, as soon as the
+    * coursier cache has them.
+    */
+  lazy val repositories: Seq[String] = {
+    val defaultRepos = sys.env.get("COURSIER_REPOSITORIES") match {
+      case Some(value) => value.split('|').toSeq.map(_.trim).filter(_.nonEmpty)
+      case None =>
+        Seq("ivy2Local", "central") ++
+          (if (useMavenSnapshots) Seq(mavenSnapshotsRepo) else Nil)
+    }
+    localRepoRoot.toNIO.toUri.toASCIIString.stripSuffix("/") +: defaultRepos
+  }
+
   object TmpDir {
 
     private lazy val baseTmpDir = {
@@ -331,10 +351,9 @@ class KernelLauncher(
     */
   private def useStandaloneLauncher = standaloneLauncher && !isTwoStepStartup
 
-  /** Repositories passed to `cs`, on top of its default ones */
+  /** Repositories passed to `cs`, in place of its default ones, so that ours comes first */
   private def csRepositoryArgs: Seq[String] =
-    Seq("-r", localRepoRoot.toNIO.toUri.toASCIIString.stripSuffix("/")) ++
-      (if (useMavenSnapshots) Seq("-r", mavenSnapshotsRepo) else Nil)
+    "--no-default" +: repositories.flatMap(repo => Seq("-r", repo))
 
   /** What `cs launch` runs to install kernels, along with its options, like the installation pages
     * of the documentation say to
@@ -793,17 +812,7 @@ class KernelLauncher(
         }
 
         output.printStream.println(s"Running ${command.value.mkString(" ")}")
-        val extraEnv = {
-          val baseRepos = sys.env.getOrElse(
-            "COURSIER_REPOSITORIES",
-            if (useMavenSnapshots) s"ivy2Local|central|$mavenSnapshotsRepo"
-            else "ivy2Local|central"
-          )
-          Map(
-            "COURSIER_REPOSITORIES" ->
-              s"$baseRepos|${localRepoRoot.toNIO.toUri.toASCIIString.stripSuffix("/")}"
-          )
-        }
+        val extraEnv = Map("COURSIER_REPOSITORIES" -> repositories.mkString("|"))
 
         assert(proc == null)
         proc = os.proc(command).spawn(
