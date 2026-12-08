@@ -94,7 +94,8 @@ With Scala 3, right after an opening parenthesis, like in `List(1, 2).map(`, the
 being called is inspected.
 
 The documentation of a class is read from the source JAR of its library, or, for
-Scala 3 libraries, from their TASTy files. The source JARs of the dependencies of the
+Scala 3 libraries, from their TASTy files. Inspection replies include both HTML and plain-text
+representations, so they work in JupyterLab as well as in VS Code's Contextual Help panel. The source JARs of the dependencies of the
 kernel and of the dependencies added with [`//> using dep`](usage-directives.md) or
 `import $ivy` are available. Those of JARs added with
 [`--extra-class-path`](install-options.md#--extra-class-path), `import $cp`, or
@@ -121,6 +122,12 @@ of the Jupyter protocol. Console front-ends, like
 [Jupyter console](https://jupyter-console.readthedocs.io), send those to decide what pressing
 Enter does: run the code if it is complete, or start a new line, indented, if it isn't, like
 after `def f(n: Int) = {`.
+
+## Custom completions and inspections
+
+Libraries that introduce non-Scala cells via [execute hooks](api-jupyter.md#execute-hooks) can
+also register [completion and inspection hooks](api-jupyter.md#completion-and-inspection-hooks) on
+`kernel` to provide language-specific completions and tooltips for those cells.
 
 ## Differences with language servers
 
