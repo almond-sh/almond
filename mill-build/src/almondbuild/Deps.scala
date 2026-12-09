@@ -31,7 +31,7 @@ object Deps {
 
   // Lives in its own repository (https://github.com/almond-sh/almond-scalapy) since 0.15.0. The
   // kernel adds it automatically, with this version by default, when ScalaPy is loaded.
-  def almondScalapy = mvn"sh.almond::almond-scalapy:0.15.1-20261204.182046-27"
+  def almondScalapy = mvn"sh.almond::almond-scalapy:0.16.0"
   // The ScalaPy version `//> using python` loads by default (not a dependency of ours)
   def scalapy = mvn"dev.scalapy::scalapy-core:0.5.3"
   // Lives in its own repository (https://github.com/almond-sh/almond-jackson) since 0.15.0. The
@@ -70,7 +70,7 @@ object Deps {
       .exclude(("org.scalameta", "semanticdb-shared_*"))
       .exclude(guavaListenableFuture)
   def ammoniteReplApi    = mvn"sh.almond.ammonite::ammonite-repl-api:${Versions.ammonite}"
-  def ammoniteSpark      = mvn"sh.almond::ammonite-spark:0.14.0-RC8"
+  def ammoniteSpark      = mvn"sh.almond::ammonite-spark:0.16.0"
   def caseAppAnnotations = mvn"com.github.alexarchambault::case-app-annotations:${Versions.caseApp}"
   def caseApp            = mvn"com.github.alexarchambault::case-app:${Versions.caseApp}"
   def classPathUtil      = mvn"io.get-coursier::class-path-util:0.1.4"
