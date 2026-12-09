@@ -62,6 +62,13 @@ object TestUtil {
       case _                     => false
     }
 
+  /** Whether the Scala version the kernel runs lets cells use capture checking */
+  def hasCaptureChecking: Boolean =
+    ammonite.compiler.CompilerBuilder.scalaVersion.split('.') match {
+      case Array("3", minor, _*) => minor.toInt >= 10
+      case _                     => false
+    }
+
   implicit class IOOps[T](private val io: IO[T]) extends AnyVal {
     // beware this is not *exactly* a timeout, more a max idle time say… (see the scaladoc of IO.unsafeRunTimed)
     def unsafeRunTimedOrThrow(ioRuntime: IORuntime, duration: Duration = Duration.Inf): T =

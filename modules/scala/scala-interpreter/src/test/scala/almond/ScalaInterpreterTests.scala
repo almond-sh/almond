@@ -1181,6 +1181,54 @@ object ScalaInterpreterTests extends TestSuite {
         assert(text.contains(""""varType":"(x : Int, y : String)""""))
       }
     }
+    test("capture checking") {
+      // Cells keeping capabilities in vals need the capture checking support of our Ammonite
+      // fork, and almond's own code around cells (variable inspector, result printing) should
+      // not get in the way
+      if (TestUtil.hasCaptureChecking) {
+        val interpreter = newInterpreter()
+        val initCode    = "_root_.almond.api.JupyterAPIHolder.value.VariableInspector.init()"
+        assert(interpreter.execute(initCode).success)
+        assert(interpreter.execute("import language.experimental.captureChecking").success)
+        assert(interpreter.execute(
+          "class Logger extends caps.SharedCapability { def log(s: String): Int = s.length }"
+        ).success)
+        val res = interpreter.execute("val l = new Logger")
+        assert(res.success)
+        // capture checking syntax, only parsed fine with the import of an earlier cell in effect
+        assert(
+          interpreter.execute("def f(x: Logger^): () ->{x} Int = () => x.log(\"abc\")").success
+        )
+        assert(interpreter.execute("val g = f(l)").success)
+        val res0        = interpreter.execute("g()")
+        val expectedRes = ExecuteResult.Success(DisplayData.text("res7: Int = 3"))
+        assert(res0 == expectedRes)
+
+        val outputHandler = new MockOutputHandler
+        val dictListCode  = "_root_.almond.api.JupyterAPIHolder.value.VariableInspector.dictList()"
+        assert(interpreter.execute(dictListCode, outputHandler = Some(outputHandler)).success)
+        val text = outputHandler.displayed()
+          .flatMap(_.detailedData.get("text/plain").flatMap(_.asString))
+          .mkString
+        assert(text.contains(""""varName":"l""""))
+
+        // leaks are still reported
+        assert(interpreter.execute(
+          "def withLogger[T](op: Logger^ => T): T = op(new Logger)"
+        ).success)
+        val errors = new StringBuilder
+        val errOutputHandler = new MockOutputHandler {
+          override def stderr(s: String): Unit = errors.append(s)
+          override def canOutput(): Boolean    = true
+        }
+        val leak = interpreter.execute(
+          "val leaked = withLogger(l2 => () => l2.log(\"leak\"))",
+          outputHandler = Some(errOutputHandler)
+        )
+        assert(!leak.success)
+        assert(errors.toString.contains("outlives its scope"))
+      }
+    }
     test("futures outside of cell results") {
       // With background variable updates, futures in cell results are rendered as placeholders,
       // that get updated upon completion. Elsewhere, they should be printed as-is.
