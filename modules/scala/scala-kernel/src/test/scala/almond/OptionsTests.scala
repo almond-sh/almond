@@ -44,6 +44,47 @@ object OptionsTests extends TestSuite {
       assert(res == Some("1.2.3"))
     }
 
+    test("snapshot repository") {
+      test("added for snapshot auto-dependencies") {
+        val repos = Options(
+          extraRepository = List("https://repo.example.com/maven2"),
+          defaultAlmondScalapyVersion = Some("0.15.1-20261204.182046-27"),
+          defaultAlmondSparkVersion = Some("1.0.0")
+        ).extraRepositories()
+        assert(repos == Seq("https://repo.example.com/maven2", "central:maven-snapshots"))
+      }
+      test("added for -SNAPSHOT auto-versions") {
+        val repos = Options(
+          defaultAutoDependencies = false,
+          defaultAutoVersions = false,
+          autoVersion = List("org::foo:1.0-SNAPSHOT")
+        ).extraRepositories()
+        assert(repos == Seq("central:maven-snapshots"))
+      }
+      test("not added for releases") {
+        val repos = Options(
+          defaultAutoDependencies = false,
+          defaultAutoVersions = false,
+          autoDependency = List("org::trigger=>org::added:2.0"),
+          autoVersion = List("org::foo:1.0")
+        ).extraRepositories()
+        assert(repos.isEmpty)
+      }
+      test("not added twice") {
+        val repos = Options(
+          extraRepository = List("central:maven-snapshots"),
+          defaultAlmondScalapyVersion = Some("0.15.1-SNAPSHOT")
+        ).extraRepositories()
+        assert(repos == Seq("central:maven-snapshots"))
+      }
+      test("parsed by the kernel") {
+        val res = Execute.parseRepository(Options.mavenSnapshots)
+        assert(res.isRight)
+        val repo = res.toOption.get.toString
+        assert(repo.contains("central.sonatype.com/repository/maven-snapshots"))
+      }
+    }
+
     test("malformed force property") {
       val ex = assertThrows[RuntimeException] {
         Options(forceProperty = List("foo")).forceProperties()

@@ -695,6 +695,24 @@ final case class Options(
     default ++ fromArgs
   }
 
+  /** The repositories to add when the kernel starts: those of `--extra-repository`, and the Maven
+    * Central snapshots one if the dependencies the kernel adds or picks versions for automatically
+    * (almond-scalapy, almond-spark, our own modules…) include snapshots, as these are only pushed
+    * there.
+    */
+  def extraRepositories(): Seq[String] = {
+    val autoVersions = autoDependencyMap().valuesIterator.flatten.map(_.getVersion) ++
+      autoVersionsMap().valuesIterator
+    val needsSnapshots = autoVersions.exists(Options.isSnapshot) &&
+      !extraRepository.contains(Options.mavenSnapshots)
+    val snapshots =
+      if (needsSnapshots)
+        Seq(Options.mavenSnapshots)
+      else
+        Nil
+    extraRepository ++ snapshots
+  }
+
   def autoVersionsMap(): Map[Module, String] = {
 
     val default =
@@ -852,5 +870,13 @@ object Options {
   implicit lazy val help: Help[Options] = Help.derive
     // not sure why the @ProgName annotation above isn't picked here
     .withProgName("almond")
+
+  def mavenSnapshots = "central:maven-snapshots"
+
+  /** Whether a version is a snapshot one, either 1.2.3-SNAPSHOT, or a specific build of it, like
+    * 1.2.3-20261204.182046-27
+    */
+  def isSnapshot(version: String): Boolean =
+    version.endsWith("-SNAPSHOT") || version.matches(".*-\\d{8}\\.\\d{6}-\\d+")
 
 }
