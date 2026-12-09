@@ -193,7 +193,7 @@ object ScalaKernel extends CaseApp[Options] {
     val interpreter = new ScalaInterpreter(
       params = ScalaInterpreterParams(
         updateBackgroundVariablesEcOpt = Some(threads.updateBackgroundVariablesEc),
-        extraRepos = options.extraRepository,
+        extraRepos = options.extraRepositories(),
         extraBannerOpt = options.banner,
         extraLinks = extraLinks,
         predefCode = options.predefCode,
