@@ -1,30 +1,14 @@
 package almond.interpreter.api
 
-import almond.interpreter.api.internal.DisplayDataCompat
-
 import java.util.Base64
 
 import scala.collection.immutable.ListMap
 
 /** Data that can be pushed to and displayed in the Jupyter UI */
 final class DisplayData private (private val impl: DisplayData.Impl)
-    extends Product with Serializable with DisplayDataCompat {
+    extends Product with Serializable {
 
   import DisplayData.Value
-
-  @deprecated("Prefer using DisplayData(), then calling with* methods on it", "0.14.2")
-  def this(
-    data: Map[String, String],
-    metadata: Map[String, String] = Map.empty,
-    idOpt: Option[String] = None
-  ) =
-    this(
-      DisplayData.Impl(
-        ListMap(data.map { case (k, v) => (k, DisplayData.Value.String(v)) }.toSeq: _*),
-        ListMap(metadata.map { case (k, v) => (k, DisplayData.Value.String(v)) }.toSeq: _*),
-        idOpt
-      )
-    )
 
   override def equals(other: Any): Boolean =
     other.isInstanceOf[DisplayData] &&
@@ -59,29 +43,6 @@ final class DisplayData private (private val impl: DisplayData.Impl)
   override def productPrefix: String =
     "DisplayData"
 
-  @deprecated(
-    "Use detailedData instead, that preserves the nature - string or JSON - of values",
-    "0.14.2"
-  )
-  def data: Map[String, String] =
-    data0
-  protected def data0: Map[String, String] =
-    impl.data.map {
-      case (k, v: Value.String) => (k, v.value)
-      case (k, v: Value.Json)   => (k, v.value)
-    }
-  @deprecated(
-    "Use detailedMetadata instead, that preserves the nature - string or JSON - of values",
-    "0.14.2"
-  )
-  def metadata: Map[String, String] =
-    metadata0
-  protected def metadata0: Map[String, String] =
-    impl.metadata.map {
-      case (k, v: Value.String) => (k, v.value)
-      case (k, v: Value.Json)   => (k, v.value)
-    }
-
   /** The data to be displayed
     *
     * Keys are a MIME type, values are either a string (via `Value.String`) or JSON (via
@@ -101,35 +62,6 @@ final class DisplayData private (private val impl: DisplayData.Impl)
     */
   def idOpt: Option[String] =
     impl.idOpt
-
-  @deprecated(
-    "Use withDetailedData instead, that preserves the nature - string or JSON - of values",
-    "0.14.2"
-  )
-  def withData(data: Map[String, String]): DisplayData =
-    withData0(data)
-  private def withData0(data: Map[String, String]): DisplayData =
-    new DisplayData(
-      impl.copy(
-        data = ListMap(
-          data.map { case (k, v) => (k, Value.String(v)) }.toSeq: _*
-        )
-      )
-    )
-  @deprecated(
-    "Use withDetailedData instead, that preserves the nature - string or JSON - of values",
-    "0.14.2"
-  )
-  def withMetadata(metadata: Map[String, String]): DisplayData =
-    withMetadata0(metadata)
-  private def withMetadata0(metadata: Map[String, String]): DisplayData =
-    new DisplayData(
-      impl.copy(
-        metadata = ListMap(
-          metadata.map { case (k, v) => (k, Value.String(v)) }.toSeq: _*
-        )
-      )
-    )
 
   /** Updates the data of this display data
     *
@@ -233,17 +165,9 @@ final class DisplayData private (private val impl: DisplayData.Impl)
     */
   def update()(implicit outputHandler: OutputHandler): Unit =
     outputHandler.updateDisplay(this)
-
-  @deprecated("Prefer using the with* methods", "0.14.2")
-  def copy(
-    data: Map[String, String] = data0,
-    metadata: Map[String, String] = metadata0,
-    idOpt: Option[String] = idOpt
-  ): DisplayData =
-    withData0(data).withMetadata0(metadata).withId(idOpt)
 }
 
-object DisplayData extends DisplayDataCompat.Companion {
+object DisplayData {
 
   /** A value that can either an actual `String`, or stringified JSON
     *
@@ -273,23 +197,6 @@ object DisplayData extends DisplayDataCompat.Companion {
   /** Creates a new initially empty `DisplayData` */
   def apply(): DisplayData =
     empty
-
-  @deprecated(
-    "Prefer the constructor with no argument, then calling add and addStringifiedJson on it",
-    "0.14.2"
-  )
-  def apply(
-    data: Map[String, String],
-    metadata: Map[String, String] = Map.empty,
-    idOpt: Option[String] = None
-  ): DisplayData =
-    new DisplayData(
-      Impl(
-        ListMap(data.map { case (k, v) => (k, Value.String(v)) }.toSeq: _*),
-        ListMap(metadata.map { case (k, v) => (k, Value.String(v)) }.toSeq: _*),
-        idOpt
-      )
-    )
 
   private final case class Impl(
     data: ListMap[String, Value],
@@ -340,16 +247,4 @@ object DisplayData extends DisplayDataCompat.Companion {
     def asJs: DisplayData =
       empty.add(ContentType.js, s)
   }
-
-  protected def data0(data: DisplayData): Map[String, String] =
-    data.data0
-  protected def metadata0(data: DisplayData): Map[String, String] =
-    data.metadata0
-  protected def withData0(displayData: DisplayData, data: Map[String, String]): DisplayData =
-    displayData.withData0(data)
-  protected def withMetadata0(
-    displayData: DisplayData,
-    metadata: Map[String, String]
-  ): DisplayData =
-    displayData.withMetadata0(metadata)
 }

@@ -50,7 +50,7 @@ Most:
   Jupyter protocol 5.6), and the files the launcher hands over to the kernel: `almond/kernel/Kernel.scala`,
   `modules/scala/launcher`;
 - the display helpers that produce HTML, Markdown, SVG or JavaScript outputs out of values:
-  `modules/api/src/main/scala/almond/display/`, `almond/api/helpers/`, and the rendering of
+  `modules/api/src/main/scala/almond/display/`, and the rendering of
   values and errors in `modules/scala/scala-interpreter`;
 - dependency and repository handling in `modules/scala/scala-interpreter` and
   `modules/scala/kernel-helpers` (repository parsing, http vs https, checksums).

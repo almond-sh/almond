@@ -50,20 +50,6 @@ final class ZeromqThreads private (
   ) =
     this(channelEces, selectorOpenCloseEces, Some(pollingEces), context)
 
-  @deprecated("Use the constructor accepting ExecutionContextExecutorService-s instead", "0.14.2")
-  def this(
-    ecs: Channel => ExecutionContext,
-    selectorOpenCloseEc: ExecutionContext,
-    pollingEc: ExecutionContext,
-    context: ZMQ.Context
-  ) =
-    this(
-      c => ZeromqThreads.eces(ecs(c)),
-      ZeromqThreads.eces(selectorOpenCloseEc),
-      Some(ZeromqThreads.eces(pollingEc)),
-      context
-    )
-
   /** Not used by almond anymore
     *
     * If none was passed when creating this [[ZeromqThreads]], this is [[selectorOpenCloseEces]].
@@ -126,22 +112,6 @@ final class ZeromqThreads private (
   override def toString(): String =
     s"ZeromqThreads($channelEces, $selectorOpenCloseEces, $pollingEces0, $context, $maxMessageSize, $reusePort)"
 
-  @deprecated("Use with* methods instead", "0.14.2")
-  def copy(
-    ecs: Channel => ExecutionContext = c => channelEces(c),
-    selectorOpenCloseEc: ExecutionContext = selectorOpenCloseEces,
-    pollingEc: ExecutionContext = pollingEces0,
-    context: ZMQ.Context = context
-  ): ZeromqThreads =
-    new ZeromqThreads(
-      c => ZeromqThreads.eces(ecs(c)),
-      ZeromqThreads.eces(selectorOpenCloseEc),
-      Some(ZeromqThreads.eces(pollingEc)),
-      context,
-      maxMessageSize,
-      reusePort
-    )
-
   def close(): Unit = {
     closePools()
     context.close()
@@ -153,19 +123,9 @@ final class ZeromqThreads private (
     selectorOpenCloseEces.shutdown()
     pollingEcesOpt.foreach(_.shutdown())
   }
-
-  @deprecated("Use channelEces instead", "0.14.2")
-  def ecs: Channel => ExecutionContext =
-    c => channelEces(c)
-
-  @deprecated("Use selectorOpenCloseEces instead", "0.14.2")
-  def selectorOpenCloseEc: ExecutionContext = selectorOpenCloseEces
-
-  @deprecated("Not used anymore", "0.14.2")
-  def pollingEc: ExecutionContext = pollingEces0
 }
 
-object ZeromqThreads extends ZeromqThreadsCompat.Companion {
+object ZeromqThreads {
 
   /** Default maximum size of incoming messages (500 MiB) */
   def defaultMaxMessageSize: Long = 500L * 1024L * 1024L
@@ -194,53 +154,6 @@ object ZeromqThreads extends ZeromqThreadsCompat.Companion {
       )
     }
   }
-
-  private def eces(ec: ExecutionContext): ExecutionContextExecutorService =
-    ec match {
-      case eces0: ExecutionContextExecutorService => eces0
-      case _ =>
-        new ExecutionContextExecutorService {
-          import java.util.{Collection, List => JList}
-          import java.util.concurrent.{Callable, Future, TimeUnit}
-          import scala.collection.JavaConverters._
-
-          override def execute(runnable: Runnable): Unit     = ec.execute(runnable)
-          override def reportFailure(cause: Throwable): Unit = ec.reportFailure(cause)
-
-          override def shutdown(): Unit                                   = ()
-          override def shutdownNow(): JList[Runnable]                     = Nil.asJava
-          override def isShutdown(): Boolean                              = true
-          override def isTerminated(): Boolean                            = true
-          override def awaitTermination(x: Long, unit: TimeUnit): Boolean = true
-
-          override def submit[T](x: Callable[T]): Future[T]                            = ???
-          override def submit[T](x: Runnable, t: T): Future[T]                         = ???
-          override def submit(x: Runnable): Future[_]                                  = ???
-          override def invokeAll[T](x: Collection[_ <: Callable[T]]): JList[Future[T]] = ???
-          override def invokeAll[T](
-            x: Collection[_ <: Callable[T]],
-            len: Long,
-            unit: TimeUnit
-          ): JList[Future[T]] = ???
-          override def invokeAny[T](x: Collection[_ <: Callable[T]]): T = ???
-          override def invokeAny[T](x: Collection[_ <: Callable[T]], len: Long, unit: TimeUnit): T =
-            ???
-        }
-    }
-
-  @deprecated("Use the override accepting ExecutionContextExecutorService-s instead", "0.14.2")
-  def apply(
-    ecs: Channel => ExecutionContext,
-    selectorOpenCloseEc: ExecutionContext,
-    pollingEc: ExecutionContext,
-    context: ZMQ.Context
-  ): ZeromqThreads =
-    new ZeromqThreads(
-      c => eces(ecs(c)),
-      eces(selectorOpenCloseEc),
-      Some(eces(pollingEc)),
-      context
-    )
 
   @deprecated("pollingEc isn't used anymore, use the override not accepting it", "0.15.1")
   def apply(

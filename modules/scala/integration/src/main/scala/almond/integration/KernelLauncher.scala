@@ -885,7 +885,7 @@ class KernelLauncher(
           val conn0 = updatedParams
             .channels(
               bind = false,
-              zeromqThreads.copy(context = ctx),
+              ZeromqThreads(zeromqThreads.channelEces, zeromqThreads.selectorOpenCloseEces, ctx),
               lingerPeriod = Some(Duration.Inf),
               logCtx = TestLogging.logCtxForOutput(output),
               identityOpt = Some(UUID.randomUUID().toString),

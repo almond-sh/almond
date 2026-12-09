@@ -1,6 +1,7 @@
 package almondbuild
 
 import com.github.lolgab.mill.mima.*
+import coursier.version.Version
 import mill.*
 import mill.api.*
 
@@ -11,8 +12,12 @@ object Mima extends ExternalModule {
       .replace("-RC", "-")
       .forall(c => c == '.' || c == '-' || c.isDigit)
 
+  // 0.16.0 removed the APIs deprecated until then, so we only check binary compatibility with
+  // the releases from it on
+  private def firstVersion = Version("0.16.0")
+
   def binaryCompatibilityVersions: T[Seq[String]] = Task.Input {
-    os.proc("git", "tag", "--merged", "HEAD^", "--contains", "v0.14.0")
+    os.proc("git", "tag", "--merged", "HEAD^")
       .call()
       .out
       .lines()
@@ -20,8 +25,8 @@ object Mima extends ExternalModule {
       .map(_.trim)
       .filter(_.startsWith("v"))
       .map(_.stripPrefix("v"))
-      .filter(_ != "0.14.0") // borked?
       .filter(stable)
+      .filter(v => Version(v) >= firstVersion)
       .toVector
   }
 
