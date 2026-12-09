@@ -10,7 +10,7 @@
 # deepnote/python images are linux/amd64 only, so is this image.
 
 # Pinned by digest, for the same reasons as the base image of the main Dockerfile (Dependabot updates it)
-FROM deepnote/python:3.14@sha256:5d1debe67c6b57220bb6c07cb31fe3d2e410c685e4a521d99d00e4db1d834a69
+FROM deepnote/python:3.14@sha256:e562c5532ce299817bdc29133340766ebe787506d1eebdcb21e3bdf8d7f2f05c
 
 # Deepnote's images set DEEPNOTE_PYTHON_KERNEL_ONLY=true, which makes Deepnote ignore non-Python
 # kernels (Deepnote's own R image empties it too). DEFAULT_KERNEL_NAME is the kernel Deepnote uses
