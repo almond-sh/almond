@@ -3,12 +3,12 @@ package almondbuild
 object Versions {
   // Snapshot of our Ammonite fork, pinned to a specific build of it: a timestamped version,
   // rather than 3.1.1-SNAPSHOT that resolves to whatever was last published
-  def ammonite = "3.1.1-20261208.142311-46"
+  def ammonite = "3.1.1-20261209.000555-49"
   // Same snapshot build as ammonite above, but snapshot build numbers are per module, and
   // ammonite-directives was added to the fork later than the other modules
-  def ammoniteDirectives = "3.1.1-20261208.142311-13"
+  def ammoniteDirectives = "3.1.1-20261209.000555-16"
   // Same, for ammonite-debugger, added to the fork later still
-  def ammoniteDebugger = "3.1.1-20261208.142311-9"
+  def ammoniteDebugger = "3.1.1-20261209.000555-12"
   def caseApp          = "2.1.1"
   def coursier         = "2.1.27"
   def jsoniterScala    = "2.13.5"

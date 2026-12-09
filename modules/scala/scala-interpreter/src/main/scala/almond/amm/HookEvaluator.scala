@@ -35,6 +35,30 @@ case class HookEvaluator(
         contextClassLoader
       )
     }
+  override def runLine(
+    cls: Class[_],
+    newImports: Imports,
+    usedEarlierDefinitions: Seq[String],
+    printer: Printer,
+    indexedWrapperName: Name,
+    wrapperPath: Seq[Name],
+    pkgName: Seq[Name],
+    silent: Boolean,
+    contextClassLoader: ClassLoader
+  ): Res[Evaluated] =
+    hook.wrap {
+      underlying.runLine(
+        cls,
+        newImports,
+        usedEarlierDefinitions,
+        printer,
+        indexedWrapperName,
+        wrapperPath,
+        pkgName,
+        silent,
+        contextClassLoader
+      )
+    }
   override def processScriptBlock(
     cls: Class[_],
     newImports: Imports,
