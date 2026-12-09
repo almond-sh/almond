@@ -7,8 +7,6 @@ object Versions {
   // Same snapshot build as ammonite above, but snapshot build numbers are per module, and
   // ammonite-directives was added to the fork later than the other modules
   def ammoniteDirectives = "3.1.1-20261209.194422-18"
-  // Same, for ammonite-debugger, added to the fork later still
-  def ammoniteDebugger = "3.1.1-20261209.194422-14"
   def caseApp          = "2.1.1"
   def coursier         = "2.1.27"
   def jsoniterScala    = "2.13.5"
