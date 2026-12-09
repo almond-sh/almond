@@ -62,8 +62,8 @@ $ docs/website/demos/record.sh
 ```
 The widgets demo needs Almond 0.16.0 or later, and the 0.1.0 release of
 [almond-widgets](https://github.com/almond-sh/almond-widgets) (its current recording was made with
-both built from sources, before they were released). The python demo needs an Almond version supporting `//> using python`, and an
-[almond-scalapy](https://github.com/almond-sh/almond-scalapy) release with `initPython` (its
+both built from sources, before they were released). The python demo needs an Almond version supporting `//> using python`, and
+[almond-scalapy](https://github.com/almond-sh/almond-scalapy) 0.16.0 or later, for `initPython` (its
 current recording was made with both built from sources, before they were released). Its
 `%%python` cells run with the Python of the environment of JupyterLab, that `record.sh` gives
 matplotlib. The debugger demo runs on a Scala 3 kernel

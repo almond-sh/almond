@@ -28,28 +28,24 @@ pip install plotly
 ### Quick start
 
 ```scala
-//> using dep "org.plotly-scala::plotly-almond:0.8.5"
+//> using dep "org.plotly-scala::plotly-almond:0.9.0"
 
 import plotly._
 import plotly.element._
 import plotly.layout._
 import plotly.Almond._
 
-val trace1 = Scatter(Seq(1, 2, 3, 4), Seq(10, 15, 13, 17)).withName("Series A")
-val trace2 = Scatter(Seq(1, 2, 3, 4), Seq(16, 5, 11, 9)).withName("Series B")
+val trace1 = Scatter(Seq(1, 2, 3, 4), Seq(10, 15, 13, 17)).updated(name = "Series A")
+val trace2 = Scatter(Seq(1, 2, 3, 4), Seq(16, 5, 11, 9)).updated(name = "Series B")
 
 Seq(trace1, trace2).plot(
-  Layout().withTitle("Two series").withWidth(600).withHeight(400)
+  Layout().updated(title = "Two series", width = 600, height = 400)
 )
 ```
 
-:::note Scala 3 with plotly-scala 0.8.5
-`plotly-scala` `0.8.5` is published for Scala 2.12 and 2.13, and its Scala 2.13 artifact works
-from Scala 3 kernels as well. Use a single `:` with the `_2.13` suffix on Scala 3:
-```scala
-//> using dep "org.plotly-scala:plotly-almond_2.13:0.8.5"
-```
-:::
+`plotly-scala` is published for Scala 2.12, 2.13 and 3 since `0.9.0`. Its values are customized
+with `updated(…)`, that works on Scala 2 and Scala 3 (the older `with…` setters, like
+`withName`, are deprecated, and only exist on Scala 2).
 
 ### More chart types (bar charts, 3D surfaces, …)
 
@@ -59,15 +55,18 @@ contour plots, polar charts, 3D scatter/surface plots, and more:
 ```scala
 // Interactive 3D surface (rotate, zoom, and hover in the notebook)
 Surface()
-  .withZ(Seq.tabulate(61, 61) { (i, j) =>
-    val r = math.hypot(i - 30, j - 30) / 3
-    math.cos(r) * math.exp(-r / 5)
-  })
-  .withShowscale(false)
-  .plot(Layout().withHeight(400).withMargin(Margin(0, 0, 0, 0)))
+  .updated(
+    z = Seq.tabulate(61, 61) { (i, j) =>
+      val r = math.hypot(i - 30, j - 30) / 3
+      math.cos(r) * math.exp(-r / 5)
+    },
+    showscale = false
+  )
+  .plot(Layout().updated(height = 400, margin = Margin.from(l = 0, r = 0, t = 0, b = 0)))
 ```
 
-You can also pass a `Config` alongside `Layout`, such as `.plot(layout, Config().withResponsive(true))`.
+You can also pass a `Config` alongside `Layout`, such as
+`.plot(layout, Config().updated(responsive = true))`.
 When rendering via HTML without `jupyterlab-plotly`, plotly.js is loaded from a CDN by default;
 call `init(offline = true)` before plotting to embed plotly.js directly in the notebook instead.
 

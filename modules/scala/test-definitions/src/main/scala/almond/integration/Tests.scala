@@ -1093,7 +1093,7 @@ object Tests {
   ): Unit =
     runner.withSession() { implicit session =>
       execute(
-        """//> using dep "org.plotly-scala:plotly-almond_2.13:0.8.5"
+        """//> using dep "org.plotly-scala:plotly-almond_2.13:0.9.0"
           |""".stripMargin,
         reply = "",
         ignoreStreams = true
