@@ -1,33 +1,81 @@
 <div align="center">
-<img src="docs/website/static/logos/impure-logos-almond-0.svg" alt="logo" width="40%">
+<img src="docs/website/static/logos/impure-logos-almond-0.svg" alt="Almond logo" width="40%">
 </div>
 
 # Almond
 
-*Almond* is a [Scala](https://scala-lang.org) kernel for [Jupyter](https://jupyter.org).
+*Almond* is a [Scala](https://scala-lang.org) kernel for [Jupyter](https://jupyter.org), supporting Scala 3, Scala 2.13, and Scala 2.12.
 
-[![Build Status](https://github.com/almond-sh/almond/actions/workflows/ci.yml/badge.svg)](https://github.com/almond-sh/almond/actions/workflows/ci.yml?query=branch%3Amain)
-[![Join the chat at https://gitter.im/alexarchambault/jupyter-scala](https://badges.gitter.im/Join%20Chat.svg)](https://gitter.im/alexarchambault/jupyter-scala?utm_source=badge&utm_medium=badge&utm_campaign=pr-badge&utm_content=badge)
-[![Maven Central](https://img.shields.io/maven-central/v/sh.almond/kernel_2.12.svg)](https://maven-badges.herokuapp.com/maven-central/sh.almond/kernel_2.12)
-[![Gitpod Ready-to-Code](https://img.shields.io/badge/Gitpod-ready--to--code-blue?logo=gitpod)](https://gitpod.io/#https://github.com/almond-sh/almond)
+[![Build Status](https://github.com/almond-sh/almond/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/almond-sh/almond/actions/workflows/ci.yml?query=branch%3Amain)
+[![Maven Central](https://img.shields.io/maven-central/v/sh.almond/kernel_3)](https://central.sonatype.com/artifact/sh.almond/kernel_3)
+[![Binder](https://mybinder.org/badge_logo.svg)](https://mybinder.org/v2/gh/almond-sh/examples/main?urlpath=lab%2Ftree%2Findex.ipynb)
+
+## Features
+
+- Powered by [Ammonite](https://ammonite.io), with customizable pretty-printing, magic imports, and dependency management
+- Notebook configuration via `//> using` directives (Scala version, dependencies, compiler options, …)
+- Code completion, inspections, cell formatting with [almond-scalafmt](https://github.com/almond-sh/almond-scalafmt), variable inspector, and experimental debugger support in JupyterLab
+- Interactive Jupyter widgets via [almond-widgets](https://github.com/almond-sh/almond-widgets) and extensible [plotting](https://almond.sh/docs/usage-plotting) support
+- Python cells (`%%python`) alongside Scala via [ScalaPy](https://scalapy.dev) and [almond-scalapy](https://github.com/almond-sh/almond-scalapy)
+- [Apache Spark](https://spark.apache.org) integration via [almond-spark](https://github.com/almond-sh/almond-spark), with progress bars and job cancellation
+- [APIs](https://almond.sh/docs/api) for libraries to interact with Jupyter front-ends, and libraries to [write custom Jupyter kernels in Scala](https://almond.sh/docs/dev-custom-kernel)
+
+## Try it
+
+### Online
+
+Try the [example notebooks](https://github.com/almond-sh/examples) directly in your browser on [Binder](https://mybinder.org/v2/gh/almond-sh/examples/main?urlpath=lab%2Ftree%2Findex.ipynb) (see the [mybinder documentation](https://almond.sh/docs/try-mybinder)).
+
+### With Docker
+
+Run a JupyterLab instance with Almond kernels for Scala 3, Scala 2.13, and Scala 2.12 using the [Docker images](https://hub.docker.com/r/almondsh/almond):
+
+```bash
+docker run -it --rm -p 8888:8888 almondsh/almond:latest
+```
+
+See the [Docker documentation](https://almond.sh/docs/try-docker) for specific versions, mounting local notebooks, and memory settings.
+
+## Installation
+
+Make sure Jupyter is installed (for example `pip install jupyterlab`), then install the Almond kernel with [coursier](https://get-coursier.io) (`cs`):
+
+```bash
+cs launch --use-bootstrap almond -- --install
+```
+
+To install a specific Scala version (e.g. Scala 3 or 2.13):
+
+```bash
+cs launch --use-bootstrap almond --scala 3 -- --install
+```
+
+See the [installation instructions](https://almond.sh/docs/quick-start-install) for installing `cs`, platform-specific steps, kernel options, and [supported Scala versions](https://almond.sh/docs/install-versions).
 
 ## Documentation
 
-See the project [website](https://almond.sh) for more details
+See the [Almond website](https://almond.sh) for the full documentation:
 
-## Developer documentation
+- [Overview](https://almond.sh/docs/intro)
+- [Installation](https://almond.sh/docs/quick-start-install) and [supported versions](https://almond.sh/docs/install-versions)
+- [User API](https://almond.sh/docs/api)
+- [Plotting](https://almond.sh/docs/usage-plotting) and [Spark](https://almond.sh/docs/usage-spark)
+- [Custom kernels](https://almond.sh/docs/dev-custom-kernel)
 
-Find it in [`docs/pages/dev-from-sources.md`](https://github.com/almond-sh/almond/blob/main/docs/pages/dev-from-sources.md) in the sources for more details, and soon
-[on the website](https://almond.sh/docs/dev-from-sources) when it will be
-updated (it's currently out-of-date there).
+Documentation sources for the `main` branch live under [`docs/pages`](docs/pages).
 
-## Code of Conduct
+## Development
 
-The Almond project welcomes contributions from anybody wishing to participate.
-All code or documentation that is provided must be licensed with the same
-license that Almond is licensed with (3-Clause BSD, see LICENSE).
+Almond is built with [Mill](https://mill-build.org) using the included `./mill` launcher. To build Almond from sources and start JupyterLab with the development kernels:
 
-People are expected to follow the [Scala Code of Conduct](https://www.scala-lang.org/conduct)
-when discussing Almond on GitHub, Gitter channel, or other venues.
+```bash
+./mill -i dev.jupyter
+```
 
-Feel free to open an issue if you notice a bug, have an idea for a feature, or have a question about the code. Pull requests are also gladly accepted.
+See [`docs/pages/dev-from-sources.md`](docs/pages/dev-from-sources.md) (and [the website](https://almond.sh/docs/dev-from-sources)) for full developer documentation, testing, and IDE setup.
+
+Bug reports, feature requests, and pull requests are welcome on [GitHub](https://github.com/almond-sh/almond/issues).
+
+## License
+
+Almond is licensed under the [3-Clause BSD license](LICENSE).
