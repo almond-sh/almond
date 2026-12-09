@@ -60,7 +60,7 @@ object Deps {
   // the parser of using directives, that depends on nothing but the Scala standard library -
   // only published for Scala 3 (ammonite-repl ships its classes for all Scala versions)
   def ammoniteDirectives =
-    mvn"sh.almond.ammonite::ammonite-directives:${Versions.ammoniteDirectives}"
+    mvn"sh.almond.ammonite::ammonite-directives:${Versions.ammonite}"
   def ammoniteRepl =
     mvn"sh.almond.ammonite::ammonite-repl:${Versions.ammonite}"
       .exclude(("org.scalameta", "semanticdb-shared_*"))
