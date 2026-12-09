@@ -2,70 +2,80 @@
 title: JupyterLab extensions
 ---
 
-Besides [completions and inspections](usage-completion.md), Almond supports a few
+Besides [completions and inspections](usage-completion.md), Almond integrates with several
 JupyterLab extensions.
 
 ## Formatting cells with scalafmt
 
-The [almond-scalafmt](https://github.com/almond-sh/almond-scalafmt) extension formats code
-cells with [scalafmt](https://scalameta.org/scalafmt). Install it in the Python environment
-of JupyterLab with
-```text
-$ pip install almond-scalafmt
+The [almond-scalafmt](https://github.com/almond-sh/almond-scalafmt) extension formats Scala code
+cells with [scalafmt](https://scalameta.org/scalafmt) (requires JupyterLab 4.0+). Install it in
+the Python environment of JupyterLab:
+```bash
+pip install almond-scalafmt
 ```
+No JupyterLab rebuild or Node.js installation is required: the extension ships prebuilt.
 
-It adds two commands to notebooks running Almond, "Format Selected Cells with scalafmt" (also
-available from the context menu of code cells) and "Format All Code Cells with scalafmt". Find
-them in the command palette by typing `scalafmt`. The formatting itself is done by the kernel,
-which can be prevented by passing [`--scalafmt=false`](install-options.md#--scalafmt) when
-installing it.
+When a notebook uses the Almond kernel, the extension adds two commands (find them in the command
+palette via <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>C</kbd> / <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>C</kbd>
+by typing `scalafmt`):
+- **Format Selected Cells with scalafmt** (also in the right-click context menu of code cells),
+- **Format All Code Cells with scalafmt**.
+
+You can assign keyboard shortcuts to them in **Settings → Settings Editor → Keyboard Shortcuts**,
+and undo formatting in any cell with <kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Cmd</kbd>+<kbd>Z</kbd>.
+Read-only cells and cells edited while formatting is running are left untouched.
+
+### Configuring scalafmt
+
+Configure scalafmt per notebook under the `scalafmt` key of the notebook metadata (**Property
+Inspector** in the right sidebar → **Advanced Tools**). Use a JSON object with any
+[scalafmt settings](https://scalameta.org/scalafmt/docs/configuration.html), either nested or with
+dotted keys as in `.scalafmt.conf`:
+```json
+{
+  "scalafmt": {
+    "maxColumn": 80,
+    "rewrite.rules": ["RedundantBraces"],
+    "align": { "preset": "more" }
+  }
+}
+```
+By default, Almond selects its built-in scalafmt version and a dialect matching the kernel's Scala
+version. Formatting is performed by the kernel and can be disabled at install time with
+[`--scalafmt=false`](install-options.md#--scalafmt).
 
 ## Variable inspector
 
 The [variable inspector](https://github.com/jupyterlab-contrib/jupyterlab-variableInspector)
-extension lists the variables defined in a notebook, along with their types and values.
-Install it in the Python environment of JupyterLab with
-```text
-$ pip install lckr-jupyterlab-variableinspector
+extension displays a live table of variables defined in the notebook along with their types and
+values. Install it in the Python environment of JupyterLab:
+```bash
+pip install lckr-jupyterlab-variableinspector
 ```
-then open it with "Open Variable Inspector", from the context menu of a notebook or from the
-command palette.
+Open it via **Open Variable Inspector** in a notebook's context menu or from the command palette.
 
-Almond starts keeping track of variables when the inspector is first opened, so the variables
-of cells run before that aren't listed. Lazy vals and parameterless methods are listed as `[lazy]`
-and `[def]`, without evaluating them. The matrix view of the inspector and deleting variables
-from it aren't supported with Almond.
+By default, Almond starts tracking variables once the inspector is opened, so variables from
+earlier cells are not listed. `lazy val`s and parameterless `def`s appear as `[lazy]` and `[def]`
+without evaluating them. The inspector's matrix view and variable deletion are not supported by
+Almond.
 
-Pass [`--variable-inspector=true`](install-options.md#--variable-inspector) when installing the
-kernel to keep track of variables from the start, or `--variable-inspector=false` to disable
-variable tracking altogether.
+Install with [`--variable-inspector=true`](install-options.md#--variable-inspector) to track
+variables from the start of every session, or `--variable-inspector=false` to disable tracking
+altogether.
+
+## Extensions for widgets and plotting
+
+Some Almond libraries rely on standard JupyterLab front-end extensions to render rich content:
+- **Interactive widgets ([almond-widgets](usage-widgets.md))**: install `jupyterlab_widgets`
+  (`pip install jupyterlab_widgets`). For custom `AnyWidget` widgets, also install `anywidget`
+  (`pip install anywidget`).
+- **Interactive Plotly charts ([plotly-scala](usage-plotting.md#plotly-scala))**: install the
+  `plotly` Python package (`pip install plotly`), which bundles the `jupyterlab-plotly` renderer
+  extension.
 
 ## Debugger (experimental)
 
-The [JupyterLab debugger](https://jupyterlab.readthedocs.io/en/latest/user/debugger.html), that
-comes with JupyterLab, can debug the code of cells: set breakpoints by clicking on the left of
-the lines of cells, step through code, and look at the call stack and at the values of
-variables. It's enabled by default for kernels running on Java 17 to 23. Pass
-[`--debugger=false`](install-options.md#--debugger) when installing the kernel to disable it, like
-```text
-$ cs launch --use-bootstrap almond -- --install --debugger=false
-```
-or `--debugger` to enable it on other Java versions. From Java 24, it's not enabled by default,
-as the JDWP agent then slows down exceptions until the debugger gets enabled (JDK 24 removed
-the option we otherwise rely on to start it on demand, and the alternative we rely on instead
-checks every exception thrown).
-The kernel then runs with a JDWP agent, and needs to run on a JDK (rather than a JRE). On Java 9
-and later, the agent only listens (on a random port of the loopback interface) when the debugger
-gets enabled, until the kernel connects to it, and the kernel then keeps that connection open: no
-other process can connect to the agent afterwards. Enable the debugger with the bug icon of the toolbar of a notebook.
-Stepping into the methods of libraries opens their sources, read from their source JARs (when
-these are in the class path of the kernel, like the source JARs of the dependencies added from
-notebooks). The code Ammonite generates around cells (accessors of vals, code printing the results
-of cells) is skipped when stepping.
-
-The first time the debugger is enabled, the kernel fetches its debug adapter, based on
-[scala-debug-adapter](https://github.com/scalacenter/scala-debug-adapter).
-
-With the kernel picking its Scala version from the first cell of notebooks, the debugger can be
-enabled once that kernel has started, after running a cell. Before that, no code runs, so there's
-nothing to debug.
+Almond supports the built-in
+[JupyterLab debugger](https://jupyterlab.readthedocs.io/en/latest/user/debugger.html) (enabled by
+default on Java 17 to 23). See the dedicated [Debugger](usage-debugger.md) page for setup, usage,
+and details.

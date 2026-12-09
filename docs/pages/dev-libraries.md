@@ -1,42 +1,44 @@
 ---
-title: Writing libraries interacting with Jupyter
+title: Writing libraries for Almond
 ---
 
-Libraries can interact with Jupyter front-ends when they're loaded in an Almond session,
-like plotting libraries such as [plotly-scala](usage-plotting.md#plotly-scala) do. They can
+Libraries loaded in an Almond notebook can integrate tightly with Jupyter front-ends — rendering
+rich outputs, updating displays in place, creating interactive widgets, or adding custom cell
+languages and magics.
 
-- display things in the front-end, update or clear them later on,
-- control how values of their types are shown, when they're the results of cells,
-- request input from users, or exchange messages with JavaScript code running in the front-end.
+## Depending on the Almond API
 
-## Accessing the Almond API
+Add `scala-kernel-api` (or `api` if you only need `JupyterApi`, `DisplayData`, `OutputHandler`,
+`CommHandler`, and `almond.display.*` without Ammonite) as a compile-only / `Provided` dependency,
+since Almond already provides it at runtime.
 
-Libraries get access to the Almond API by depending on the `scala-kernel-api` module, as a
-"provided" (compile-time only) dependency. With [Mill](https://mill-build.org), add to your module
-in `build.mill`
+With [Mill](https://mill-build.org) (`build.mill`):
 ```scala
 def compileMvnDeps = Seq(
   mvn"sh.almond::scala-kernel-api:@VERSION@"
 )
 ```
-With [Scala CLI](https://scala-cli.virtuslab.org), add the directive
+
+With [Scala CLI](https://scala-cli.virtuslab.org):
 ```scala
-//> using compileOnly.dep sh.almond::scala-kernel-api:@VERSION@
+//> using compileOnly.dep "sh.almond::scala-kernel-api:@VERSION@"
 ```
-With [sbt](https://www.scala-sbt.org), add to `build.sbt`
+
+With [sbt](https://www.scala-sbt.org) (`build.sbt`):
 ```scala
 libraryDependencies += "sh.almond" %% "scala-kernel-api" % "@VERSION@" % Provided
 ```
-The API instance, `almond.api.JupyterApi`, can then be requested implicitly by the methods
-of the library, so that users don't have to pass it themselves. See
-[Access API instances](api-access-instances.md#from-a-library) for more details, and the
-[Almond Jupyter API](api-jupyter.md) page for what this API offers.
+
+Your methods can ask for an implicit `almond.api.JupyterApi` (or `almond.interpreter.api.OutputHandler`
+/ `almond.interpreter.api.CommHandler`), which are automatically in implicit scope inside notebook
+cells. See [Accessing API instances](api-access-instances.md#from-a-library) and
+[Almond Jupyter API](api-jupyter.md).
 
 ## Displaying values of library types
 
-To have values of a type displayed in a rich way when they're the results of cells, register a
+To render values of your library's types richly whenever they appear as cell results, register a
 [jvm-repr](https://github.com/almond-sh/almond/tree/main/modules/api/src/main/java/jupyter)
-displayer for that type. Such displayers return a map from MIME types to content, like
+displayer returning a map of MIME types to content:
 ```scala
 case class Matrix(values: Seq[Seq[Double]])
 
@@ -45,22 +47,47 @@ jupyter.Displayers.register(
   new jupyter.Displayer[Matrix] {
     def display(m: Matrix): java.util.Map[String, String] = {
       val rows = m.values.map(_.map(v => s"<td>$v</td>").mkString("<tr>", "", "</tr>"))
-      java.util.Collections.singletonMap(jupyter.MIMETypes.HTML, rows.mkString("<table>", "", "</table>"))
+      java.util.Collections.singletonMap(
+        jupyter.MIMETypes.HTML,
+        rows.mkString("<table>", "", "</table>")
+      )
     }
   }
 )
 ```
-The registration needs to run before such values are displayed, for example from the
-initialization of an object of the library that users call first. Almond ships the jvm-repr
-classes, in their original `jupyter` package, so they come with the `scala-kernel-api` module. As
-displayers don't depend on Almond itself, other JVM kernels supporting jvm-repr display these
-values too.
+Register displayers before values of that type are returned (for example in an `init()` method or
+the initialization of a companion/entry-point object). Almond bundles the `jvm-repr` classes under
+their original `jupyter` package inside `api` / `scala-kernel-api`, so displayers registered this
+way also work in other JVM Jupyter kernels supporting `jvm-repr`.
 
-Whether such values are displayed when assigned to variables, or only when they're the result of a
-bare expression, can be changed via `almond.display.ResultDisplay`, see
-[Showing results](api-access-instances.md#showing-results).
+Control whether rich display applies to bare expressions, `val` definitions, or neither via
+[`almond.display.ResultDisplay`](api-access-instances.md#showing-results).
 
-## Example
+## Extending cell execution, completion, and widgets
 
-[almond-sh/example-library-jupyter-api](https://github.com/almond-sh/example-library-jupyter-api)
-is an example of a library relying on the Almond API, along with a notebook using it.
+- **Custom cell languages / magics**: register an [execute hook](api-jupyter.md#execute-hooks) on
+  `kernel`, optionally paired with
+  [completion and inspection hooks](api-jupyter.md#completion-and-inspection-hooks),
+  [post-run hooks](api-jupyter.md#post-run-hooks),
+  [after-interrupt hooks](api-jupyter.md#after-interrupt-hooks), and
+  [exception handlers](api-jupyter.md#exception-handlers).
+- **Interactive widgets**: depend on [`sh.almond::widgets`](usage-widgets.md) and accept an
+  implicit `almond.widgets.WidgetManager` (or `almond.interpreter.api.CommHandler`) in your
+  library's widget-producing methods.
+- **Auto-loading integration modules**: if your library has a separate Almond integration module,
+  users (or custom kernel installations) can auto-load it via
+  [`--auto-dependency`](install-options.md#--auto-dependency).
+
+## Reference implementations
+
+These maintained libraries show how Almond's APIs are used in practice:
+- [almond-widgets](https://github.com/almond-sh/almond-widgets): Jupyter widgets using
+  `CommHandler` (including binary buffers), `jvm-repr`, and `ResultDisplay`.
+- [almond-scalapy](https://github.com/almond-sh/almond-scalapy): `%%python` cells using
+  `ExecuteHook`, `OutputHandler`, and `jvm-repr` displayers for Python objects.
+- [almond-jackson](https://github.com/almond-sh/almond-jackson): JSON display and execute reply
+  payload extensions on `OutputHandler` and `DisplayData`.
+- [almond-spark](https://github.com/almond-sh/almond-spark): Spark integration using `InterpAPI`,
+  `ReplAPI`, `JupyterApi`, updatable progress bars, and `ToreeSql` magics.
+- [plotly-scala](https://github.com/alexarchambault/plotly-scala) (`plotly-almond`): interactive
+  charts publishing multi-MIME `DisplayData`.

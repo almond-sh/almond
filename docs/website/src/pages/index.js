@@ -22,12 +22,13 @@ const features = [
       <>
         <p>
           Ammonite is a modern and user-friendly Scala shell. Almond wraps it in a Jupyter kernel,
-          giving you all its features and niceties, including customizable pretty-printing, magic
-          imports, advanced dependency handling, its API, right from Jupyter.
+          giving you all its features and niceties, including customizable pretty-printing,{' '}
+          <Link to="/docs/usage-directives">using directives</Link>, advanced dependency handling,
+          and its <Link to="/docs/api-ammonite">API</Link>, right from Jupyter.
         </p>
         <p>
-          This also makes it easy to copy some code from notebooks to Ammonite scripts, and vice
-          versa.
+          This also makes it easy to copy code from{' '}
+          <Link to="/docs/usage-notebooks">notebooks</Link> to Ammonite scripts, and vice versa.
         </p>
       </>
     ),
@@ -38,8 +39,9 @@ const features = [
     imageAlt: 'Progress bar',
     content: (
       <p>
-        Almond exposes APIs to interact with Jupyter front-ends. Call them from notebooks… or from
-        your own libraries.
+        Almond exposes <Link to="/docs/api-jupyter">APIs</Link> to interact with Jupyter
+        front-ends. Call them from notebooks… or from your own{' '}
+        <Link to="/docs/dev-libraries">libraries</Link>.
       </p>
     ),
   },
@@ -51,8 +53,8 @@ const features = [
       <p>
         Add sliders, buttons, text fields, and all the other{' '}
         <a href="https://ipywidgets.readthedocs.io">Jupyter widgets</a> to your notebooks with{' '}
-        <a href="https://github.com/almond-sh/almond-widgets">almond-widgets</a>. Their values are
-        kept in sync with the kernel, and your code can react to users interacting with them.
+        <Link to="/docs/usage-widgets">almond-widgets</Link>. Their values are kept in sync with
+        the kernel, and your code can react to users interacting with them.
       </p>
     ),
   },
@@ -67,7 +69,7 @@ const features = [
         Debug the code of your cells with the{' '}
         <a href="https://jupyterlab.readthedocs.io/en/latest/user/debugger.html">JupyterLab debugger</a>:
         set breakpoints, step through code, and look at the call stack and at the values of
-        variables (<Link to="/docs/usage-extensions#debugger-experimental">experimental</Link>).
+        variables (<Link to="/docs/usage-debugger">experimental</Link>).
       </p>
     ),
   },
@@ -77,7 +79,7 @@ const features = [
     imageAlt: '3D surface plot',
     content: (
       <p>
-        Plot things from notebooks with{' '}
+        <Link to="/docs/usage-plotting">Plot things from notebooks</Link> with{' '}
         <a href="https://github.com/alexarchambault/plotly-scala">plotly-scala</a>,
         Vega and Vega-Lite, or any library rendering images or HTML. Plots can be interactive,
         like this 3D surface, computed in Scala, that you can rotate, zoom, and hover.
@@ -103,8 +105,8 @@ const features = [
     imageAlt: 'Spark',
     content: (
       <p>
-        Load the spark version of your choice, create a Spark session, and start using it from your
-        notebooks.
+        Load the <Link to="/docs/usage-spark">Spark</Link> version of your choice, create a Spark
+        session, and start using it from your notebooks.
       </p>
     ),
   },
@@ -114,8 +116,8 @@ const features = [
     imageAlt: 'Echo kernel',
     content: (
       <p>
-        Write Jupyter kernels for the language of your choice, in Scala, by relying on the exact
-        same libraries as Almond.
+        <Link to="/docs/dev-custom-kernel">Write Jupyter kernels</Link> for the language of your
+        choice, in Scala, by relying on the exact same libraries as Almond.
       </p>
     ),
   },

@@ -2,43 +2,86 @@
 title: Plotting
 ---
 
-Several Scala and Java plotting libraries work from Almond. They either output specifications
-that Jupyter front-ends render interactively ([plotly-scala](#plotly-scala),
-[Vega and Vega-Lite](#vega-and-vega-lite)), or images ([nspl, XChart, …](#image-based-libraries)).
-The [Almond examples](https://github.com/almond-sh/examples) have
-[example notebooks](https://github.com/almond-sh/examples/tree/main/notebooks/visualization) for most of them.
+Several Scala, Java, and Python plotting libraries work in Almond notebooks. They either send
+interactive specifications rendered in the browser ([plotly-scala](#plotly-scala),
+[Vega and Vega-Lite](#vega-and-vega-lite)), or produce static vector/bitmap images
+([nspl, XChart, …](#image-based-libraries)).
+
+The [Almond examples repository](https://github.com/almond-sh/examples) includes
+[visualization example notebooks](https://github.com/almond-sh/examples/tree/main/notebooks/visualization)
+for most of the libraries below.
 
 ## plotly-scala
 
-[plotly-scala](https://github.com/alexarchambault/plotly-scala) provides Scala bindings for
-[plotly.js](https://plotly.com/javascript), with a module for Almond, `plotly-almond`:
+[plotly-scala](https://github.com/alexarchambault/plotly-scala) provides typed Scala bindings for
+[plotly.js](https://plotly.com/javascript), with a dedicated Almond integration module
+(`plotly-almond`).
+
+### Front-end setup in JupyterLab
+
+In **JupyterLab** (and Jupyter Notebook 7), install the `plotly` Python package in Jupyter's
+environment so the `jupyterlab-plotly` MIME renderer extension is available:
+```bash
+pip install plotly
+```
+
+### Quick start
+
 ```scala
 //> using dep "org.plotly-scala::plotly-almond:0.8.5"
 
-import plotly._, plotly.element._, plotly.layout._, plotly.Almond._
+import plotly._
+import plotly.element._
+import plotly.layout._
+import plotly.Almond._
 
-val trace1 = Scatter(Seq(1, 2, 3, 4), Seq(10, 15, 13, 17))
-val trace2 = Scatter(Seq(1, 2, 3, 4), Seq(16, 5, 11, 9))
+val trace1 = Scatter(Seq(1, 2, 3, 4), Seq(10, 15, 13, 17)).withName("Series A")
+val trace2 = Scatter(Seq(1, 2, 3, 4), Seq(16, 5, 11, 9)).withName("Series B")
 
-plot(Seq(trace1, trace2))
+Seq(trace1, trace2).plot(
+  Layout().withTitle("Two series").withWidth(600).withHeight(400)
+)
 ```
 
-plotly-scala isn't published for Scala 3, but its Scala 2.13 artifacts work from Scala 3
-kernels. Use `//> using dep "org.plotly-scala:plotly-almond_2.13:0.8.5"` there (note the single
-`:` before the module name, followed by the explicit `_2.13` suffix).
+:::note Scala 3 with plotly-scala 0.8.5
+`plotly-scala` `0.8.5` is published for Scala 2.12 and 2.13, and its Scala 2.13 artifact works
+from Scala 3 kernels as well. Use a single `:` with the `_2.13` suffix on Scala 3:
+```scala
+//> using dep "org.plotly-scala:plotly-almond_2.13:0.8.5"
+```
+:::
 
-By default, the plots load plotly.js from a CDN. To embed it in the notebook instead, so that
-plots work without an internet connection, call `init(offline=true)` before plotting.
+### More chart types (bar charts, 3D surfaces, …)
 
-See the [plotly-scala example notebook](https://github.com/almond-sh/examples/blob/main/notebooks/visualization/plotly_examples.ipynb)
-for more examples.
+`plotly-scala` supports scatter/line plots, bar charts, histograms, pie/sunburst/treemap charts,
+contour plots, polar charts, 3D scatter/surface plots, and more:
+
+```scala
+// Interactive 3D surface (rotate, zoom, and hover in the notebook)
+Surface()
+  .withZ(Seq.tabulate(61, 61) { (i, j) =>
+    val r = math.hypot(i - 30, j - 30) / 3
+    math.cos(r) * math.exp(-r / 5)
+  })
+  .withShowscale(false)
+  .plot(Layout().withHeight(400).withMargin(Margin(0, 0, 0, 0)))
+```
+
+You can also pass a `Config` alongside `Layout`, such as `.plot(layout, Config().withResponsive(true))`.
+When rendering via HTML without `jupyterlab-plotly`, plotly.js is loaded from a CDN by default;
+call `init(offline = true)` before plotting to embed plotly.js directly in the notebook instead.
+
+See the
+[plotly-scala example notebook](https://github.com/almond-sh/examples/blob/main/notebooks/visualization/plotly_examples.ipynb)
+and the [plotly-scala repository](https://github.com/alexarchambault/plotly-scala) for more
+examples.
 
 ## Vega and Vega-Lite
 
 JupyterLab and Jupyter Notebook render [Vega](https://vega.github.io/vega) and
-[Vega-Lite](https://vega.github.io/vega-lite) specifications out of the box, from the
-`application/vnd.vega.v5+json` and `application/vnd.vegalite.v5+json` MIME types. Pass a
-specification to `Data` to display it, like
+[Vega-Lite](https://vega.github.io/vega-lite) specifications out of the box via the
+`application/vnd.vega.v5+json` and `application/vnd.vegalite.v5+json` MIME types. Pass a JSON
+specification to `Data`:
 ```scala
 val values = Seq("A" -> 28, "B" -> 55, "C" -> 43, "D" -> 91)
 val valuesJson = values
@@ -59,16 +102,15 @@ val spec =
 Data("application/vnd.vegalite.v5+json" -> spec)
 ```
 
-A convenient workflow consists in writing the specification in the
-[Vega editor](https://vega.github.io/editor), with some sample data, then injecting
-the actual data in it from Scala, with the JSON library of your choice.
+A convenient workflow is to design the chart in the [Vega editor](https://vega.github.io/editor)
+with sample data, then inject your Scala data using any JSON library.
 
 ### dedav4s
 
-[dedav4s](https://github.com/Quafadas/dedav4s) builds on that workflow, from Scala 3. It parses
-a specification at compile time, and lets you change any of its fields in a type-safe way. Its
-`dedav4s_notebook` module shows plots in Almond, along with a static SVG for viewers that don't
-run JavaScript, like GitHub:
+[dedav4s](https://github.com/Quafadas/dedav4s) (Scala 3) parses a Vega-Lite specification at
+compile time and lets you update its fields with type safety. Its `dedav4s_notebook` module renders
+plots interactively in Almond and attaches a static SVG fallback for viewers that do not execute
+JavaScript (such as GitHub):
 ```scala
 //> using dep "io.github.quafadas::dedav4s_notebook:0.10.9"
 
@@ -93,25 +135,25 @@ barChart.plot(
 )
 ```
 
-See the [dedav4s example notebook](https://github.com/almond-sh/examples/blob/main/notebooks/visualization/dedav4s.ipynb)
-for more examples.
+See the
+[dedav4s example notebook](https://github.com/almond-sh/examples/blob/main/notebooks/visualization/dedav4s.ipynb).
 
 ### Smile
 
-The machine learning library [Smile](https://haifengl.github.io) can also generate Vega-Lite
-specifications, via its `smile.plot.vegalite` package. Note that it is licensed under the GPL, and
-that its recent versions require Java 25.
+The machine learning library [Smile](https://haifengl.github.io) can also emit Vega-Lite
+specifications via `smile.plot.vegalite`. Note that Smile is GPL-licensed and its recent releases
+require Java 25.
 
 ## Image-based libraries
 
-Libraries that draw plots with Java 2D can render them as `BufferedImage`s, that
-`Image.fromRenderedImage` shows in the notebook. Those that output SVG or bitmap images
-can be shown with the [`Svg` and `Image` displays](api-jupyter.md#display).
+Libraries that render to Java 2D `BufferedImage`s can display them via `Image.fromRenderedImage`,
+while libraries producing SVG or PNG bytes can use `Svg` and `Image` from
+[`almond.display`](api-jupyter.md#display).
 
 ### nspl
 
-[nspl](https://github.com/pityka/nspl) is a Scala 2.13 and Scala 3 plotting library, that renders
-plots as bitmaps or as vector images:
+[nspl](https://github.com/pityka/nspl) is a Scala 2.13 and Scala 3 plotting library supporting
+bitmap (PNG) and vector (SVG) output:
 ```scala
 //> using dep "io.github.pityka::nspl-awt:0.20.0"
 
@@ -119,59 +161,61 @@ import org.nspl._
 import org.nspl.awtrenderer._
 
 val points = Seq.tabulate(100)(i => i.toDouble -> math.sin(i / 10.0))
-val plot = xyplot(points -> line())(par.withMain("A sine wave"))
+val plot   = xyplot(points -> line())(par.withMain("A sine wave"))
 
 Image(renderToByteArray(plot.build, width = 800)).withFormat(Image.PNG)
 ```
 
-See the [nspl example notebook](https://github.com/almond-sh/examples/blob/main/notebooks/visualization/nspl.ipynb)
-for more examples.
+See the
+[nspl example notebook](https://github.com/almond-sh/examples/blob/main/notebooks/visualization/nspl.ipynb).
 
-### XChart
+### XChart and JFreeChart
 
-[XChart](https://github.com/knowm/XChart) is a Java charting library, with few dependencies:
+[XChart](https://github.com/knowm/XChart) is a lightweight Java charting library:
 ```scala
 //> using dep "org.knowm.xchart:xchart:4.0.4"
 
 import org.knowm.xchart._
 
-val xs = (0 to 100).map(_ / 10.0).toArray
+val xs    = (0 to 100).map(_ / 10.0).toArray
 val chart = new XYChartBuilder().width(800).height(450).title("A sine wave").build()
 chart.addSeries("sin", xs, xs.map(math.sin))
 
 Image.fromRenderedImage(BitmapEncoder.getBufferedImage(chart), Image.PNG)
 ```
 
-See the [XChart example notebook](https://github.com/almond-sh/examples/blob/main/notebooks/visualization/xchart.ipynb)
-for more examples. Other Java 2D-based libraries, like [JFreeChart](https://www.jfree.org/jfreechart)
-(via `JFreeChart#createBufferedImage`), can be used the same way.
+See the
+[XChart example notebook](https://github.com/almond-sh/examples/blob/main/notebooks/visualization/xchart.ipynb).
+Other Java 2D libraries such as [JFreeChart](https://www.jfree.org/jfreechart) work the same way
+via `JFreeChart#createBufferedImage`.
 
 ### EvilPlot
 
-[EvilPlot](https://github.com/cibotech/evilplot) is a Scala 2.12 and 2.13 plotting library. It
-isn't very active anymore (its last release dates from 2024), but still works fine from Almond. See its
-[example notebook](https://github.com/almond-sh/examples/blob/main/notebooks/visualization/evilplot.ipynb).
+[EvilPlot](https://github.com/cibotech/evilplot) is a Scala 2.12 and 2.13 plotting library. It is
+no longer actively developed (its last release was in 2024), though it still works in Almond; see
+its [example notebook](https://github.com/almond-sh/examples/blob/main/notebooks/visualization/evilplot.ipynb).
 
-## Matplotlib
+## Matplotlib (via Python cells or ScalaPy)
 
-[Matplotlib](https://matplotlib.org) can be used from [Python cells](usage-python.md), whose
-figures get displayed when they end:
+With [Python & ScalaPy](usage-python.md), you can plot directly with
+[Matplotlib](https://matplotlib.org) (or Seaborn, Altair, …) in `%%python` cells — figures are
+displayed automatically when the cell finishes:
 ```scala
 //> using python
 ```
 ```python
 %%python
 import matplotlib.pyplot as plt
-plt.plot([1, 2, 3], [1, 4, 9]);
+plt.plot([1, 2, 3], [1, 4, 9])
+plt.title("Squares");
 ```
 
-[ScalaPy](https://scalapy.dev) also lets you call it from Scala. See the
-[ScalaPy example notebook](https://github.com/almond-sh/examples/blob/main/notebooks/scalapy.ipynb).
+You can also drive Matplotlib directly from Scala via [ScalaPy](usage-python.md#calling-python-directly-from-scala).
 
-## Other libraries
+## Custom HTML, SVG, and image outputs
 
-Any library that renders plots as images or HTML can be used, via
-[displays](api-jupyter.md#display), like
+Any library producing images, SVG, HTML, or custom MIME types can display its output via
+[`almond.display`](api-jupyter.md#display):
 ```scala
 Image(pngBytes).withFormat(Image.PNG)
 Svg(svgContent)

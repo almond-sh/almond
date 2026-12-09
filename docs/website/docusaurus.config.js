@@ -62,6 +62,10 @@ const config = {
       {
         // Docusaurus 1 pages were also available with a '.html' extension
         fromExtensions: ['html'],
+        redirects: [
+          {from: '/docs/try-mybinder', to: '/docs/try-online'},
+          {from: '/docs/try-deepnote', to: '/docs/try-online'},
+        ],
       },
     ],
   ],
@@ -113,6 +117,8 @@ const config = {
             items: [
               {label: 'Overview', to: '/docs/intro'},
               {label: 'Installation', to: '/docs/quick-start-install'},
+              {label: 'Notebook basics', to: '/docs/usage-notebooks'},
+              {label: 'User API', to: '/docs/api'},
             ],
           },
           {
@@ -132,7 +138,7 @@ const config = {
       prism: {
         theme: prismThemes.github,
         darkTheme: prismThemes.dracula,
-        additionalLanguages: ['java', 'scala', 'properties', 'batch'],
+        additionalLanguages: ['bash', 'java', 'scala', 'properties', 'batch'],
       },
     }),
 };

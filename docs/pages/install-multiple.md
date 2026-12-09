@@ -12,7 +12,7 @@ it for a single Scala version, and for several Scala versions.
 
 Almond is installed with commands like
 ```text
-$ cs launch --use-bootstrap almond:@VERSION@ --scala @SCALA213_VERSION@ -- --install --id scala213 --display-name "Scala 2.13"
+$ cs launch --use-bootstrap @EXTRA_COURSIER_ARGS@almond:@VERSION@ --scala @SCALA213_VERSION@ -- --install --id scala213 --display-name "Scala 2.13"
 ```
 
 Each part of it plays a different role:
@@ -47,7 +47,7 @@ Each part of it plays a different role:
 More options can be passed after `--`, like `--force` to overwrite an already installed
 kernel with the same id. Run Almond with `--help` rather than `--install` to list them,
 ```text
-$ cs launch --use-bootstrap almond:@VERSION@ --scala @SCALA213_VERSION@ -- --help
+$ cs launch --use-bootstrap @EXTRA_COURSIER_ARGS@almond:@VERSION@ --scala @SCALA213_VERSION@ -- --help
 ```
 and see [Options](install-options.md).
 
@@ -56,7 +56,7 @@ and see [Options](install-options.md).
 If you only need one Scala version, the default kernel id and display name are fine. Just pass the
 Scala version you'd like via `--scala`, like
 ```text
-$ cs launch --use-bootstrap almond:@VERSION@ --scala @SCALA213_VERSION@ -- --install
+$ cs launch --use-bootstrap @EXTRA_COURSIER_ARGS@almond:@VERSION@ --scala @SCALA213_VERSION@ -- --install
 ```
 
 This installs a kernel with id `scala`, that appears as "Scala" in front-ends.
@@ -64,7 +64,7 @@ This installs a kernel with id `scala`, that appears as "Scala" in front-ends.
 To later switch to another Scala or Almond version, re-run the same command with the new version(s),
 and pass `--force`, so that the new kernel replaces the former one,
 ```text
-$ cs launch --use-bootstrap almond:@VERSION@ --scala 3 -- --install --force
+$ cs launch --use-bootstrap @EXTRA_COURSIER_ARGS@almond:@VERSION@ --scala 3 -- --install --force
 ```
 
 Without `--force`, the installation fails if a kernel with the same id is already installed.
@@ -80,11 +80,11 @@ have different display names, so that users can tell them apart in front-ends.
 
 For example, let's install kernels for Scala 3, Scala 2.13, and Scala 2.12:
 ```text
-$ cs launch --use-bootstrap almond:@VERSION@ --scala 3 \
+$ cs launch --use-bootstrap @EXTRA_COURSIER_ARGS@almond:@VERSION@ --scala 3 \
     -- --install --id scala3 --display-name "Scala 3"
-$ cs launch --use-bootstrap almond:@VERSION@ --scala @SCALA213_VERSION@ \
+$ cs launch --use-bootstrap @EXTRA_COURSIER_ARGS@almond:@VERSION@ --scala @SCALA213_VERSION@ \
     -- --install --id scala213 --display-name "Scala 2.13"
-$ cs launch --use-bootstrap almond:@VERSION@ --scala @SCALA212_VERSION@ \
+$ cs launch --use-bootstrap @EXTRA_COURSIER_ARGS@almond:@VERSION@ --scala @SCALA212_VERSION@ \
     -- --install --id scala212 --display-name "Scala 2.12"
 ```
 
@@ -93,8 +93,8 @@ change from one command to the other.
 
 You can also keep a kernel with the default id, `scala`, and add other ones next to it,
 ```text
-$ cs launch --use-bootstrap almond:@VERSION@ --scala @SCALA213_VERSION@ -- --install
-$ cs launch --use-bootstrap almond:@VERSION@ --scala @SCALA212_VERSION@ \
+$ cs launch --use-bootstrap @EXTRA_COURSIER_ARGS@almond:@VERSION@ --scala @SCALA213_VERSION@ -- --install
+$ cs launch --use-bootstrap @EXTRA_COURSIER_ARGS@almond:@VERSION@ --scala @SCALA212_VERSION@ \
     -- --install --id scala212 --display-name "Scala (2.12)"
 ```
 
@@ -105,7 +105,7 @@ under the name "Scala (2.12)".
 The same applies to different Almond versions, to try a newer Almond version without replacing the
 current one for example,
 ```text
-$ cs launch --use-bootstrap almond:@VERSION@ --scala @SCALA213_VERSION@ \
+$ cs launch --use-bootstrap @EXTRA_COURSIER_ARGS@almond:@VERSION@ --scala @SCALA213_VERSION@ \
     -- --install --id scala213-new --display-name "Scala 2.13 (Almond @VERSION@)"
 ```
 
@@ -124,7 +124,7 @@ Available kernels:
 To update one of them, re-run the command that installed it, with the new versions, and
 `--force` added after `--`, like
 ```text
-$ cs launch --use-bootstrap almond:@VERSION@ --scala @SCALA212_VERSION@ \
+$ cs launch --use-bootstrap @EXTRA_COURSIER_ARGS@almond:@VERSION@ --scala @SCALA212_VERSION@ \
     -- --install --force --id scala212 --display-name "Scala 2.12"
 ```
 
@@ -138,7 +138,7 @@ $ jupyter kernelspec remove scala212
 Alternatively, the [newer launcher](install-advanced.md#creating-an-almond-launcher-and-installing-it---newer-launcher)
 allows to install a single kernel, and to pick the Scala version from notebooks. Install it with
 ```text
-$ cs launch --use-bootstrap sh.almond::launcher:@VERSION@ -- --install --scala @SCALA213_VERSION@
+$ cs launch --use-bootstrap @EXTRA_COURSIER_ARGS@sh.almond::launcher:@VERSION@ -- --install --scala @SCALA213_VERSION@
 ```
 
 Note that the Scala version is passed to Almond, after `--`, rather than to `cs`: the launcher
@@ -152,7 +152,7 @@ Notebooks can then use another Scala version with a directive in their first cel
 The launcher accepts the same `--id` and `--display-name` options as above, so that it can
 be installed along side kernels for specific Scala versions, like
 ```text
-$ cs launch --use-bootstrap sh.almond::launcher:@VERSION@ \
+$ cs launch --use-bootstrap @EXTRA_COURSIER_ARGS@sh.almond::launcher:@VERSION@ \
     -- --install --id scala-launcher --display-name "Scala (any version)"
 ```
 

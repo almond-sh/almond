@@ -1,47 +1,71 @@
 ---
-title: Spark
+title: Apache Spark
 ---
 
-Almond comes with a Spark integration module called *almond-spark*, which allows you to connect to a Spark cluster and
-to run Spark calculations interactively from a Jupyter notebook. It adds Jupyter specific features to Spark sessions,
-such as progress bars and cancellation for running Spark computations.
+Almond integrates with [Apache Spark](https://spark.apache.org/) through
+[almond-spark](https://github.com/almond-sh/almond-spark) (formerly *ammonite-spark*). It ships
+compiled notebook cell classes and dependencies to Spark executors and adds notebook features such
+as live stage progress bars, Spark UI links, HTML DataFrame tables, and `%%sql` cell magics.
 
-*almond-spark* lives in [its own repository](https://github.com/almond-sh/almond-spark) (formerly *ammonite-spark*).
-It handles loading Spark in a clever way, and does not rely on a specific Spark distribution: Spark is loaded in the
-notebook session like any other library, and *almond-spark* takes care of passing the right JARs to the executors.
-It is tested with Spark 3.x and 4.x.
+## Version compatibility
 
-The Scala version of Spark and the one of the Almond kernel must match: use a Scala 2.13 kernel for Spark 4.x
-and for the Scala 2.13 builds of Spark 3.x, and a Scala 2.12 kernel for the Scala 2.12 builds of Spark 3.x
-(see [Multiple kernels](install-multiple.md) to install both). Spark doesn't support Scala 3.
+- **Spark versions**: *almond-spark* supports **Spark 3.x** and **Spark 4.x** (Spark 4.x support
+  requires `almond-spark` `0.16.0+`).
+- **Scala versions**: the kernel's Scala version must match Spark's. Use a **Scala 2.13** kernel
+  for Spark 4.x (matching the compiler version Spark was built with: `2.13.16` for Spark 4.0,
+  `2.13.17` for 4.1, `2.13.18` for 4.2) and for Scala 2.13 builds of Spark 3.x, or a **Scala 2.12**
+  kernel for Scala 2.12 builds of Spark 3.x (see [Multiple kernels](install-multiple.md)). Spark
+  does not support Scala 3.
+- **Java versions**: Spark 4.x requires Java 17+. Spark 3.x works on Java 8/11 out of the box, or
+  on Java 17+ with the [`--add-opens` Java options](#java-options) below.
 
-To use it, load Spark:
+## Quick start
 
+By default, *almond-spark* does not require a local Spark installation — load Spark in a cell like
+any other dependency:
 ```scala
-// Or any other Spark 3.x or 4.x version
+// Spark 3.x (or e.g. 4.2.0 on Scala 2.13.18 + Java 17+ with almond-spark 0.16.0+)
 //> using dep "org.apache.spark::spark-sql:3.5.8"
 ```
+Loading any `org.apache.spark` dependency automatically adds
+`sh.almond::almond-spark:@AMMONITE_SPARK_VERSION@` to the session (see
+[`--default-auto-dependencies`](install-options.md#--default-auto-dependencies)). You can also add
+it explicitly with `//> using dep "sh.almond::almond-spark:_"`, where `_` resolves to the default
+version for your Almond kernel.
 
-This also adds *almond-spark* to the session (`sh.almond::almond-spark:@AMMONITE_SPARK_VERSION@` for Almond `@VERSION@`).
-It can also be added explicitly, if needed, with
+To keep verbose Spark logs out of cell outputs (Spark 3.3+ and 4.x use Log4j 2):
 ```scala
-//> using dep "sh.almond::almond-spark:_"
-```
-where the `_` version stands for the version Almond was built with.
-
-Usually you want to disable logging in order to avoid polluting your cell outputs:
-
-```scala
-import org.apache.log4j.{Level, Logger}
-Logger.getLogger("org").setLevel(Level.OFF)
+import org.apache.logging.log4j.Level
+import org.apache.logging.log4j.core.config.Configurator
+Configurator.setRootLevel(Level.OFF)
 ```
 
-## Java options
+Create a `SparkSession` via `NotebookSparkSession.builder()` instead of `SparkSession.builder()`:
+```scala
+import org.apache.spark.sql._
 
-Spark accesses JDK internals, that need to be opened with `--add-opens` options on Java 17 and later.
-`spark-submit` and `spark-shell` pass these themselves, but in notebooks, Spark runs in the kernel JVM,
-that needs to be started with them. With the [newer launcher](install-advanced.md#creating-an-almond-launcher-and-installing-it---newer-launcher),
-pass them in the first cell of a notebook, like
+val spark = NotebookSparkSession.builder()
+  .master("local[*]")
+  .getOrCreate()
+```
+`NotebookSparkSession.builder()` extends `SparkSession.Builder`, so `.appName(...)`,
+`.config(key, value)`, `.enableHiveSupport()`, and all standard Spark builder methods work as
+usual.
+
+Run RDD or DataFrame computations in subsequent cells:
+```scala
+// Prefer `def` over `val` for SparkContext to avoid serialization issues in closures
+def sc = spark.sparkContext
+
+val rdd = sc.parallelize(1 to 1000000, 40)
+val n   = rdd.map(_ + 1).sum()
+```
+
+### Java options
+
+Spark 3.x accesses JDK internals that require `--add-opens` flags when running on Java 17 or later.
+With the [newer launcher](install-advanced.md#creating-an-almond-launcher-and-installing-it---newer-launcher),
+put them in the notebook's first cell:
 ```scala
 //> using javaOpt "--add-opens=java.base/java.lang=ALL-UNNAMED"
 //> using javaOpt "--add-opens=java.base/java.lang.invoke=ALL-UNNAMED"
@@ -57,196 +81,232 @@ pass them in the first cell of a notebook, like
 //> using javaOpt "--add-opens=java.base/sun.security.action=ALL-UNNAMED"
 //> using javaOpt "--add-opens=java.base/sun.util.calendar=ALL-UNNAMED"
 ```
-or pass them with `--java-opt` when installing the kernel. With the former launcher, pass them via the
-`JDK_JAVA_OPTIONS` environment variable of the kernel, that can be set with `--env` when installing it.
+Alternatively, pass them at install time with [`--java-opt`](install-options.md#--java-opt), or
+via `JDK_JAVA_OPTIONS` (with [`--env`](install-options.md#--env)).
 
-For more information, see the [README](https://github.com/almond-sh/almond-spark/blob/main/README.md) of almond-spark.
+## Notebook features of `NotebookSparkSession`
 
-## Creating a session
+On top of a standard `SparkSession`, `NotebookSparkSession.builder()` provides:
 
-Then create a `SparkSession` using the `NotebookSparkSessionBuilder` provided by *almond-spark*:
-
-```scala
-import org.apache.spark.sql._
-
-val spark = {
-  NotebookSparkSession.builder()
+- **Live stage progress bars**: displays graphical progress bars for active Spark stages in cell
+  outputs (adapting to JupyterLab's light and dark themes) and clears them after completion.
+  Configure via `.progress(...)`:
+  ```scala
+  val spark = NotebookSparkSession.builder()
     .master("local[*]")
+    .progress(enable = true, keep = false, useBars = true)
     .getOrCreate()
-}
-```
+  ```
+- **Spark UI link**: displays a link to the Spark UI when the session starts (automatically picking
+  an available port starting from `4040` if `spark.ui.port` is unset, and respecting
+  `spark.ui.reverseProxy` / `spark.ui.reverseProxyUrl`).
+- **Automatic dependency syncing & JAR filtering**: dependencies added with `//> using dep` or
+  `interp.load.cp` *after* the `SparkSession` is created are shipped to Spark executors
+  automatically (the old `NotebookSparkSession.sync()` call is deprecated and no longer needed).
+  Customize which JARs are uploaded with `.sendSparkJars(false)`, `.sendSparkYarnJars(false)`,
+  `.ignoreJars(Set(...))`, `.keepJars(uri => ...)`, and `.sendSourceJars(true)`.
+- **Spark logs**: when Spark's Log4j configuration writes to a file, enable forwarding it to the
+  kernel stderr with `.logsInKernelOutput(true)` or `ALMOND_SPARK_LOGS_IN_KERNEL_OUTPUT=1`.
+- **Clean shutdown**: stops the `SparkSession` automatically when the kernel exits.
 
-When running this, you should see that the cell output contains a link to the Spark UI.
+## Displaying DataFrames as HTML tables
 
-Note the use of `NotebookSparkSession.builder()`, instead of `SparkSession.builder()` that one would use when e.g. writing a Spark job.
-
-The builder returned by `NotebookSparkSession.builder()` extends the one of `SparkSession.builder()`,
-so that one can call `.appName("foo")`, `.config("key", "value")`, etc. on it.
-
-Now you can get a `SparkContext` from the `SparkSession` and run Spark calculations.
-
+Import `almond.spark.syntax._` and call `.render()` on a `DataFrame` to display it as a formatted
+HTML table instead of plain-text `df.show()`:
 ```scala
-def sc = spark.sparkContext
+import almond.spark.syntax._
 
-val rdd = sc.parallelize(1 to 100000000, 100)
+val df = spark.range(100).toDF("n")
+df.render()           // first 10 rows (default)
+df.render(limit = 20) // first 20 rows
+```
+`render` returns an `almond.display.Html` (call `.display()` if it is not the last expression in
+the cell; for typed `Dataset[T]`, call `ds.toDF.render()`).
 
-val n = rdd.map(_ + 1).sum()
+Importing `almond.spark.syntax._` also adds `kernel.sparkSession`, `kernel.sparkContext`, and
+`kernel.sparkConf` for Apache Toree compatibility.
+
+## SQL cell magics
+
+When the kernel runs with [`--toree-magics`](usage-toree.md) (or `--toree-compatibility`),
+`almond-spark` provides `%%sql` and `%%sparksql` cell magics. Enable them in a cell or predef:
+```scala
+almond.spark.ToreeSql.setup()
+```
+Once a `spark` session exists, run SQL queries directly and render their results as HTML tables:
+```sql
+%%sql
+SELECT id, id * 2 AS doubled FROM range(5)
+```
+Up to 10 rows are shown by default; adjust with `almond.spark.ToreeSql.sqlLimit = 20`.
+
+*(These magics previously lived in a separate `almond-toree-spark` module, which is no longer
+published; use `almond-spark` instead.)*
+
+## Cluster managers and Hive
+
+### Standalone cluster
+
+Set `.master("spark://…")` using a Spark version matching the cluster's master and workers (ensure
+the driver machine is network-reachable from all cluster nodes):
+```scala
+val spark = NotebookSparkSession.builder()
+  .master("spark://localhost:7077")
+  .config("spark.executor.instances", "4")
+  .config("spark.executor.memory", "2g")
+  .getOrCreate()
+```
+For guaranteed JAR compatibility, reuse the cluster's Spark distribution via
+[`SPARK_HOME`](#re-using-a-spark-distribution-via-spark_home).
+
+### YARN cluster
+
+Set `.master("yarn")`:
+```scala
+val spark = NotebookSparkSession.builder()
+  .master("yarn")
+  .config("spark.executor.instances", "4")
+  .config("spark.executor.memory", "2g")
+  .getOrCreate()
+```
+*almond-spark* automatically loads `spark-yarn` and `hadoop-yarn-server-web-proxy` (when not
+already on the classpath), populates `spark.yarn.jars`, picks up `SPARK_YARN_QUEUE` as the default
+queue, and adds `HADOOP_CONF_DIR`, `YARN_CONF_DIR`, or `/etc/hadoop/conf` to the classpath. Pass
+those environment variables with [`--env`](install-options.md#--env) when installing the kernel if
+needed.
+
+### Hive support
+
+Call `.enableHiveSupport()` on the builder. *almond-spark* automatically loads `spark-hive` (if not
+already present) and adds `HIVE_CONF_DIR` to the classpath if `hive-site.xml` is not already
+present:
+```scala
+val spark = NotebookSparkSession.builder()
+  .master("local[*]")
+  .enableHiveSupport()
+  .getOrCreate()
 ```
 
-When you execute a Spark action like `sum` you should see a progress bar, showing the progress of the running Spark job,
-as well as a link to cancel the job if you are using the Jupyter classic UI.
+### Kubernetes (experimental)
 
-### Syncing dependencies
-
-If extra dependencies are loaded, via `//> using dep` after the `SparkSession` has been created, one should call
-`NotebookSparkSession.sync()` for the newly added JARs to be passed to the Spark executors.
+*almond-spark* (`0.16.0+`) can run executors on Kubernetes in client mode (`k8s://…`) using a
+[provided Spark distribution](#re-using-a-spark-distribution-via-spark_home) and an executor image
+matching the driver's Spark and Scala versions:
+```scala
+val spark = NotebookSparkSession.builder()
+  .master("k8s://https://<api-server-host>:<port>")
+  .config("spark.kubernetes.container.image", "<executor-image>")
+  .config("spark.driver.host", "<address-reachable-from-pods>")
+  .config("spark.executor.instances", "2")
+  .config("spark.executor.memory", "2g")
+  .getOrCreate()
+```
+Ensure kubeconfig credentials (`KUBECONFIG` / `~/.kube/config` or in-cluster service account) grant
+pod create/watch/delete permissions and that executor pods can reach `spark.driver.host`. See the
+[almond-spark Kubernetes documentation](https://github.com/almond-sh/almond-spark#kubernetes-experimental)
+for details.
 
 ## Re-using a Spark distribution via `SPARK_HOME`
 
-By default, *almond-spark* does not need a Spark distribution. Spark is loaded in the kernel via
-`//> using dep "org.apache.spark::spark-sql:…"`, and the JARs *almond-spark* resolves from Maven Central that way
-are the ones the driver runs with, and the ones sent to the executors.
+When a Spark distribution is already installed locally (edge node, EMR, Dataproc, container, or a
+vendored build), you can reuse its JARs instead of downloading Spark from Maven Central:
 
-That is the simplest way to get started, but one may prefer to re-use a Spark distribution already at hand, like
-the one `spark-shell` or `spark-submit` run from on the same machine, for a few reasons:
-- it guarantees that the driver runs with exactly the same JARs as the master and workers of a
-  [standalone cluster](#using-with-standalone-cluster) started from that distribution,
-- a vendor-provided distribution can contain patched or extra JARs, that cannot be found on Maven Central,
-- the machine running the kernel may not have access to Maven Central at all.
+1. **Expose `SPARK_HOME` to the kernel**, either in the shell launching Jupyter or pinned in the
+   kernel spec with `--env`:
+   ```bash
+   cs launch --use-bootstrap @EXTRA_COURSIER_ARGS@almond:@VERSION@ --scala @SCALA213_VERSION@ -- \
+     --install --env SPARK_HOME=/path/to/spark-3.5.8-bin-hadoop3
+   ```
+   Make sure the kernel's Scala binary version (`2.12` or `2.13`) matches `$SPARK_HOME/jars/scala-library-*`.
+   Only set `SPARK_HOME` for kernels loading Spark from that distribution.
+2. **Load `$SPARK_HOME/jars`** with `interp.load.cp` (excluding the distribution's Scala JARs and
+   `spark-repl_*`, which would clash with Almond's own):
+   ```scala
+   interp.load.cp {
+     val sparkHome = os.Path(sys.env.getOrElse("SPARK_HOME", sys.error("SPARK_HOME not set")))
+     os.list(sparkHome / "jars")
+       .filter(_.ext == "jar")
+       .filterNot { jar =>
+         jar.last.startsWith("scala-library-") ||
+         jar.last.startsWith("scala-reflect-") ||
+         jar.last.startsWith("scala-compiler-") ||
+         jar.last.startsWith("spark-repl_")
+       }
+       .map(_.toNIO)
+   }
+   ```
+   (To avoid running this in every notebook, put it in a [`--predef`](install-options.md#--predef)
+   script.)
+3. **Load `almond-spark` explicitly and create the session**:
+   ```scala
+   //> using dep "sh.almond::almond-spark:_"
 
-*almond-spark* supports that via the `SPARK_HOME` environment variable. This is how the
-[standalone and "Spark distribution" tests](https://github.com/almond-sh/almond-spark/blob/main/TESTS.md)
-of almond-spark load Spark. It involves three steps.
+   import org.apache.spark.sql._
 
-### Make `SPARK_HOME` visible to the kernel
+   val spark = NotebookSparkSession.builder()
+     .master("spark://localhost:7077")
+     .getOrCreate()
+   ```
 
-The kernel needs to have `SPARK_HOME` set in its environment. Either export it before starting Jupyter, like
-```text
-$ export SPARK_HOME=/path/to/spark-3.5.8-bin-hadoop3
-$ jupyter lab
-```
-or bake it in the kernel spec when installing Almond, with the `--env` option
-(see [Using custom Maven repositories](install-advanced.md#using-custom-maven-repositories) for more details about it):
-```text
-$ cs launch --use-bootstrap almond:@VERSION@ --scala @SCALA213_VERSION@ -- \
-    --install --env SPARK_HOME=/path/to/spark-3.5.8-bin-hadoop3
-```
-Jupyter then sets `SPARK_HOME` when it launches the kernel.
+When `SPARK_HOME` is set:
+- `$SPARK_HOME/jars` (and any entries in `SPARK_DIST_CLASSPATH`, for Hadoop-free builds) are treated
+  as already present on executors and excluded from `spark.jars` — only Almond runtime JARs and
+  extra notebook dependencies are shipped.
+- On YARN, `spark.yarn.jars` is populated from the distribution unless you set it yourself or call
+  `.sendSparkYarnJars(false)`.
 
-Note that, unlike `spark-shell`, *almond-spark* does not read the `conf/spark-defaults.conf` file of the
-distribution: pass its settings via `.config("key", "value")` when building the session if needed.
+### Loading `spark-defaults.conf`
 
-`SPARK_HOME` changes how *almond-spark* handles the JARs of any session, so only set it for kernels that load Spark
-from that distribution. If Spark is loaded via `//> using dep` while `SPARK_HOME` is set, the Spark JARs from
-Maven Central are not recognized as Spark JARs. They then all get sent to the executors via `spark.jars`, and on YARN
-the executors run with the JARs of the distribution rather than those of the notebook.
+Setting `SPARK_HOME` does not automatically read `$SPARK_HOME/conf/spark-defaults.conf`. To load a
+configuration file, either:
+- set `SPARK_CONF_DEFAULTS` (or `SPARK_CONF_DEFAULTS_<major><minor>`, e.g. `SPARK_CONF_DEFAULTS_42`)
+  in the kernel's environment, or
+- call `.loadConf("/path/to/spark-defaults.conf")` on `NotebookSparkSession.builder()`.
 
-### Load the JARs of the distribution in the kernel
+`NotebookSparkSession.builder()` also honors `SPARK_MASTER` as the default master when `.master(…)`
+is not called.
 
-Rather than loading Spark with `//> using dep`, load the JARs of the distribution in the session, with the Ammonite
-`interp.load.cp` API:
+## Spark Connect (experimental)
 
+With [Spark Connect](https://spark.apache.org/docs/latest/spark-connect-overview.html) (Spark
+3.5.1+ or 4.x, Scala 2.13 only), the notebook runs a thin gRPC client against a remote Spark
+Connect server instead of hosting the Spark driver in the kernel.
+
+Use `sh.almond::ammonite-spark-connect` (`0.16.0+`) in a notebook **without** classic `spark-sql`
+(the two cannot share a classpath):
 ```scala
-interp.load.cp {
-  val sparkHome = os.Path(sys.env.getOrElse("SPARK_HOME", sys.error("SPARK_HOME not set")))
-  os.list(sparkHome / "jars")
-    .filter(_.ext == "jar")
-    .filterNot { jar =>
-      jar.last.startsWith("scala-library-") ||
-      jar.last.startsWith("scala-reflect-") ||
-      jar.last.startsWith("scala-compiler-") ||
-      jar.last.startsWith("spark-repl_")
-    }
-    .map(_.toNIO)
-}
-```
-
-Two kinds of JARs are left out:
-- the Scala JARs (`scala-library`, `scala-reflect`, `scala-compiler`): the kernel already runs with its own,
-  loading those of the distribution alongside would clash with them,
-- Spark's own REPL JAR (`spark-repl_*`), like the almond-spark tests do. Up to Spark 3.4, that JAR contains
-  the `ExecutorClassLoader` that fetches the classes compiled from notebook cells, and *almond-spark* only loads
-  its own version of it when `spark-repl_*` isn't on the classpath. Since Spark 3.5, that class loader lives in
-  `spark-core`, and leaving out `spark-repl_*` makes no difference.
-
-As the Scala JARs of the distribution are not used, the kernel must run the same Scala binary version
-as the distribution. The Scala version of a distribution can be found from its `scala-library` JAR:
-```text
-$ ls "$SPARK_HOME/jars"/scala-library-*
-/path/to/spark-3.5.8-bin-hadoop3/jars/scala-library-2.12.18.jar
-```
-Spark 3.x distributions ship Scala 2.12 by default, and Scala 2.13 in their `-scala2.13` variant.
-Spark 4.x distributions ship Scala 2.13. Install Almond with the matching `--scala` version.
-
-### Import almond-spark and create the session
-
-As Spark is not loaded via `//> using dep` in that case, *almond-spark* is not added automatically to the
-session. Load it explicitly, then create the `SparkSession` as usual:
-
-```scala
-//> using dep "sh.almond::almond-spark:_"
+//> using dep "org.apache.spark::spark-connect-client-jvm:4.2.0"
+//> using dep "sh.almond::ammonite-spark-connect:_"
 
 import org.apache.spark.sql._
 
-val spark = {
-  NotebookSparkSession.builder()
-    .master("spark://localhost:7077")
-    .getOrCreate()
-}
+val spark = AmmoniteSparkConnectSession.builder()
+  .remote("sc://localhost:15002") // defaults to SPARK_REMOTE if omitted
+  .getOrCreate()
+
+spark.range(100).count()
 ```
+`AmmoniteSparkConnectSession.builder()` uploads compiled cell classes and dependencies (including
+dependencies added mid-session) as artifacts to the Connect server and closes the session on kernel
+exit. Because Connect has no `SparkContext`, use the `Dataset` / `DataFrame` API and UDFs rather
+than RDDs.
 
-When `SPARK_HOME` is set, `NotebookSparkSession.builder()` does not resolve any Spark JAR from Maven Central
-(you should not see the `Getting spark JARs` message in the cell output). Instead, it considers the JARs of
-`$SPARK_HOME/jars` as the Spark JARs, that the executors already have:
-- they are not sent to the executors via `spark.jars`. Only the JARs loaded in the notebook via
-  `//> using dep` on top of them are,
-- if `SPARK_DIST_CLASSPATH` is set in the environment too, like it is by `spark-env.sh` on some Hadoop setups, its
-  entries are also considered part of the distribution, and are not sent to the executors either,
-- on YARN, `spark.yarn.jars` is set to the JARs of the distribution, so that the YARN containers use the same JARs
-  as the driver. Call `.sendSparkYarnJars(false)` on the builder to set `spark.yarn.jars` or `spark.yarn.archive`
-  yourself, e.g. if the distribution is already available on HDFS.
+## Troubleshooting
 
-## Using with standalone cluster
+### `AnalysisException` when calling `.toDS`
 
-Simply set the master to `spark://…` when building the session, e.g.
-
+Case classes defined in notebook cells work directly with `.toDS` on Spark 3.0+. Case classes
+defined inside a predef script or external Ammonite script are not recognized automatically by
+Spark's encoder; register their enclosing scope with `OuterScopes.addOuterScope(this)` in the same
+block:
 ```scala
-val spark = {
-  NotebookSparkSession.builder()
-    .master("spark://localhost:7077")
-    .config("spark.executor.instances", "4")
-    .config("spark.executor.memory", "2g")
-    .getOrCreate()
-}
+import spark.implicits._
+
+org.apache.spark.sql.catalyst.encoders.OuterScopes.addOuterScope(this)
+case class Foo(id: String, value: Int)
+
+val ds = List(Foo("Alice", 42), Foo("Bob", 43)).toDS
 ```
 
-Ensure the version of Spark used to start the master and executors matches the one loaded in the notebook session
-(via e.g. `//> using dep "org.apache.spark::spark-sql:X.Y.Z"`), and that the machine running the kernel can access / is
-accessible from all nodes of the standalone cluster.
-
-The most reliable way to get matching versions is to load Spark from the very distribution the master and workers were
-started from, by pointing `SPARK_HOME` at it, as described in
-[Re-using a Spark distribution via `SPARK_HOME`](#re-using-a-spark-distribution-via-spark_home). The driver then
-runs with the exact same JARs as the cluster, and only the extra dependencies of the notebook get sent to the executors.
-
-## Using with YARN cluster
-
-Set the master to `"yarn"` when building the session, e.g.
-```scala
-val spark = {
-  NotebookSparkSession.builder()
-    .master("yarn")
-    .config("spark.executor.instances", "4")
-    .config("spark.executor.memory", "2g")
-    .getOrCreate()
-}
-```
-
-Ensure the configuration directory of the cluster is set in `HADOOP_CONF_DIR` or `YARN_CONF_DIR` in the environment
-of the kernel, or is available at `/etc/hadoop/conf`. This directory should contain files like `core-site.xml`,
-`hdfs-site.xml`, … Like `SPARK_HOME` above, these variables can be passed to the kernel with the `--env` option
-when installing Almond.
-
-If a Spark distribution is available on the machine running the kernel, it can be re-used by setting `SPARK_HOME`, as
-described in [Re-using a Spark distribution via `SPARK_HOME`](#re-using-a-spark-distribution-via-spark_home).
-Its JARs are then passed to YARN via `spark.yarn.jars`.
+For full details and compatibility tables, see the
+[almond-spark README](https://github.com/almond-sh/almond-spark#readme).

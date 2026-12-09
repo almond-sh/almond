@@ -2,10 +2,11 @@
 title: Ammonite API
 ---
 
-The Ammonite API consists in instances of several classes, that are created
-by Ammonite or Almond, and allow you to interact with the REPL. These instances
-are accessible either by their name, from the REPL, like `interp`,
-or via implicits, like `implicitly[ammonite.interp.api.InterpAPI]`.
+Almond runs on [Almond's fork of Ammonite](https://github.com/almond-sh/Ammonite)
+(`sh.almond.ammonite`). The Ammonite API consists of instances created by Ammonite and Almond that
+give programmatic access to the REPL. They are accessible by name in cells (`interp`, `repl`), or
+implicitly via `implicitly[ammonite.interp.api.InterpAPI]` and
+`implicitly[ammonite.repl.api.ReplAPI]`.
 
 The following instances are available:
 - `interp`, which is a [`ammonite.interp.api.InterpAPI`](#interpapi),
@@ -64,18 +65,17 @@ dependencies loaded in later cells cannot replace them, even if they request new
 versions transitively. Run this first cell before loading libraries that depend on
 those dependencies.
 
-For example, the workaround in [issue #332](https://github.com/almond-sh/almond/issues/332#issuecomment-471545852)
-loads Hadoop before Spark. In a first cell:
+For example, to pin a transitive dependency such as `ujson` before loading a library that pulls
+an older or newer version of it, load the pinned version in a first cell:
 
 ```scala
-//> using dep "org.apache.hadoop:hadoop-common:2.9.2"
-//> using dep "org.apache.hadoop:hadoop-azure-datalake:3.1.1"
+//> using dep "com.lihaoyi::ujson:4.4.3"
 ```
 
-Then, in a separate cell:
+Then load the library depending on it in a subsequent cell:
 
 ```scala
-//> using dep "org.apache.spark::spark-sql:2.4.0"
+//> using dep "com.lihaoyi::requests:0.9.0"
 ```
 
 This is both a feature and a limitation: it lets you keep chosen versions when
