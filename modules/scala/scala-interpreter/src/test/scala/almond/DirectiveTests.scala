@@ -80,5 +80,20 @@ object DirectiveTests extends TestSuite {
       assert(stderr0.contains("ignoring '//> using spark.version'"))
       assert(stderr0.contains("ignoring '//> using spark'"))
     }
+
+    test("trailing comment") {
+      val interp = newInterpreter()
+      val (res, _) =
+        run(interp, "//> using option -deprecation // warn about deprecated things\nval n = 2")
+      assert(res == ExecuteResult.Success(DisplayData.text("n: Int = 2")))
+      val (res0, _) = run(interp, "interp.scalacOptions.contains(\"-deprecation\")")
+      assert(res0 == ExecuteResult.Success(DisplayData.text("res2: Boolean = true")))
+      // the comment isn't taken as more options
+      val (res1, _) = run(
+        interp,
+        "interp.scalacOptions.exists(o => o.startsWith(\"//\") || o == \"warn\" || o == \"things\")"
+      )
+      assert(res1 == ExecuteResult.Success(DisplayData.text("res3: Boolean = false")))
+    }
   }
 }
