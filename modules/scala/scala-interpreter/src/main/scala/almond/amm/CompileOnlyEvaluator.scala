@@ -33,7 +33,32 @@ class CompileOnlyEvaluator(
     // https://github.com/com-lihaoyi/Ammonite/blob/62705f474dbcd8a99d71070a9851522b1bf5b67d/amm/runtime/src/main/scala/ammonite/runtime/Evaluator.scala#LL119C7-L138C8
     for {
       cls <- loadClass("ammonite.$sess." + indexedWrapperName.backticked, classFiles)
-      _   <- Catching(Evaluator.userCodeExceptionHandler)
+      res <- runLine(
+        cls,
+        newImports,
+        usedEarlierDefinitions,
+        printer,
+        indexedWrapperName,
+        wrapperPath,
+        pkgName,
+        silent,
+        contextClassLoader
+      )
+    } yield res
+
+  def runLine(
+    cls: Class[_],
+    newImports: Imports,
+    usedEarlierDefinitions: Seq[String],
+    printer: Printer,
+    indexedWrapperName: Name,
+    wrapperPath: Seq[Name],
+    pkgName: Seq[Name],
+    silent: Boolean,
+    contextClassLoader: ClassLoader
+  ): Res[Evaluated] =
+    for {
+      _ <- Catching(Evaluator.userCodeExceptionHandler)
     } yield {
       headFrame().usedEarlierDefinitions = usedEarlierDefinitions
 

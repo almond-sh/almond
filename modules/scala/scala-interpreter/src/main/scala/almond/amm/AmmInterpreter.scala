@@ -186,7 +186,8 @@ object AmmInterpreter {
         // notebooks can be loaded like scripts too
         scriptReaders = ammonite.runtime.ScriptReader.defaults :+
           (NotebookScriptReader.extension -> NotebookScriptReader),
-        frameOutputs = frameOutputs
+        frameOutputs = frameOutputs,
+        beforeRun = beforeProcessLine.getOrElse((_, _) => ())
       )
       val outputDir0 = outputDir match {
         case Left(path)   => Some(path.toNIO)
@@ -228,20 +229,15 @@ object AmmInterpreter {
 
           override val eval: Evaluator = {
             val baseEval = Evaluator(headFrame) // super.eval basically
-            val eval0 =
-              if (compileOnly)
-                new CompileOnlyEvaluator(() => headFrame, baseEval)
-              else
-                evaluatorHookOpt match {
-                  case Some(evaluatorHook) =>
-                    HookEvaluator(baseEval, evaluatorHook)
-                  case None =>
-                    baseEval
-                }
-            beforeProcessLine match {
-              case Some(f) => BeforeProcessLineEvaluator(eval0, f)
-              case None    => eval0
-            }
+            if (compileOnly)
+              new CompileOnlyEvaluator(() => headFrame, baseEval)
+            else
+              evaluatorHookOpt match {
+                case Some(evaluatorHook) =>
+                  HookEvaluator(baseEval, evaluatorHook)
+                case None =>
+                  baseEval
+              }
           }
         }
 
