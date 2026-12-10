@@ -22,9 +22,11 @@ ENV DEEPNOTE_PYTHON_KERNEL_ONLY="" \
     DEFAULT_KERNEL_NAME="scala213" \
     COURSIER_CACHE="/opt/coursier/cache"
 
+# Java 21 rather than 17 like the main Dockerfile: the base image is based on Debian trixie, which
+# doesn't have OpenJDK 17
 RUN apt-get -y update && \
     apt-get install --no-install-recommends -y \
-      openjdk-17-jre-headless \
+      openjdk-21-jre-headless \
       ca-certificates-java && \
     apt-get clean && \
     rm -rf /var/lib/apt/lists/*
