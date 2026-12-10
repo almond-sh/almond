@@ -23,7 +23,7 @@ It supports Scala 3, Scala 2.13, and Scala 2.12 (see [Supported versions](instal
 
 ## Getting started
 
-- **Try without installing**: launch the examples on [Binder or Deepnote](try-online.md), or run the official [Docker image](try-docker.md).
+- **Try without installing**: launch the examples on [Binder](try-online.md), or run the official [Docker image](try-docker.md).
 - **Install locally**: follow the [Installation](quick-start-install.md) guide, or install [multiple Scala versions / the dynamic launcher](install-multiple.md).
 - **Explore examples**: browse the [almond-sh/examples](https://github.com/almond-sh/examples) repository of notebooks.
 

@@ -877,7 +877,7 @@ object docs extends ScalaModule with AlmondRepositories {
   /** The arguments passed to mdoc to process the docs sources */
   private def mdocArgs = Task.Anon {
     val ver = scala.`scala-kernel-api`(ScalaVersions.binary(scalaVersion0)).publishVersion()
-    val latestRelease = AlmondPublishModule.latestTaggedVersion()
+    val latestRelease = AlmondPublishModule.latestTaggedVersion().stripPrefix("v")
     val ammVer        = Deps.ammoniteReplApi.dep.versionConstraint.asString
     val ammSparkVer   = Deps.ammoniteSpark.dep.versionConstraint.asString
     val scalapyVer    = Deps.scalapy.dep.versionConstraint.asString

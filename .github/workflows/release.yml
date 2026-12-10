@@ -228,6 +228,10 @@ jobs:
     needs: build-website
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    # Never push to gh-pages at the same time as website.yml
+    concurrency:
+      group: gh-pages-${{ github.repository }}
+      cancel-in-progress: false
     permissions:
       contents: write
     steps:
