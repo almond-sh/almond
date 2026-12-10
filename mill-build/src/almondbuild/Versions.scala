@@ -1,9 +1,10 @@
 package almondbuild
 
 object Versions {
-  // Snapshot of our Ammonite fork, pinned to a specific build of it: a timestamped version,
-  // rather than 3.2.1-SNAPSHOT that resolves to whatever was last published
-  def ammonite      = "3.2.1-20261209.221708-2"
+  // Our Ammonite fork. Pinning a snapshot of it works too, as long as it is a specific build: a
+  // timestamped version like 3.2.1-20261209.221708-2, rather than 3.2.1-SNAPSHOT that resolves to
+  // whatever was last published (see AlmondRepositories)
+  def ammonite      = "3.2.0"
   def caseApp       = "2.1.1"
   def coursier      = "2.1.27"
   def jsoniterScala = "2.13.5"
