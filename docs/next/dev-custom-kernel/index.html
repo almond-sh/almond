@@ -5,7 +5,7 @@
 <meta name="generator" content="Docusaurus v3.10.2">
 <title data-rh="true">Writing custom kernels | Almond</title><meta data-rh="true" name="viewport" content="width=device-width,initial-scale=1"><meta data-rh="true" name="twitter:card" content="summary_large_image"><meta data-rh="true" property="og:url" content="https://almond.sh/docs/next/dev-custom-kernel/"><meta data-rh="true" property="og:locale" content="en"><meta data-rh="true" name="docusaurus_locale" content="en"><meta data-rh="true" name="docsearch:language" content="en"><meta data-rh="true" name="docusaurus_version" content="current"><meta data-rh="true" name="docusaurus_tag" content="docs-default-current"><meta data-rh="true" name="docsearch:version" content="current"><meta data-rh="true" name="docsearch:docusaurus_tag" content="docs-default-current"><meta data-rh="true" property="og:title" content="Writing custom kernels | Almond"><meta data-rh="true" name="description" content="The kernel module of Almond implements the Jupyter protocol, independently of the"><meta data-rh="true" property="og:description" content="The kernel module of Almond implements the Jupyter protocol, independently of the"><link data-rh="true" rel="icon" href="/logos/impure-logos-almond-0.svg"><link data-rh="true" rel="canonical" href="https://almond.sh/docs/next/dev-custom-kernel/"><link data-rh="true" rel="alternate" href="https://almond.sh/docs/next/dev-custom-kernel/" hreflang="en"><link data-rh="true" rel="alternate" href="https://almond.sh/docs/next/dev-custom-kernel/" hreflang="x-default"><script data-rh="true" type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Writing custom kernels","item":"https://almond.sh/docs/next/dev-custom-kernel"}]}</script><link rel="alternate" type="application/rss+xml" href="/blog/rss.xml" title="Almond RSS Feed">
 <link rel="alternate" type="application/atom+xml" href="/blog/atom.xml" title="Almond Atom Feed"><link rel="stylesheet" href="/assets/css/styles.97f15924.css">
-<script src="/assets/js/runtime~main.89516cc3.js" defer="defer"></script>
+<script src="/assets/js/runtime~main.142010c2.js" defer="defer"></script>
 <script src="/assets/js/main.00070028.js" defer="defer"></script>
 </head>
 <body>
@@ -18,16 +18,16 @@ language of your choice.</p>
 <p>The Almond sources contain a demo kernel relying on it, the
 <a href="https://github.com/almond-sh/almond/tree/main/modules/echo" target="_blank" rel="noopener noreferrer" class="">echo kernel</a>. It depends on</p>
 <ul>
-<li class="">the <code>kernel</code> module, <code>sh.almond::kernel:0.16.0</code>, added with
-<code>mvn&quot;sh.almond::kernel:0.16.0&quot;</code> in the <code>mvnDeps</code> of a <a href="https://mill-build.org" target="_blank" rel="noopener noreferrer" class="">Mill</a> module,
-<code>//&gt; using dep sh.almond::kernel:0.16.0</code> with <a href="https://scala-cli.virtuslab.org" target="_blank" rel="noopener noreferrer" class="">Scala CLI</a>, or
-<code>&quot;sh.almond&quot; %% &quot;kernel&quot; % &quot;0.16.0&quot;</code> in the <code>libraryDependencies</code> of an
+<li class="">the <code>kernel</code> module, <code>sh.almond::kernel:0.16.1-SNAPSHOT</code>, added with
+<code>mvn&quot;sh.almond::kernel:0.16.1-SNAPSHOT&quot;</code> in the <code>mvnDeps</code> of a <a href="https://mill-build.org" target="_blank" rel="noopener noreferrer" class="">Mill</a> module,
+<code>//&gt; using dep sh.almond::kernel:0.16.1-SNAPSHOT</code> with <a href="https://scala-cli.virtuslab.org" target="_blank" rel="noopener noreferrer" class="">Scala CLI</a>, or
+<code>&quot;sh.almond&quot; %% &quot;kernel&quot; % &quot;0.16.1-SNAPSHOT&quot;</code> in the <code>libraryDependencies</code> of an
 <a href="https://www.scala-sbt.org" target="_blank" rel="noopener noreferrer" class="">sbt</a> project,</li>
 <li class=""><a href="https://github.com/alexarchambault/case-app" target="_blank" rel="noopener noreferrer" class="">case-app</a>, to parse its command-line arguments
 (case-app can be replaced by the command-line parsing library of your choice).</li>
 </ul>
 <p>You can try it with</p>
-<div class="language-text codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-text codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#393A34"><span class="token plain">$ cs launch --use-bootstrap sh.almond:echo_3:0.16.0 -- --install</span><br></div></code></pre></div></div>
+<div class="language-text codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-text codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#393A34"><span class="token plain">$ cs launch --use-bootstrap -r central:maven-snapshots sh.almond:echo_3:0.16.1-SNAPSHOT -- --install</span><br></div></code></pre></div></div>
 <p>then pick the &quot;Echo&quot; kernel in Jupyter.</p>
 <p>The echo kernel mainly consists in</p>
 <ul>
