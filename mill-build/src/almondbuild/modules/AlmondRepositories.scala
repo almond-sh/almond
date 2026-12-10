@@ -11,7 +11,7 @@ trait AlmondRepositories extends JavaModule {
     val snapshots =
       if (hasSnapshotDeps()) Seq(AlmondRepositories.mavenSnapshots)
       else Nil
-    super.repositories() ++ snapshots ++ Seq("file:///home/alex/projects/agents/almond/almond-prepare-ammonite-3-2-0/.container/work/amm-3.2.0-repo")
+    super.repositories() ++ snapshots
   }
 
   /** Pins all the modules of our Ammonite fork to the snapshot build we depend on, when we depend
