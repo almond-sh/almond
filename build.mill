@@ -590,10 +590,10 @@ object `local-repo` extends Module {
     * versions
     *
     * `publishLocalTestRepo` doesn't write them, but coursier needs them to list the versions of a
-    * module. `cs launch sh.almond::launcher:…` lists them to find which Scala suffix `launcher`
-    * is published with, and fails if no repository lists the version under test. Before, the
-    * Maven snapshots repository listed it, as `main` publishes the same snapshot version there:
-    * we only got that repository when some of our dependencies were snapshots.
+    * module. `cs launch sh.almond::launcher:…` lists them to find which Scala suffix `launcher` is
+    * published with, and fails if no repository lists the version under test. Before, the Maven
+    * snapshots repository listed it, as `main` publishes the same snapshot version there: we only
+    * got that repository when some of our dependencies were snapshots.
     */
   private def writeMavenMetadata(repo: os.Path): Unit = {
     val moduleDirs = os.walk(repo)
