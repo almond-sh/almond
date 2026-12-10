@@ -1,0 +1,73 @@
+name: Website
+
+# Rebuilds the website from the branch it's run on, and pushes it to gh-pages, without adding a
+# new version to it. Releases update the website themselves (see release.yml): this is for changes
+# to almond-sh/versioned-docs (the docs of past versions, the latest of which is served at
+# /docs/…), or to the website itself, that shouldn't wait for the next release.
+# Run by hand, from the Actions tab or with `gh workflow run website.yml`.
+on:
+  workflow_dispatch:
+
+jobs:
+  build-website:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # This job runs npm packages, so it holds no secrets and gets a read-only token.
+    # The website is pushed by update-website, which runs none of them.
+    permissions:
+      contents: read
+    steps:
+    - uses: actions/checkout@v7
+      with:
+        fetch-depth: 0
+        submodules: true
+        persist-credentials: false
+    - uses: actions/checkout@v7
+      with:
+        repository: almond-sh/versioned-docs
+        ref: main
+        path: target/versioned-docs
+        persist-credentials: false
+    - uses: coursier/setup-action@v3.1
+      with:
+        jvm: 21
+        apps: cs
+    - run: scripts/website0/versioned-docs.sh
+      shell: bash
+      env:
+        WEBSITE_DIR: docs/website
+        VERSIONED_DOCS_DIR: target/versioned-docs
+    - run: ./mill docs.generate --npm-install --yarn-run-build
+      shell: bash
+    - uses: actions/upload-artifact@v7
+      with:
+        name: website
+        path: docs/website/build
+        if-no-files-found: error
+        retention-days: 1
+
+  update-website:
+    needs: build-website
+    if: github.repository == 'almond-sh/almond'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # Never push to gh-pages at the same time as a release
+    concurrency:
+      group: gh-pages-${{ github.repository }}
+      cancel-in-progress: false
+    permissions:
+      contents: write
+    steps:
+    - uses: actions/checkout@v7
+      with:
+        persist-credentials: false
+    - uses: actions/download-artifact@v8
+      with:
+        name: website
+        path: website/build
+    - run: scripts/website0/push-website.sh
+      shell: bash
+      env:
+        GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        WEBSITE_DIR: website
+        REPO: almond-sh/almond
