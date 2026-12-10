@@ -72,16 +72,6 @@ jobs:
       env:
         UPLOAD_GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-  sdkman:
-    needs: upload-launcher
-    if: startsWith(github.ref, 'refs/tags/v') && github.repository == 'almond-sh/almond'
-    uses: ./.github/workflows/sdkman.yml
-    with:
-      version: ${{ github.ref_name }}
-    secrets:
-      SDKMAN_VENDOR_EMAIL: ${{ secrets.SDKMAN_VENDOR_EMAIL }}
-      SDKMAN_VENDOR_PASSWORD: ${{ secrets.SDKMAN_VENDOR_PASSWORD }}
-
   # Builds the Docker images on a runner of each platform, then merges them in multi-platform images
   build-docker-images:
     needs: release
