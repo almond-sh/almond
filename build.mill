@@ -581,7 +581,44 @@ object `local-repo` extends Module {
       val allRepos0 = allRepos()
       for (repo <- allRepos0; elem <- os.list(repo.path))
         os.copy.into(elem, Task.dest, mergeFolders = true)
+      writeMavenMetadata(Task.dest)
       PathRef(Task.dest)
+    }
+  }
+
+  /** Writes the maven-metadata.xml files of the modules of a Maven repository, which list their
+    * versions
+    *
+    * `publishLocalTestRepo` doesn't write them, but coursier needs them to list the versions of a
+    * module. `cs launch sh.almond::launcher:…` lists them to find which Scala suffix `launcher`
+    * is published with, and fails if no repository lists the version under test. Before, the
+    * Maven snapshots repository listed it, as `main` publishes the same snapshot version there:
+    * we only got that repository when some of our dependencies were snapshots.
+    */
+  private def writeMavenMetadata(repo: os.Path): Unit = {
+    val moduleDirs = os.walk(repo)
+      .filter(p => p.last.endsWith(".pom") && os.isFile(p))
+      .map(_ / os.up / os.up)
+      .distinct
+    for (moduleDir <- moduleDirs) {
+      val groupId    = (moduleDir / os.up).relativeTo(repo).segments.mkString(".")
+      val artifactId = moduleDir.last
+      val versions   = os.list(moduleDir).filter(os.isDir).map(_.last).sorted
+      val versionsXml =
+        versions.map(v => s"      <version>$v</version>").mkString(System.lineSeparator())
+      val content =
+        s"""<?xml version="1.0" encoding="UTF-8"?>
+           |<metadata>
+           |  <groupId>$groupId</groupId>
+           |  <artifactId>$artifactId</artifactId>
+           |  <versioning>
+           |    <versions>
+           |$versionsXml
+           |    </versions>
+           |  </versioning>
+           |</metadata>
+           |""".stripMargin
+      os.write.over(moduleDir / "maven-metadata.xml", content)
     }
   }
 
