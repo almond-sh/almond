@@ -1,0 +1,346 @@
+name: CI
+on:
+  push:
+    branches:
+    - main
+    tags:
+    - "v*"
+  pull_request:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+# Only runs on main save caches, and pull requests restore those. The ones pull requests would
+# save could only be restored by later runs of the same pull request, and would evict those of
+# main, as a repository only gets 10 GB of caches. For main's caches to fit in there, jobs share a
+# cache per OS (the Linux integration tests getting their own one), and only one job writes each
+# of them, the one fetching the most dependencies. The others only restore them (cacheMode: read),
+# and fetch what they lack on their own. Besides the coursier cache, coursier/cache-action handles
+# the Mill one, which has the Mill distributions the ./mill launcher downloads.
+jobs:
+  plan:
+    # Computes the selective execution plan once for pull requests (and selects everything on main,
+    # tags, or on fallback) so unaffected jobs don't spin up runners and running jobs don't repeat
+    # selective-prepare.sh.
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      examples-tasks: ${{ steps.plan.outputs.examples-tasks }}
+      run-test: ${{ steps.plan.outputs.run-test }}
+      test-matrix: ${{ steps.plan.outputs.test-matrix }}
+      test-tasks: ${{ steps.plan.outputs.test-tasks }}
+      run-echo: ${{ steps.plan.outputs.run-echo }}
+      run-integration-tests: ${{ steps.plan.outputs.run-integration-tests }}
+      run-proxy-tests: ${{ steps.plan.outputs.run-proxy-tests }}
+      run-oss-scanner: ${{ steps.plan.outputs.run-oss-scanner }}
+      bincompat-tasks: ${{ steps.plan.outputs.bincompat-tasks }}
+      website-tasks: ${{ steps.plan.outputs.website-tasks }}
+      run-format: ${{ steps.plan.outputs.run-format }}
+      run-publish-local: ${{ steps.plan.outputs.run-publish-local }}
+      publish-local-steps: ${{ steps.plan.outputs.publish-local-steps }}
+    steps:
+    - uses: actions/checkout@v7
+      with:
+        fetch-depth: 0
+        submodules: true
+    - uses: coursier/cache-action@v9.0.1
+      with:
+        job: ${{ runner.os }}
+        ignoreMatrix: true
+        cacheMode: read
+    - run: .github/scripts/selective-prepare.sh
+      shell: bash
+    - id: plan
+      run: |
+        plan_json="$(./mill -i --ticker false dev.ciPlan)"
+        echo "CI plan:"
+        echo "$plan_json" | jq .
+
+        if [ "${GITHUB_EVENT_NAME:-}" != "pull_request" ] || ! git rev-parse -q --verify "HEAD^2" > /dev/null; then
+          run_format=true
+        elif git diff --name-only HEAD^1 HEAD | grep -qE '(^|/)\.scalafmt\.conf$|\.(scala|sbt|sc|mill)$'; then
+          run_format=true
+        else
+          run_format=false
+        fi
+        echo "runFormat: $run_format"
+
+        {
+          echo "examples-tasks=$(echo "$plan_json" | jq -r '.examplesTasks')"
+          echo "run-test=$(echo "$plan_json" | jq -r '.runTest')"
+          echo "test-matrix=$(echo "$plan_json" | jq -c '.testMatrix')"
+          echo "test-tasks=$(echo "$plan_json" | jq -c '.testTasks')"
+          echo "run-echo=$(echo "$plan_json" | jq -r '.runEcho')"
+          echo "run-integration-tests=$(echo "$plan_json" | jq -r '.runIntegrationTests')"
+          echo "run-proxy-tests=$(echo "$plan_json" | jq -r '.runProxyTests')"
+          echo "run-oss-scanner=$(echo "$plan_json" | jq -r '.runOssScanner')"
+          echo "bincompat-tasks=$(echo "$plan_json" | jq -r '.bincompatTasks')"
+          echo "website-tasks=$(echo "$plan_json" | jq -r '.websiteTasks')"
+          echo "run-format=$run_format"
+          echo "run-publish-local=$(echo "$plan_json" | jq -r '.runPublishLocal')"
+          echo "publish-local-steps=$(echo "$plan_json" | jq -c '.publishLocalSteps')"
+        } >> "$GITHUB_OUTPUT"
+      shell: bash
+
+  examples:
+    needs: plan
+    if: needs.plan.outputs.examples-tasks != ''
+    runs-on: ${{ matrix.OS }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        OS: ["ubuntu-latest", "windows-latest"]
+    steps:
+    - uses: actions/checkout@v7
+      with:
+        fetch-depth: 0
+        submodules: true
+    - uses: coursier/cache-action@v9.0.1
+      with:
+        job: ${{ runner.os }}
+        ignoreMatrix: true
+        cacheMode: read
+    # Runs the affected example notebooks with the Scala versions of ScalaVersions.examples
+    - run: |
+        read -ra ARGS <<< "$TASKS"
+        ${{ runner.os == 'Windows' && './mill.bat' || './mill' }} -i "${ARGS[@]}"
+      shell: bash
+      env:
+        TASKS: ${{ needs.plan.outputs.examples-tasks }}
+
+  test:
+    needs: plan
+    if: needs.plan.outputs.run-test == 'true'
+    runs-on: ${{ matrix.OS }}
+    # Usually takes a few minutes, fail fast rather than waiting for GitHub's 6h default on a hang
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.plan.outputs.test-matrix) }}
+    steps:
+    - uses: actions/checkout@v7
+      with:
+        fetch-depth: 0
+        submodules: true
+    - uses: coursier/cache-action@v9.0.1
+      with:
+        job: ${{ runner.os }}
+        ignoreMatrix: true
+        cacheMode: read
+    - run: |
+        read -ra ARGS <<< "$TASKS"
+        ${{ runner.os == 'Windows' && './mill.bat' || './mill' }} -i "${ARGS[@]}"
+      shell: bash
+      env:
+        TASKS: ${{ fromJSON(needs.plan.outputs.test-tasks)[matrix.SCALA] }}
+
+  echo:
+    # The echo demo kernel is built for Scala 3 only, so the cross-version test job above
+    # doesn't pick its tests up.
+    needs: plan
+    if: needs.plan.outputs.run-echo == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+    - uses: actions/checkout@v7
+      with:
+        fetch-depth: 0
+        submodules: true
+    - uses: coursier/cache-action@v9.0.1
+      with:
+        job: ${{ runner.os }}
+        ignoreMatrix: true
+        cacheMode: read
+    - run: ./mill -i echo.test
+      shell: bash
+
+  integration-tests:
+    needs: plan
+    if: needs.plan.outputs.run-integration-tests == 'true'
+    runs-on: ${{ matrix.OS }}
+    # Room for the retry below to run the suite a second time on a transient infrastructure flake.
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        # Not on ubuntu-22.04, whose GLIBC is too old for the native Mill launcher - the JVM-based
+        # one it falls back to there needs a java command on the PATH, that we don't install.
+        OS: [ubuntu-latest, macos-15, windows-latest]
+        GROUP: ["212", "213", "3"]
+    steps:
+    - uses: actions/checkout@v7
+      with:
+        fetch-depth: 0
+        submodules: true
+    - uses: coursier/cache-action@v9.0.1
+      with:
+        job: ${{ runner.os == 'Linux' && 'Linux-integration' || runner.os }}
+        ignoreMatrix: true
+        # Except on Windows, group 213 runs KernelTestsTwoStepStartup, whose kernels switch to every
+        # Scala version we test. On macOS and Windows, this saves the cache of all the jobs there.
+        cacheMode: ${{ github.ref == 'refs/heads/main' && matrix.GROUP == '213' && 'write' || 'read' }}
+    # Retry the whole suite once as a backstop: the integration tests occasionally hit transient
+    # infrastructure issues (overloaded runner, ZeroMQ connection timeouts) that the in-test retries
+    # don't fully absorb. This is a coarse safety net - the per-test retries and the ZeroMQ cleanup
+    # fixes in the test harness should keep it from triggering in the common case.
+    - name: Run integration tests
+      uses: nick-fields/retry@v4
+      with:
+        timeout_minutes: 75
+        max_attempts: 2
+        retry_on: error
+        shell: bash
+        command: .github/scripts/run/run-its.sh ${{ matrix.GROUP }}
+
+  proxy-tests:
+    # Docker-based tests: the kernels are installed and run from containers that can't reach Maven
+    # Central, only an authenticated proxy or a repository mirror (see docs/pages/install-proxies.md).
+    # Docker only being around on the Linux runners, these run on Linux only.
+    needs: plan
+    if: needs.plan.outputs.run-proxy-tests == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+    - uses: actions/checkout@v7
+      with:
+        fetch-depth: 0
+        submodules: true
+    - uses: coursier/cache-action@v9.0.1
+      with:
+        job: ${{ runner.os }}
+        ignoreMatrix: true
+        cacheMode: read
+    - run: ./mill -i scala.proxy-tests.test
+      shell: bash
+
+  oss-scanner:
+    # Builds the image the OSS Scanner (https://github.com/anthropics/oss-scanner) scans us in, from
+    # .oss-scanner/Dockerfile, and checks that tests run in it without network access. On pull
+    # requests, only when that Dockerfile, the selectors of the commands it runs (like when the
+    # Scala versions are updated), or the code of the check itself change.
+    needs: plan
+    if: needs.plan.outputs.run-oss-scanner == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+    - uses: actions/checkout@v7
+      with:
+        fetch-depth: 0
+        submodules: true
+    - uses: coursier/cache-action@v9.0.1
+      with:
+        job: ${{ runner.os }}
+        ignoreMatrix: true
+        cacheMode: read
+    # The image holds the dependencies of several Scala versions, and the compiled modules and
+    # tests for them
+    - name: Free disk space
+      run: |
+        sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+        df -h /
+      shell: bash
+    - run: ./mill -i oss-scanner.dockerCheck
+      shell: bash
+
+  bincompat:
+    needs: plan
+    if: needs.plan.outputs.bincompat-tasks != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+    - uses: actions/checkout@v7
+      with:
+        fetch-depth: 0
+        submodules: true
+    - uses: coursier/cache-action@v9.0.1
+      with:
+        job: ${{ runner.os }}
+        ignoreMatrix: true
+        cacheMode: read
+    - run: |
+        read -ra ARGS <<< "$TASKS"
+        ./mill -i "${ARGS[@]}"
+      shell: bash
+      env:
+        TASKS: ${{ needs.plan.outputs.bincompat-tasks }}
+
+  website:
+    needs: plan
+    if: needs.plan.outputs.website-tasks != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+    - uses: actions/checkout@v7
+      with:
+        fetch-depth: 0
+        submodules: true
+    - uses: coursier/cache-action@v9.0.1
+      with:
+        job: ${{ runner.os }}
+        ignoreMatrix: true
+        cacheMode: read
+    # Runs docs.checkOptionsPage and/or docs.mdoc depending on what changed
+    - run: |
+        read -ra ARGS <<< "$TASKS"
+        ./mill -i "${ARGS[@]}"
+      shell: bash
+      env:
+        TASKS: ${{ needs.plan.outputs.website-tasks }}
+
+  format:
+    needs: plan
+    if: needs.plan.outputs.run-format == 'true'
+    timeout-minutes: 15
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v7
+      with:
+        fetch-depth: 0
+        submodules: true
+    - uses: coursier/setup-action@v3.1
+      with:
+        jvm: 21
+        apps: scalafmt
+    - run: scalafmt --check
+
+  # Also run on pull requests and main, so that app/almond.json and coursier/apps drifting apart
+  # shows up well before a release (the release workflow runs it again before publishing)
+  app-descriptor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+    - uses: actions/checkout@v7
+    - run: scripts/check-app-descriptor.sh
+      shell: bash
+
+  publishLocal:
+    needs: plan
+    if: needs.plan.outputs.run-publish-local == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+    - uses: actions/checkout@v7
+      with:
+        fetch-depth: 0
+        submodules: true
+    - uses: coursier/cache-action@v9.0.1
+      with:
+        job: ${{ runner.os }}
+        ignoreMatrix: true
+        # This job compiles every module, for all the Scala versions we publish for
+        cacheMode: ${{ github.ref == 'refs/heads/main' && 'write' || 'read' }}
+    - run: |
+        mv .mill-jvm-opts .mill-jvm-opts.bak
+        echo "-Xmx2g" > .mill-jvm-opts
+        cat .mill-jvm-opts.bak | grep -v Xmx >> .mill-jvm-opts
+        # sometimes running into memory issues when attempting __.publishLocal upfront
+        while IFS= read -r step; do
+          read -ra ARGS <<< "$step"
+          ./mill -i "${ARGS[@]}"
+        done < <(jq -r '.[]' <<< "$STEPS")
+      shell: bash
+      env:
+        STEPS: ${{ needs.plan.outputs.publish-local-steps }}
