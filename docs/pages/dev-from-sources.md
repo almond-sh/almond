@@ -49,8 +49,10 @@ remove it to have it re-created.
 
 The `almond` app descriptor these commands use is `app/almond.json`, rather than the one
 of the [coursier apps channel](https://github.com/coursier/apps), that the installation
-instructions use. The two are expected to be the same, which the release CI checks
-(see `scripts/check-app-descriptor.sh`). When changing one, change the other too.
+instructions use. The two are expected to be the same, which CI checks, on pull requests
+and before publishing a release (see `scripts/check-app-descriptor.sh`). When changing one,
+change the other too. Changes that only apply to versions that aren't released yet can be
+made in both right away, by keeping what older versions need in `versionOverrides`.
 
 Like `runBackground` in Mill, this command returns once JupyterLab is started, and
 prints the URLs it can be reached at. JupyterLab keeps running in the background, so

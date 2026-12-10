@@ -306,6 +306,16 @@ jobs:
         apps: scalafmt
     - run: scalafmt --check
 
+  # Also run on pull requests and main, so that app/almond.json and coursier/apps drifting apart
+  # shows up well before a release (the release workflow runs it again before publishing)
+  app-descriptor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+    - uses: actions/checkout@v7
+    - run: scripts/check-app-descriptor.sh
+      shell: bash
+
   publishLocal:
     needs: plan
     if: needs.plan.outputs.run-publish-local == 'true'
