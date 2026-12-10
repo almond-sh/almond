@@ -3006,12 +3006,11 @@ object Tests {
       // our Ammonite fork
       s"ammonite-compiler_$sbv",
       s"ammonite-repl-api_$sbv",
-      s"ammonite-util_$sbv",
       // from ammonite-repl-api
       s"geny_$sbv",
       // the coursier API, from scala-kernel-api and ammonite-repl-api
       "interface",
-      // from ammonite-util (pprint and scala-collection-compat also from scala-kernel-api)
+      // from ammonite-repl-api (pprint and scala-collection-compat also from scala-kernel-api)
       s"pprint_$sbv",
       s"fansi_$sbv",
       s"sourcecode_$sbv",

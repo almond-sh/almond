@@ -42,14 +42,12 @@ object Deps {
   // transitively
   def ammoniteModules =
     Seq(
-      "ammonite-util",
-      "ammonite-terminal",
       "ammonite-repl-api",
       "ammonite-repl",
       "ammonite-compiler"
     )
       .map(name => mvn"sh.almond.ammonite::$name:${Versions.ammonite}") ++
-      Seq(ammoniteDirectives, ammoniteDebugger)
+      Seq(ammoniteDirectives)
 
   /** The empty module that Guava depends on, so that it evicts the standalone `listenablefuture`
     * artifacts, whose classes Guava ships. It has no sources JAR, so that installing the kernel
@@ -59,12 +57,10 @@ object Deps {
   private def guavaListenableFuture = ("com.google.guava", "listenablefuture")
 
   def ammoniteCompiler = mvn"sh.almond.ammonite::ammonite-compiler:${Versions.ammonite}"
-  // the parser of using directives, that depends on nothing but the Scala standard library
+  // the parser of using directives, that depends on nothing but the Scala standard library -
+  // only published for Scala 3 (ammonite-repl ships its classes for all Scala versions)
   def ammoniteDirectives =
-    mvn"sh.almond.ammonite::ammonite-directives:${Versions.ammoniteDirectives}"
-  // the debugger support (JDWP, DAP client, scala-debug-adapter loader) the kernel builds on
-  def ammoniteDebugger =
-    mvn"sh.almond.ammonite::ammonite-debugger:${Versions.ammoniteDebugger}"
+    mvn"sh.almond.ammonite::ammonite-directives:${Versions.ammonite}"
   def ammoniteRepl =
     mvn"sh.almond.ammonite::ammonite-repl:${Versions.ammonite}"
       .exclude(("org.scalameta", "semanticdb-shared_*"))
