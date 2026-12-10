@@ -7,8 +7,74 @@ on:
     - "v*"
 
 jobs:
+  release:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    # Never run two SonatypeCentralPublishModule uploads at the same time
+    concurrency:
+      group: sonatype-central-publish-${{ github.repository }}
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      packages: write
+    steps:
+    - uses: actions/checkout@v7
+      with:
+        fetch-depth: 0
+        submodules: true
+    - uses: coursier/setup-action@v3.1
+      with:
+        jvm: 21
+    # Snapshots can depend on snapshots, releases can't. Every job publishing or uploading
+    # anything depends on this one, so failing here holds back the whole release.
+    - name: Check there are no snapshot dependencies
+      if: startsWith(github.ref, 'refs/tags/v')
+      run: ./mill -i ci.checkNoSnapshotDependencies
+      shell: bash
+    # The almond app descriptor we test with should be the one users get with "cs launch almond" /
+    # "cs install almond". Checked before publishing anything, so that if coursier/apps needs
+    # updating, re-running this job once it's updated is enough.
+    - name: Check the app descriptor matches the one of coursier/apps
+      if: startsWith(github.ref, 'refs/tags/v')
+      run: scripts/check-app-descriptor.sh
+      shell: bash
+
+  # Launchers of tagged versions go to the release of their tag, those of snapshots
+  # pushed from main replace the ones of the "nightly" release
+  upload-launcher:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # Nightly uploads replace assets, never run two of them at the same time
+    concurrency:
+      group: upload-launcher-${{ github.repository }}-${{ startsWith(github.ref, 'refs/tags/') && github.ref || 'nightly' }}
+      cancel-in-progress: false
+    permissions:
+      contents: write
+    steps:
+    - uses: actions/checkout@v7
+      with:
+        fetch-depth: 0
+        submodules: true
+    - uses: coursier/setup-action@v3.1
+      with:
+        jvm: 21
+    - run: |
+        if [[ "$GITHUB_REF" != refs/tags/* ]]; then
+          # Same as in the release job, so that we pick the snapshot version it published
+          for tag in $(git tag --points-at HEAD); do
+            git tag -d "$tag"
+          done
+        fi
+        ./mill -i ci.uploadLaunchers
+      if: startsWith(github.ref, 'refs/tags/v') || (github.ref == 'refs/heads/main' && github.repository == 'almond-sh/almond')
+      shell: bash
+      env:
+        UPLOAD_GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
   # Builds the Docker images on a runner of each platform, then merges them in multi-platform images
   build-docker-images:
+    needs: release
     strategy:
       matrix:
         include:
@@ -68,7 +134,7 @@ jobs:
         DOCKER_PASSWORD: ${{ secrets.DOCKER_PASSWORD }}
 
   build-website:
-    needs: [update-docker-images]
+    needs: [upload-launcher, update-docker-images]
     # Only on tags: pushes to main build snapshot Docker images, but don't update the website
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
