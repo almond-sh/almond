@@ -9,7 +9,7 @@ ARG LOCAL_IVY=no
 
 # Pinned by digest, so that rebuilding an almond version gives the same base image, and that a tag
 # moved on quay.io can't change what ends up in the images (Dependabot updates it)
-FROM quay.io/jupyter/base-notebook:lab-4.6.7@sha256:c7aa1ec2d1bef2f04bbd421a2e0430aeda5ba53763a4a63e9cd225ea94e37a9f as coursier_base
+FROM quay.io/jupyter/base-notebook:lab-4.6.7@sha256:c7aa1ec2d1bef2f04bbd421a2e0430aeda5ba53763a4a63e9cd225ea94e37a9f AS coursier_base
 
 USER root
 
@@ -46,12 +46,12 @@ RUN set -eu; \
 
 USER $NB_UID
 
-FROM coursier_base as local_ivy_yes
+FROM coursier_base AS local_ivy_yes
 USER $NB_UID
 ONBUILD RUN mkdir -p .ivy2/local/
 ONBUILD COPY --chown=1000:100 ivy-local/ .ivy2/local/
 
-FROM coursier_base as local_ivy_no
+FROM coursier_base AS local_ivy_no
 
 FROM local_ivy_${LOCAL_IVY}
 ARG ALMOND_VERSION
