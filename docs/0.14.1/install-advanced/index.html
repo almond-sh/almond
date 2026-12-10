@@ -1,359 +1,158 @@
 <!doctype html>
-<html lang="en">
- <head>
-  <meta charSet="utf-8">
-  <meta http-equiv="X-UA-Compatible" content="IE=edge">
-  <title>Advanced · almond</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="generator" content="Docusaurus">
-  <meta name="description" content="Before diving into how Almond starts, a few words about the Almond installation.">
-  <meta name="docsearch:version" content="0.14.1">
-  <meta name="docsearch:language" content="en">
-  <meta property="og:title" content="Advanced · almond">
-  <meta property="og:type" content="website">
-  <meta property="og:url" content="https://almond-sh.github.io/almond/">
-  <meta property="og:description" content="Before diving into how Almond starts, a few words about the Almond installation.">
-  <meta name="twitter:card" content="summary">
-  <link rel="shortcut icon" href="../../../undefined">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/docsearch.js/1/docsearch.min.css">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.12.0/styles/default.min.css">
-  <link rel="alternate" type="application/atom+xml" href="https://almond-sh.github.io/almond/blog/atom.xml" title="almond Blog ATOM Feed">
-  <link rel="alternate" type="application/rss+xml" href="https://almond-sh.github.io/almond/blog/feed.xml" title="almond Blog RSS Feed">
-  <script type="text/javascript" src="https://buttons.github.io/buttons.js"></script>
-  <script src="/almond/js/scrollSpy.js"></script>
-  <link rel="stylesheet" href="../../../css/main.css">
-  <script src="/almond/js/codetabs.js"></script>
- </head>
- <body class="sideNavVisible separateOnPageNav">
-  <div class="fixedHeaderContainer">
-   <div class="headerWrapper wrapper">
-    <header>
-     <a href="../../.."><img class="logo" src="../../../logos/impure-logos-almond-0.svg" alt="almond"><h2 class="headerTitleWithLogo">almond</h2></a>
-     <a href="../../../versions"><h3>0.14.1</h3></a>
-     <div class="navigationWrapper navigationSlider">
-      <nav class="slidingNav">
-       <ul class="nav-site nav-site-internal">
-        <li class="siteNavGroupActive"><a href="../intro" target="_self">Docs</a></li>
-        <li class=""><a href="../../../blog" target="_self">Blog</a></li>
-        <li class=""><a href="https://github.com/almond-sh/almond" target="_self">GitHub</a></li>
-        <li class="navSearchWrapper reactNavSearchWrapper"><input type="text" id="search_input_react" placeholder="Search" title="Search"></li>
-       </ul>
-      </nav>
-     </div>
-    </header>
-   </div>
-  </div>
-  <div class="navPusher">
-   <div class="docMainWrapper wrapper">
-    <div class="docsNavContainer" id="docsNav">
-     <nav class="toc">
-      <div class="toggleNav">
-       <section class="navWrapper wrapper">
-        <div class="navBreadcrumb wrapper">
-         <div class="navToggle" id="navToggler">
-          <div class="hamburger-menu">
-           <div class="line1"></div>
-           <div class="line2"></div>
-           <div class="line3"></div>
-          </div>
-         </div>
-         <h2><i>›</i><span>Installation</span></h2>
-         <div class="tocToggler" id="tocToggler">
-          <i class="icon-toc"></i>
-         </div>
-        </div>
-        <div class="navGroups">
-         <div class="navGroup">
-          <h3 class="navGroupCategoryTitle">Intro</h3>
-          <ul class="">
-           <li class="navListItem"><a class="navItem" href="../intro">Overview</a></li>
-          </ul>
-         </div>
-         <div class="navGroup">
-          <h3 class="navGroupCategoryTitle">Try it</h3>
-          <ul class="">
-           <li class="navListItem"><a class="navItem" href="../try-mybinder">mybinder</a></li>
-           <li class="navListItem"><a class="navItem" href="../try-docker">docker</a></li>
-           <li class="navListItem"><a class="navItem" href="../try-deepnote">deepnote</a></li>
-          </ul>
-         </div>
-         <div class="navGroup">
-          <h3 class="navGroupCategoryTitle">Installation</h3>
-          <ul class="">
-           <li class="navListItem"><a class="navItem" href="../quick-start-install">Installation</a></li>
-           <li class="navListItem"><a class="navItem" href="../install-options">Options</a></li>
-           <li class="navListItem"><a class="navItem" href="../install-multiple">Multiple kernels</a></li>
-           <li class="navListItem"><a class="navItem" href="../install-versions">Versions</a></li>
-           <li class="navListItem"><a class="navItem" href="../install-other">Other</a></li>
-           <li class="navListItem navListItemActive"><a class="navItem" href="">Advanced</a></li>
-          </ul>
-         </div>
-         <div class="navGroup">
-          <h3 class="navGroupCategoryTitle">Usage</h3>
-          <ul class="">
-           <li class="navListItem"><a class="navItem" href="../usage-plotting">Plotting</a></li>
-           <li class="navListItem"><a class="navItem" href="../usage-spark">Spark</a></li>
-          </ul>
-         </div>
-         <div class="navGroup">
-          <h3 class="navGroupCategoryTitle">User API</h3>
-          <ul class="">
-           <li class="navListItem"><a class="navItem" href="../api">Intro</a></li>
-           <li class="navListItem"><a class="navItem" href="../api-ammonite">Ammonite API</a></li>
-           <li class="navListItem"><a class="navItem" href="../api-jupyter">Almond Jupyter API</a></li>
-           <li class="navListItem"><a class="navItem" href="../api-access-instances">Access API instances</a></li>
-          </ul>
-         </div>
-         <div class="navGroup">
-          <h3 class="navGroupCategoryTitle">Development</h3>
-          <ul class="">
-           <li class="navListItem"><a class="navItem" href="../dev-from-sources">Installing from sources</a></li>
-           <li class="navListItem"><a class="navItem" href="../dev-custom-kernel">Writing custom kernels</a></li>
-           <li class="navListItem"><a class="navItem" href="../dev-libraries">Writing libraries interacting with Jupyter</a></li>
-           <li class="navListItem"><a class="navItem" href="../dev-website">Generate the website</a></li>
-          </ul>
-         </div>
-        </div>
-       </section>
-      </div>
-      <script>
-            var coll = document.getElementsByClassName('collapsible');
-            var checkActiveCategory = true;
-            for (var i = 0; i < coll.length; i++) {
-              var links = coll[i].nextElementSibling.getElementsByTagName('*');
-              if (checkActiveCategory){
-                for (var j = 0; j < links.length; j++) {
-                  if (links[j].classList.contains('navListItemActive')){
-                    coll[i].nextElementSibling.classList.toggle('hide');
-                    coll[i].childNodes[1].classList.toggle('rotate');
-                    checkActiveCategory = false;
-                    break;
-                  }
-                }
-              }
-
-              coll[i].addEventListener('click', function() {
-                var arrow = this.childNodes[1];
-                arrow.classList.toggle('rotate');
-                var content = this.nextElementSibling;
-                content.classList.toggle('hide');
-              });
-            }
-
-            document.addEventListener('DOMContentLoaded', function() {
-              createToggler('#navToggler', '#docsNav', 'docsSliderActive');
-              createToggler('#tocToggler', 'body', 'tocActive');
-
-              var headings = document.querySelector('.toc-headings');
-              headings && headings.addEventListener('click', function(event) {
-                var el = event.target;
-                while(el !== headings){
-                  if (el.tagName === 'A') {
-                    document.body.classList.remove('tocActive');
-                    break;
-                  } else{
-                    el = el.parentNode;
-                  }
-                }
-              }, false);
-
-              function createToggler(togglerSelector, targetSelector, className) {
-                var toggler = document.querySelector(togglerSelector);
-                var target = document.querySelector(targetSelector);
-
-                if (!toggler) {
-                  return;
-                }
-
-                toggler.onclick = function(event) {
-                  event.preventDefault();
-
-                  target.classList.toggle(className);
-                };
-              }
-            });
-        </script>
-     </nav>
-    </div>
-    <div class="container mainContainer docsContainer">
-     <div class="wrapper">
-      <div class="post">
-       <header class="postHeader">
-        <a class="edit-page-link button" href="https://github.com/almond-sh/almond/edit/main/docs/pages/install-advanced.md" target="_blank" rel="noreferrer noopener">Edit</a>
-        <h1 id="__docusaurus" class="postHeaderTitle">Advanced</h1>
-       </header>
-       <article>
-        <div>
-         <span><p>Before diving into how Almond starts, a few words about the Almond installation. The installation of Almond can look complex by some aspects. Beyond that, customizing the installation, making sense of what it does in detail, can be tricky. This originates from two concerns that Almond tries to reconcile:</p> 
-          <ul> 
-           <li>isolation of the internal dependencies of Almond from users</li> 
-           <li>allowing the customization / tweaking of the Almond class path upon installation</li> 
-          </ul> <h2><a class="anchor" aria-hidden="true" id="isolation-of-almond-internal-dependencies"></a><a href="index.html#isolation-of-almond-internal-dependencies" aria-hidden="true" class="hash-link">
-            <svg class="hash-link-icon" aria-hidden="true" height="16" version="1.1" viewbox="0 0 16 16" width="16">
-             <path fill-rule="evenodd" d="M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z"></path>
-            </svg></a>Isolation of Almond internal dependencies</h2> <p>Almond depends on fs2 and cats-effect. In order not to force its own cats / cats-effect / fs2 versions upon users, these internal dependencies of Almond are effectively hidden from users.</p> <p>In more detail, isolation in Almond works this way: the <a href="https://repo1.maven.org/maven2/sh/almond/scala-kernel-api_2.13.16"><code>scala-kernel-api</code> module</a> and its dependencies are user-facing. The rest of the Almond class path (the <a href="https://repo1.maven.org/maven2/sh/almond/scala-kernel_2.13.16"><code>scala-kernel</code> module</a> and its dependencies, but for everything already pulled by <code>scala-kernel-api</code>) are internal dependencies, hidden from users.</p> <p>Isolation between these two set of dependencies is achieved by starting Almond using <a href="https://get-coursier.io/docs/cli-bootstrap">launchers generated by coursier</a>. (Note that the coursier documentation doesn't really detail how dependency isolation works. We detail that right below here.)</p> <p>If we put dependencies isolation aside, these launchers are a small Java application, alongside a resource file listing URLs of the JARs that should be loaded. Upon startup, the launcher reads the URL list, check if these are in the coursier cache and downloads them if they're not. Then it creates a <code>ClassLoader</code>, loads the local copies of the JARs in it, and loads and calls the main class of the application from it.</p> <p>With dependencies isolation enabled, these launchers actually embed two lists of JARs: a "top" one (corresponding to user dependencies for Almond), and a "bottom" one (for Almond, internal dependencies, with cats-effect, fs2, etc.). Upon startup, they create a first class loader with the top dependencies, and a second one, having the first class loader as a parent, with the bottom dependencies. In such cases, the way class loaders work on the JVM makes the classes loaded in the bottom class loader "see" the classes in the top one, but not the other way around. Later on, when the app runs, it can ask for the class loader of a class it knows is part of the top dependencies, which gives it a reference to the top class loader, that knows nothing about the bottom dependencies.</p> <p>Almond relies on that mechanism to get a class loader that only knows about user-facing dependencies. That class loader is used as a parent of the class loader that's going to load the classes generated during the session (those corresponding to the input user code in the notebook). That way, users only "see" user-facing dependencies, not internal ones, and they can load whichever other version of the same internal dependencies as Almond.</p> <h2><a class="anchor" aria-hidden="true" id="about-the-installation-process"></a><a href="index.html#about-the-installation-process" aria-hidden="true" class="hash-link">
-            <svg class="hash-link-icon" aria-hidden="true" height="16" version="1.1" viewbox="0 0 16 16" width="16">
-             <path fill-rule="evenodd" d="M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z"></path>
-            </svg></a>About the installation process</h2> <p>When passed the <code>--install</code> option, Almond tries to determine the path of its own launcher, and copies it alongside the <code>kernel.json</code> file it generates for Jupyter to be able to launch Almond. That way, the launcher used during the installation can be safely deleted right after the installation.</p> <h2><a class="anchor" aria-hidden="true" id="creating-an-almond-launcher-and-installing-it"></a><a href="index.html#creating-an-almond-launcher-and-installing-it" aria-hidden="true" class="hash-link">
-            <svg class="hash-link-icon" aria-hidden="true" height="16" version="1.1" viewbox="0 0 16 16" width="16">
-             <path fill-rule="evenodd" d="M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z"></path>
-            </svg></a>Creating an Almond launcher and installing it</h2> <p>This section describes how to install Almond for a specific Scala version. Even though the instructions below may rely on newer coursier features, installing Almond this way has been the recommended way to proceed since Almond exists. In the next section, we'll describe a novel way to install Almond, relying on an intermediate launcher, that allows notebook users to customize the Scala version, the JVM they use, Java options (including memory options), on a per notebook basis.</p> <h3><a class="anchor" aria-hidden="true" id="cs-launch---use-bootstrap"></a><a href="index.html#cs-launch---use-bootstrap" aria-hidden="true" class="hash-link">
-            <svg class="hash-link-icon" aria-hidden="true" height="16" version="1.1" viewbox="0 0 16 16" width="16">
-             <path fill-rule="evenodd" d="M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z"></path>
-            </svg></a><code>cs launch --use-bootstrap</code></h3> <p>The easiest way to generate an Almond launcher consists in… not generating one. The <code>cs launch</code> command, when passed <code>--use-bootstrap</code>, launches an application via a temporary launcher it generates on-the-fly.</p> <pre><code class="hljs css language-text">$ cs launch --use-bootstrap almond:0.14.1 --scala 2.13.16 -- --install
-</code></pre> <p>Note the use of <code>--</code> - arguments before it are arguments for <code>cs</code>, those after are arguments for Almond.</p> <p>To list the options that the launcher accepts, run</p> <pre><code class="hljs css language-text">$ cs launch --use-bootstrap almond:0.14.1 --scala 2.13.16 -- --help
-</code></pre> <h3><a class="anchor" aria-hidden="true" id="cs-bootstrap"></a><a href="index.html#cs-bootstrap" aria-hidden="true" class="hash-link">
-            <svg class="hash-link-icon" aria-hidden="true" height="16" version="1.1" viewbox="0 0 16 16" width="16">
-             <path fill-rule="evenodd" d="M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z"></path>
-            </svg></a><code>cs bootstrap</code></h3> <p>Alternatively to using <code>cs launch --use-bootstrap</code>, you can generate a launcher with <code>cs bootstrap</code>, then launch it on your own:</p> <pre><code class="hljs css language-text">$ cs bootstrap almond:0.14.1 --scala 2.13.16 -o almond
-$ ./almond --install
-$ rm -f almond
-</code></pre> <h2><a class="anchor" aria-hidden="true" id="creating-an-almond-launcher-and-installing-it---newer-launcher"></a><a href="index.html#creating-an-almond-launcher-and-installing-it---newer-launcher" aria-hidden="true" class="hash-link">
-            <svg class="hash-link-icon" aria-hidden="true" height="16" version="1.1" viewbox="0 0 16 16" width="16">
-             <path fill-rule="evenodd" d="M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z"></path>
-            </svg></a>Creating an Almond launcher and installing it - newer launcher</h2> <p>The newer launcher allows users to configure Almond in the first cells of notebooks (more precisely, before any actual code - that is, not comments or blank lines - needs to be compiled), with directives like</p> <pre><code class="hljs css language-scala"><span class="hljs-comment">//&gt; using scala "2.12"</span>
-<span class="hljs-comment">//&gt; using scala "2.12.20"</span>
-<span class="hljs-comment">//&gt; using jvm "17"</span>
-<span class="hljs-comment">//&gt; using javaOpt "-Xmx10g"</span>
-<span class="hljs-comment">//&gt; using javaOpt "-Dfoo=bar"</span>
-</code></pre> <p>The newer launcher can be installed with</p> <pre><code class="hljs css language-text">$ cs launch --use-bootstrap sh.almond::launcher:0.14.1 -- --scala 2.13.16 --install
-</code></pre> <p>(<code>sh.almond:launcher_3:0.14.1</code> also works as a dependency in case <code>cs</code> is having issues finding out the <code>_3</code> suffix on its own)</p> <p>Just like above, you can also generate a launcher on your own first, then use it install Almond:</p> <pre><code class="hljs css language-text">$ cs bootstrap sh.almond::launcher:0.14.1 -- --scala 2.13.16 -o almond --install
-$ ./almond --install
-$ rm -f almond
-</code></pre> <p>Important thing to note here: the Scala version must be passed as argument to Almond itself, rather than to <code>cs</code>. The launcher uses its own Scala version (Scala 3), then, later on, spawns the same Almond kernel as above on its own, that takes over as a kernel. The argument passed via <code>--scala</code> corresponds to the default Scala version that will be used, if users don't specify a version of their own via a directive like <code>//&gt; using scala "2.13.16"</code>. Specify that option is optional: without it, Almond will default to the Scala 3 version that Almond uses at the time of its release (which should be the latest stable Scala 3 version at the time of the release).</p> <p>To list the options that the launcher accepts, run</p> <pre><code class="hljs css language-text">$ cs launch --use-bootstrap sh.almond::launcher:0.14.1 -- --help
-</code></pre> <p>Note that some options can be passed directly to the kernel that the launcher will spawn at the beginning of notebooks, after another <code>--</code>, like</p> <pre><code class="hljs css language-text">$ cs launch --use-bootstrap sh.almond::launcher:0.14.1 -- --scala 2.13.16 --install -- --toree-api
-</code></pre> <p>To list the options that can be passed this way, run</p> <pre><code class="hljs css language-text">$ cs launch --use-bootstrap almond:0.14.1 --scala 2.13.16 -- --help
-</code></pre> <h2><a class="anchor" aria-hidden="true" id="custom-url-protocol-support"></a><a href="index.html#custom-url-protocol-support" aria-hidden="true" class="hash-link">
-            <svg class="hash-link-icon" aria-hidden="true" height="16" version="1.1" viewbox="0 0 16 16" width="16">
-             <path fill-rule="evenodd" d="M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z"></path>
-            </svg></a>Custom URL protocol support</h2> <p>Custom protocol support for <code>java.net.URL</code> needs the JARs supporting it to be passed to the <code>-cp</code> option of <code>java</code>. Using the new launcher above, such JARs can be passed via <code>--extra-startup-class-path</code>, like</p> <pre><code class="hljs css language-text">$ cs launch --use-bootstrap sh.almond::launcher:0.14.1 -- \
-  --install \
-  --scala 2.13.16 \
-  --extra-startup-class-path "$(cs fetch io.get-coursier:s3-support:0.1.0)"
-</code></pre> <p>(In this example, we pass the JARs of <a href="https://github.com/coursier/s3-support">coursier s3-support</a> to <code>-cp</code> via <code>--extra-startup-class-path</code>.)</p> <h2><a class="anchor" aria-hidden="true" id="enabling-toree-compatibility"></a><a href="index.html#enabling-toree-compatibility" aria-hidden="true" class="hash-link">
-            <svg class="hash-link-icon" aria-hidden="true" height="16" version="1.1" viewbox="0 0 16 16" width="16">
-             <path fill-rule="evenodd" d="M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z"></path>
-            </svg></a>Enabling Toree compatibility</h2> <h3><a class="anchor" aria-hidden="true" id="core-magics"></a><a href="index.html#core-magics" aria-hidden="true" class="hash-link">
-            <svg class="hash-link-icon" aria-hidden="true" height="16" version="1.1" viewbox="0 0 16 16" width="16">
-             <path fill-rule="evenodd" d="M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z"></path>
-            </svg></a>Core magics</h3> <p>Almond has some support for <a href="https://github.com/apache/incubator-toree">Toree</a> <a href="https://github.com/apache/incubator-toree/blob/5b19aac2e56a56d35c888acc4ed5e549b1f4ed7c/etc/examples/notebooks/magic-tutorial.ipynb">"magics"</a>. This support makes it easier to migrate from Toree to Almond for example.</p> <p>Enable it with the <code>--toree-magics</code> option, that both the former and the new Almond launcher accept:</p> <pre><code class="hljs css language-text">$ cs launch --use-bootstrap sh.almond::launcher:0.14.1 -- \
-  --install \
-  --scala 2.13.16 \
-  --toree-magics
-</code></pre> <p>Alternatively to <code>--toree-magics</code>, pass <code>--toree-compatibility</code> that enables both <code>--toree-magics</code> and <code>--toree-api</code> (see below).</p> <p>You can then use magics like <code>%AddDeps</code>, <code>%AddJar</code>, <code>%LsMagic</code>, etc., in notebook cells.</p> <h3><a class="anchor" aria-hidden="true" id="spark-magics"></a><a href="index.html#spark-magics" aria-hidden="true" class="hash-link">
-            <svg class="hash-link-icon" aria-hidden="true" height="16" version="1.1" viewbox="0 0 16 16" width="16">
-             <path fill-rule="evenodd" d="M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z"></path>
-            </svg></a>Spark magics</h3> <p>Support for the <code>%sql</code> magic, relying on Spark, needs to be enabled from a "predef" script. It also requires parts of the Toree magics support to be put in the user-facing part of the Almond class path (so that calls to it from the user side are picked up by Almond internals later on).</p> <p>To enable that from a former launcher, pass <code>--shared sh.almond::toree-hooks</code> when generating the launcher:</p> <pre><code class="hljs css language-text">$ cs launch --use-bootstrap almond:0.14.1 --shared sh.almond::toree-hooks --scala 2.13.16 -- --install
-</code></pre> <p>To enable it from a new launcher, pass <code>--shared-dependencies sh.almond::toree-hooks:_</code> to the launcher, like</p> <pre><code class="hljs css language-text">$ cs launch --use-bootstrap sh.almond::launcher:0.14.1 -- \
-  --install \
-  --scala 2.13.16 \
-  --shared-dependencies sh.almond::toree-hooks:_ \
-  --toree-magics
-</code></pre> <p>Then, from a predef script, call</p> <pre><code class="hljs css language-scala">almond.spark.<span class="hljs-type">ToreeSql</span>.setup()
-</code></pre> <p>Complete example with the new launcher:</p> <pre><code class="hljs css language-text">$ cat predef.sc
-import $ivy.`sh.almond::almond-toree-spark:0.14.1`
-almond.spark.ToreeSql.setup()
-
-$ cs launch --use-bootstrap sh.almond::launcher:0.14.1 -- \
-  --install \
-  --scala 2.13.16 \
-  --shared-dependencies sh.almond::toree-hooks:_ \
-  --toree-magics \
-  --predef predef.sc
-</code></pre> <h3><a class="anchor" aria-hidden="true" id="toree-api"></a><a href="index.html#toree-api" aria-hidden="true" class="hash-link">
-            <svg class="hash-link-icon" aria-hidden="true" height="16" version="1.1" viewbox="0 0 16 16" width="16">
-             <path fill-rule="evenodd" d="M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z"></path>
-            </svg></a>Toree API</h3> <p>Enable basic support for the Toree API with <code>--toree-api</code>.</p> <p>Enable it with the <code>--toree-magics</code> option, that both the former and the new Almond launcher accept:</p> <pre><code class="hljs css language-text">$ cs launch --use-bootstrap sh.almond::launcher:0.14.1 -- \
-  --install \
-  --scala 2.13.16 \
-  --toree-api
-</code></pre> <p>Alternatively to <code>--toree-api</code>, pass <code>--toree-compatibility</code> that enables both <code>--toree-magics</code> (see above) and <code>--toree-api</code>.</p> <p>Some Toree API calls are then supported:</p> <pre><code class="hljs css language-scala">kernel.display.html(<span class="hljs-string">"&lt;b&gt;foo&lt;/b&gt;"</span>)
-</code></pre> <h2><a class="anchor" aria-hidden="true" id="using-custom-maven-repositories"></a><a href="index.html#using-custom-maven-repositories" aria-hidden="true" class="hash-link">
-            <svg class="hash-link-icon" aria-hidden="true" height="16" version="1.1" viewbox="0 0 16 16" width="16">
-             <path fill-rule="evenodd" d="M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z"></path>
-            </svg></a>Using custom Maven repositories</h2> <p>If you want to use custom Maven repositories rather than Maven Central, you need to set <a href="https://github.com/coursier/coursier/blob/3e212b42d3bda5d80453b4e7804670ccf75d4197/doc/docs/other-repositories.md"><code>COURSIER_REPOSITORIES</code></a> at few places. It needs to be set when installing Almond, and when Jupyter starts Almond.</p> <p>This can be achieved the following way, with the former launcher:</p> <pre><code class="hljs css language-text">$ export COURSIER_REPOSITORIES="ivy2Local|https://artifacts.company.com/maven"
-$ cs launch --use-bootstrap almond:0.14.1 --scala 2.13.16 -- \
-    --env "COURSIER_REPOSITORIES=$COURSIER_REPOSITORIES"
-</code></pre> <p><code>--env</code> sets environment variables in the kernel spec that gets written when installing Almond. Jupyter sets those prior to launching Almond when users open notebooks.</p> <h2><a class="anchor" aria-hidden="true" id="available-options"></a><a href="index.html#available-options" aria-hidden="true" class="hash-link">
-            <svg class="hash-link-icon" aria-hidden="true" height="16" version="1.1" viewbox="0 0 16 16" width="16">
-             <path fill-rule="evenodd" d="M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z"></path>
-            </svg></a>Available options</h2> <p>To list the options that the former launcher accepts, run</p> <pre><code class="hljs css language-text">$ cs launch --use-bootstrap almond:0.14.1 --scala 2.13.16 -- --help
-</code></pre> <p>To list the options that the newer launcher accepts, run</p> <pre><code class="hljs css language-text">$ cs launch --use-bootstrap sh.almond::launcher:0.14.1 -- --help
-</code></pre> <p>Note that the newer launcher also accepts the former launcher options after an extra <code>--</code>, like</p> <pre><code class="hljs css language-text">$ cs launch --use-bootstrap sh.almond::launcher:0.14.1 -- --scala 2.13.16 --install -- --toree-api
-</code></pre> </span>
-        </div>
-       </article>
-      </div>
-      <div class="docs-prevnext">
-       <a class="docs-prev button" href="../install-other"><span class="arrow-prev">← </span><span>Other</span></a>
-       <a class="docs-next button" href="../usage-plotting"><span>Plotting</span><span class="arrow-next"> →</span></a>
-      </div>
-     </div>
-    </div>
-    <nav class="onPageNav">
-     <ul class="toc-headings">
-      <li><a href="index.html#isolation-of-almond-internal-dependencies">Isolation of Almond internal dependencies</a></li>
-      <li><a href="index.html#about-the-installation-process">About the installation process</a></li>
-      <li><a href="index.html#creating-an-almond-launcher-and-installing-it">Creating an Almond launcher and installing it</a>
-       <ul class="toc-headings">
-        <li><a href="index.html#cs-launch---use-bootstrap"><code>cs launch --use-bootstrap</code></a></li>
-        <li><a href="index.html#cs-bootstrap"><code>cs bootstrap</code></a></li>
-       </ul></li>
-      <li><a href="index.html#creating-an-almond-launcher-and-installing-it---newer-launcher">Creating an Almond launcher and installing it - newer launcher</a></li>
-      <li><a href="index.html#custom-url-protocol-support">Custom URL protocol support</a></li>
-      <li><a href="index.html#enabling-toree-compatibility">Enabling Toree compatibility</a>
-       <ul class="toc-headings">
-        <li><a href="index.html#core-magics">Core magics</a></li>
-        <li><a href="index.html#spark-magics">Spark magics</a></li>
-        <li><a href="index.html#toree-api">Toree API</a></li>
-       </ul></li>
-      <li><a href="index.html#using-custom-maven-repositories">Using custom Maven repositories</a></li>
-      <li><a href="index.html#available-options">Available options</a></li>
-     </ul>
-    </nav>
-   </div>
-   <footer class="nav-footer" id="footer">
-    <section class="sitemap">
-     <a href="../../.." class="nav-home"></a>
-     <div>
-      <h5>Docs</h5>
-      <a href="../../intro.html">Quick start</a>
-     </div>
-     <div>
-      <h5>Community</h5>
-      <a href="https://gitter.im/alexarchambault/jupyter-scala">Gitter room</a>
-     </div>
-     <div>
-      <h5>More</h5>
-      <a href="https://github.com/almond-sh/almond">GitHub</a>
-      <a class="github-button" data-icon="octicon-star" data-count-href="/almond-sh/almond/stargazers" data-show-count="true" data-count-aria-label="# stargazers on GitHub" aria-label="Star this project on GitHub">Star</a>
-     </div>
-    </section>
-    <section class="copyright">
-     Copyright © 2026 almond contributors
-    </section>
-   </footer>
-  </div>
-  <script type="text/javascript" src="https://cdn.jsdelivr.net/docsearch.js/1/docsearch.min.js"></script>
-  <script>
-                document.addEventListener('keyup', function(e) {
-                  if (e.target !== document.body) {
-                    return;
-                  }
-                  // keyCode for '/' (slash)
-                  if (e.keyCode === 191) {
-                    const search = document.getElementById('search_input_react');
-                    search && search.focus();
-                  }
-                });
-              </script>
-  <script>
-              var search = docsearch({
-                
-                apiKey: '2cf058a89a451066357a2eece168e7af',
-                indexName: 'almond',
-                inputSelector: '#search_input_react'
-              });
-            </script>
- </body>
+<html lang="en" dir="ltr" class="docs-wrapper plugin-docs plugin-id-default docs-version-0.14.1 docs-doc-page docs-doc-id-install-advanced" data-has-hydrated="false">
+<head>
+<meta charset="UTF-8">
+<meta name="generator" content="Docusaurus v3.10.2">
+<title data-rh="true">Advanced | Almond</title><meta data-rh="true" name="viewport" content="width=device-width,initial-scale=1"><meta data-rh="true" name="twitter:card" content="summary_large_image"><meta data-rh="true" property="og:url" content="https://almond.sh/docs/0.14.1/install-advanced/"><meta data-rh="true" property="og:locale" content="en"><meta data-rh="true" name="docusaurus_locale" content="en"><meta data-rh="true" name="docsearch:language" content="en"><meta data-rh="true" name="docusaurus_version" content="0.14.1"><meta data-rh="true" name="docusaurus_tag" content="docs-default-0.14.1"><meta data-rh="true" name="docsearch:version" content="0.14.1"><meta data-rh="true" name="docsearch:docusaurus_tag" content="docs-default-0.14.1"><meta data-rh="true" property="og:title" content="Advanced | Almond"><meta data-rh="true" name="description" content="Before diving into how Almond starts, a few words about the Almond installation."><meta data-rh="true" property="og:description" content="Before diving into how Almond starts, a few words about the Almond installation."><link data-rh="true" rel="icon" href="/logos/impure-logos-almond-0.svg"><link data-rh="true" rel="canonical" href="https://almond.sh/docs/0.14.1/install-advanced/"><link data-rh="true" rel="alternate" href="https://almond.sh/docs/0.14.1/install-advanced/" hreflang="en"><link data-rh="true" rel="alternate" href="https://almond.sh/docs/0.14.1/install-advanced/" hreflang="x-default"><script data-rh="true" type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Advanced","item":"https://almond.sh/docs/0.14.1/install-advanced"}]}</script><link rel="alternate" type="application/rss+xml" href="/blog/rss.xml" title="Almond RSS Feed">
+<link rel="alternate" type="application/atom+xml" href="/blog/atom.xml" title="Almond Atom Feed"><link rel="stylesheet" href="/assets/css/styles.97f15924.css">
+<script src="/assets/js/runtime~main.89516cc3.js" defer="defer"></script>
+<script src="/assets/js/main.00070028.js" defer="defer"></script>
+</head>
+<body>
+<svg style="display: none;"><defs>
+<symbol id="theme-svg-external-link" viewBox="0 0 24 24"><path fill="currentColor" d="M21 13v10h-21v-19h12v2h-10v15h17v-8h2zm3-12h-10.988l4.035 4-6.977 7.07 2.828 2.828 6.977-7.07 4.125 4.172v-11z"/></symbol>
+</defs></svg>
+<script>!function(){var t=function(){try{return new URLSearchParams(window.location.search).get("docusaurus-theme")}catch(t){}}()||function(){try{return window.localStorage.getItem("theme")}catch(t){}}();document.documentElement.setAttribute("data-theme",t||"light"),document.documentElement.setAttribute("data-theme-choice",t||"light")}(),function(){try{const c=new URLSearchParams(window.location.search).entries();for(var[t,e]of c)if(t.startsWith("docusaurus-data-")){var a=t.replace("docusaurus-data-","data-");document.documentElement.setAttribute(a,e)}}catch(t){}}()</script><div id="__docusaurus"><link rel="preload" as="image" href="/logos/impure-logos-almond-0.svg"><div role="region" aria-label="Skip to main content"><a class="skipToContent_fXgn" href="#__docusaurus_skipToContent_fallback">Skip to main content</a></div><nav aria-label="Main" class="theme-layout-navbar navbar navbar--fixed-top navbar--dark"><div class="navbar__inner"><div class="theme-layout-navbar-left navbar__items"><button aria-label="Toggle navigation bar" aria-expanded="false" class="navbar__toggle clean-btn" type="button"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path stroke="currentColor" stroke-linecap="round" stroke-miterlimit="10" stroke-width="2" d="M4 7h22M4 15h22M4 23h22"></path></svg></button><a class="navbar__brand" href="/"><div class="navbar__logo"><img src="/logos/impure-logos-almond-0.svg" alt="Almond logo" class="themedComponent_mlkZ themedComponent--light_NVdE"><img src="/logos/impure-logos-almond-0.svg" alt="Almond logo" class="themedComponent_mlkZ themedComponent--dark_xIcU"></div><b class="navbar__title text--truncate">Almond</b></a></div><div class="theme-layout-navbar-right navbar__items navbar__items--right"><a aria-current="page" class="navbar__item navbar__link navbar__link--active" href="/docs/0.14.1/intro/">Docs</a><a class="navbar__item navbar__link" href="/blog/">Blog</a><div class="navbar__item dropdown dropdown--hoverable dropdown--right"><a aria-current="page" class="navbar__link active" aria-haspopup="true" aria-expanded="false" role="button" href="/docs/0.14.1/install-advanced/">0.14.1</a><ul class="dropdown__menu"><li><a class="dropdown__link" href="/docs/next/install-advanced/">Next</a></li><li><a class="dropdown__link" href="/docs/install-advanced/">0.16.0</a></li><li><a class="dropdown__link" href="/docs/0.15.0/install-advanced/">0.15.0</a></li><li><a aria-current="page" class="dropdown__link dropdown__link--active" href="/docs/0.14.1/install-advanced/">0.14.1</a></li><li><a class="dropdown__link" href="/docs/0.14.0-RC15/install-advanced/">0.14.0-RC15</a></li><li><a class="dropdown__link" href="/docs/0.14.0-RC14/intro/">0.14.0-RC14</a></li><li><a class="dropdown__link" href="/docs/0.14.0-RC12/intro/">0.14.0-RC12</a></li><li><a class="dropdown__link" href="/docs/0.14.0-RC11/intro/">0.14.0-RC11</a></li><li><a class="dropdown__link" href="/docs/0.14.0-RC8/intro/">0.14.0-RC8</a></li><li><a class="dropdown__link" href="/docs/0.14.0-RC7/intro/">0.14.0-RC7</a></li><li><a class="dropdown__link" href="/docs/0.14.0-RC6/intro/">0.14.0-RC6</a></li><li><a class="dropdown__link" href="/docs/0.14.0-RC5/intro/">0.14.0-RC5</a></li><li><a class="dropdown__link" href="/docs/0.14.0-RC3/intro/">0.14.0-RC3</a></li><li><a class="dropdown__link" href="/docs/0.14.0-RC2/intro/">0.14.0-RC2</a></li><li><a class="dropdown__link" href="/docs/0.14.0-RC1/intro/">0.14.0-RC1</a></li><li><a class="dropdown__link" href="/docs/0.13.14/intro/">0.13.14</a></li><li><a class="dropdown__link" href="/docs/0.13.13/intro/">0.13.13</a></li><li><a class="dropdown__link" href="/docs/0.13.11/intro/">0.13.11</a></li><li><a class="dropdown__link" href="/docs/0.13.8/intro/">0.13.8</a></li><li><a class="dropdown__link" href="/docs/0.13.7/intro/">0.13.7</a></li><li><a class="dropdown__link" href="/docs/0.13.6/intro/">0.13.6</a></li><li><a class="dropdown__link" href="/docs/0.13.4/intro/">0.13.4</a></li><li><a class="dropdown__link" href="/docs/0.13.3/intro/">0.13.3</a></li><li><a class="dropdown__link" href="/docs/0.13.2/intro/">0.13.2</a></li><li><a class="dropdown__link" href="/docs/0.13.1/intro/">0.13.1</a></li><li><a class="dropdown__link" href="/docs/0.13.0/intro/">0.13.0</a></li><li><a class="dropdown__link" href="/docs/0.10.9/intro/">0.10.9</a></li><li><a class="dropdown__link" href="/docs/0.10.8/intro/">0.10.8</a></li><li><a class="dropdown__link" href="/docs/0.10.7/intro/">0.10.7</a></li><li><a class="dropdown__link" href="/docs/0.10.6/intro/">0.10.6</a></li><li><a class="dropdown__link" href="/docs/0.10.3/intro/">0.10.3</a></li><li><a class="dropdown__link" href="/docs/0.10.0/intro/">0.10.0</a></li><li><a class="dropdown__link" href="/docs/0.9.1/intro/">0.9.1</a></li><li><a class="dropdown__link" href="/docs/0.9.0/intro/">0.9.0</a></li><li><a class="dropdown__link" href="/docs/0.8.2/intro/">0.8.2</a></li><li><a class="dropdown__link" href="/docs/0.8.1/intro/">0.8.1</a></li><li><a class="dropdown__link" href="/docs/0.6.0/intro/">0.6.0</a></li><li><a class="dropdown__link" href="/docs/0.5.0/intro/">0.5.0</a></li><li><a class="dropdown__link" href="/docs/0.4.0/intro/">0.4.0</a></li><li><a class="dropdown__link" href="/docs/0.3.1/intro/">0.3.1</a></li><li><a class="dropdown__link" href="/docs/0.3.0/intro/">0.3.0</a></li><li><a class="dropdown__link" href="/docs/0.2.2/intro/">0.2.2</a></li><li><a class="dropdown__link" href="/versions/">All versions</a></li></ul></div><a href="https://github.com/almond-sh/almond" target="_blank" rel="noopener noreferrer" class="navbar__item navbar__link">GitHub<svg width="13.5" height="13.5" aria-label="(opens in new tab)" class="iconExternalLink_nPIU"><use href="#theme-svg-external-link"></use></svg></a><div class="toggle_vylO colorModeToggle_DEke"><button class="clean-btn toggleButton_gllP toggleButtonDisabled_aARS darkNavbarColorModeToggle_X3D1" type="button" disabled="" title="system mode" aria-label="Switch between dark and light mode (currently system mode)"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" class="toggleIcon_g3eP lightToggleIcon_pyhR"><path fill="currentColor" d="M12,9c1.65,0,3,1.35,3,3s-1.35,3-3,3s-3-1.35-3-3S10.35,9,12,9 M12,7c-2.76,0-5,2.24-5,5s2.24,5,5,5s5-2.24,5-5 S14.76,7,12,7L12,7z M2,13l2,0c0.55,0,1-0.45,1-1s-0.45-1-1-1l-2,0c-0.55,0-1,0.45-1,1S1.45,13,2,13z M20,13l2,0c0.55,0,1-0.45,1-1 s-0.45-1-1-1l-2,0c-0.55,0-1,0.45-1,1S19.45,13,20,13z M11,2v2c0,0.55,0.45,1,1,1s1-0.45,1-1V2c0-0.55-0.45-1-1-1S11,1.45,11,2z M11,20v2c0,0.55,0.45,1,1,1s1-0.45,1-1v-2c0-0.55-0.45-1-1-1C11.45,19,11,19.45,11,20z M5.99,4.58c-0.39-0.39-1.03-0.39-1.41,0 c-0.39,0.39-0.39,1.03,0,1.41l1.06,1.06c0.39,0.39,1.03,0.39,1.41,0s0.39-1.03,0-1.41L5.99,4.58z M18.36,16.95 c-0.39-0.39-1.03-0.39-1.41,0c-0.39,0.39-0.39,1.03,0,1.41l1.06,1.06c0.39,0.39,1.03,0.39,1.41,0c0.39-0.39,0.39-1.03,0-1.41 L18.36,16.95z M19.42,5.99c0.39-0.39,0.39-1.03,0-1.41c-0.39-0.39-1.03-0.39-1.41,0l-1.06,1.06c-0.39,0.39-0.39,1.03,0,1.41 s1.03,0.39,1.41,0L19.42,5.99z M7.05,18.36c0.39-0.39,0.39-1.03,0-1.41c-0.39-0.39-1.03-0.39-1.41,0l-1.06,1.06 c-0.39,0.39-0.39,1.03,0,1.41s1.03,0.39,1.41,0L7.05,18.36z"></path></svg><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" class="toggleIcon_g3eP darkToggleIcon_wfgR"><path fill="currentColor" d="M9.37,5.51C9.19,6.15,9.1,6.82,9.1,7.5c0,4.08,3.32,7.4,7.4,7.4c0.68,0,1.35-0.09,1.99-0.27C17.45,17.19,14.93,19,12,19 c-3.86,0-7-3.14-7-7C5,9.07,6.81,6.55,9.37,5.51z M12,3c-4.97,0-9,4.03-9,9s4.03,9,9,9s9-4.03,9-9c0-0.46-0.04-0.92-0.1-1.36 c-0.98,1.37-2.58,2.26-4.4,2.26c-2.98,0-5.4-2.42-5.4-5.4c0-1.81,0.89-3.42,2.26-4.4C12.92,3.04,12.46,3,12,3L12,3z"></path></svg><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" class="toggleIcon_g3eP systemToggleIcon_QzmC"><path fill="currentColor" d="m12 21c4.971 0 9-4.029 9-9s-4.029-9-9-9-9 4.029-9 9 4.029 9 9 9zm4.95-13.95c1.313 1.313 2.05 3.093 2.05 4.95s-0.738 3.637-2.05 4.95c-1.313 1.313-3.093 2.05-4.95 2.05v-14c1.857 0 3.637 0.737 4.95 2.05z"></path></svg></button></div><div class="navbarSearchContainer_Bca1"><div class="navbar__search searchBarContainer_NW3z" dir="ltr"><svg aria-hidden="true" class="searchIcon_T3tP" focusable="false" viewBox="0 0 16 16"><path fill="currentColor" d="M6.02945 10.20327a4.17382 4.17382 0 1 1 4.17382-4.17382 4.15609 4.15609 0 0 1-4.17382 4.17382Zm9.69195 4.2199-4.8225-4.82338A5.88021 5.88021 0 0 0 12.058 6.02856 6.00467 6.00467 0 1 0 9.59979 10.8989l4.82338 4.82338a.89729.89729 0 0 0 1.29912 0 .89749.89749 0 0 0-.00087-1.29909Z"></path></svg><input placeholder="Search" aria-label="Search" class="navbar__search-input searchInput_YFbd" value=""><div class="loadingRing_RJI3 searchBarLoadingRing_YnHq"><div></div><div></div><div></div><div></div></div></div></div></div></div><div role="presentation" class="navbar-sidebar__backdrop"></div></nav><div id="__docusaurus_skipToContent_fallback" class="theme-layout-main main-wrapper mainWrapper_z2l0"><div class="docsWrapper_hBAB"><button aria-label="Scroll back to top" class="clean-btn theme-back-to-top-button backToTopButton_sjWU" type="button"></button><div class="docRoot_UBD9"><aside class="theme-doc-sidebar-container docSidebarContainer_YfHR"><div class="sidebarViewport_aRkj"><div class="sidebar_njMd"><nav aria-label="Docs sidebar" class="menu thin-scrollbar menu_SIkG"><ul class="theme-doc-sidebar-menu menu__list"><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-1 menu__list-item"><div class="menu__list-item-collapsible"><a class="categoryLink_byQd menu__link menu__link--sublist menu__link--sublist-caret" role="button" aria-expanded="true" href="/docs/0.14.1/intro/"><span class="categoryLinkLabel_W154">Intro</span></a></div><ul class="menu__list"><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class="menu__link" tabindex="0" href="/docs/0.14.1/intro/"><span class="linkLabel_WmDU">Overview</span></a></li></ul></li><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-1 menu__list-item"><div class="menu__list-item-collapsible"><a class="categoryLink_byQd menu__link menu__link--sublist menu__link--sublist-caret" role="button" aria-expanded="true" href="/docs/0.14.1/try-mybinder/"><span class="categoryLinkLabel_W154">Try it</span></a></div><ul class="menu__list"><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class="menu__link" tabindex="0" href="/docs/0.14.1/try-mybinder/"><span class="linkLabel_WmDU">mybinder</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class="menu__link" tabindex="0" href="/docs/0.14.1/try-docker/"><span class="linkLabel_WmDU">docker</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class="menu__link" tabindex="0" href="/docs/0.14.1/try-deepnote/"><span class="linkLabel_WmDU">deepnote</span></a></li></ul></li><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-1 menu__list-item"><div class="menu__list-item-collapsible"><a class="categoryLink_byQd menu__link menu__link--sublist menu__link--sublist-caret menu__link--active" role="button" aria-expanded="true" href="/docs/0.14.1/quick-start-install/"><span class="categoryLinkLabel_W154">Installation</span></a></div><ul class="menu__list"><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class="menu__link" tabindex="0" href="/docs/0.14.1/quick-start-install/"><span class="linkLabel_WmDU">Installation</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class="menu__link" tabindex="0" href="/docs/0.14.1/install-options/"><span class="linkLabel_WmDU">Options</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class="menu__link" tabindex="0" href="/docs/0.14.1/install-multiple/"><span class="linkLabel_WmDU">Multiple kernels</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class="menu__link" tabindex="0" href="/docs/0.14.1/install-versions/"><span class="linkLabel_WmDU">Versions</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class="menu__link" tabindex="0" href="/docs/0.14.1/install-other/"><span class="linkLabel_WmDU">Other</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class="menu__link menu__link--active" aria-current="page" tabindex="0" href="/docs/0.14.1/install-advanced/"><span class="linkLabel_WmDU">Advanced</span></a></li></ul></li><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-1 menu__list-item"><div class="menu__list-item-collapsible"><a class="categoryLink_byQd menu__link menu__link--sublist menu__link--sublist-caret" role="button" aria-expanded="true" href="/docs/0.14.1/usage-plotting/"><span class="categoryLinkLabel_W154">Usage</span></a></div><ul class="menu__list"><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class="menu__link" tabindex="0" href="/docs/0.14.1/usage-plotting/"><span class="linkLabel_WmDU">Plotting</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class="menu__link" tabindex="0" href="/docs/0.14.1/usage-spark/"><span class="linkLabel_WmDU">Spark</span></a></li></ul></li><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-1 menu__list-item"><div class="menu__list-item-collapsible"><a class="categoryLink_byQd menu__link menu__link--sublist menu__link--sublist-caret" role="button" aria-expanded="true" href="/docs/0.14.1/api/"><span class="categoryLinkLabel_W154">User API</span></a></div><ul class="menu__list"><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class="menu__link" tabindex="0" href="/docs/0.14.1/api/"><span class="linkLabel_WmDU">Intro</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class="menu__link" tabindex="0" href="/docs/0.14.1/api-ammonite/"><span class="linkLabel_WmDU">Ammonite API</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class="menu__link" tabindex="0" href="/docs/0.14.1/api-jupyter/"><span class="linkLabel_WmDU">Almond Jupyter API</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class="menu__link" tabindex="0" href="/docs/0.14.1/api-access-instances/"><span class="linkLabel_WmDU">Access API instances</span></a></li></ul></li><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-1 menu__list-item"><div class="menu__list-item-collapsible"><a class="categoryLink_byQd menu__link menu__link--sublist menu__link--sublist-caret" role="button" aria-expanded="true" href="/docs/0.14.1/dev-from-sources/"><span class="categoryLinkLabel_W154">Development</span></a></div><ul class="menu__list"><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class="menu__link" tabindex="0" href="/docs/0.14.1/dev-from-sources/"><span class="linkLabel_WmDU">Installing from sources</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class="menu__link" tabindex="0" href="/docs/0.14.1/dev-custom-kernel/"><span class="linkLabel_WmDU">Writing custom kernels</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class="menu__link" tabindex="0" href="/docs/0.14.1/dev-libraries/"><span class="linkLabel_WmDU">Writing libraries interacting with Jupyter</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class="menu__link" tabindex="0" href="/docs/0.14.1/dev-website/"><span class="linkLabel_WmDU">Generate the website</span></a></li></ul></li></ul></nav></div></div></aside><main class="docMainContainer_TBSr"><div class="container padding-top--md padding-bottom--lg"><div class="row"><div class="col docItemCol_VOVn"><div class="theme-doc-version-banner alert alert--warning margin-bottom--md" role="alert"><div>This is documentation for <!-- -->Almond<!-- --> <b>0.14.1</b>, which is no longer actively maintained.</div><div class="margin-top--md">For up-to-date documentation, see the <b><a href="/docs/install-advanced/">latest version</a></b> (<!-- -->0.16.0<!-- -->).</div></div><div class="docItemContainer_Djhp"><article><nav class="theme-doc-breadcrumbs breadcrumbsContainer_Z_bl" aria-label="Breadcrumbs"><ul class="breadcrumbs"><li class="breadcrumbs__item"><a aria-label="Home page" class="breadcrumbs__link" href="/"><svg viewBox="0 0 24 24" class="breadcrumbHomeIcon_YNFT"><path d="M10 19v-5h4v5c0 .55.45 1 1 1h3c.55 0 1-.45 1-1v-7h1.7c.46 0 .68-.57.33-.87L12.67 3.6c-.38-.34-.96-.34-1.34 0l-8.36 7.53c-.34.3-.13.87.33.87H5v7c0 .55.45 1 1 1h3c.55 0 1-.45 1-1z" fill="currentColor"></path></svg></a></li><li class="breadcrumbs__item"><span class="breadcrumbs__link">Installation</span></li><li class="breadcrumbs__item breadcrumbs__item--active"><span class="breadcrumbs__link">Advanced</span></li></ul></nav><span class="theme-doc-version-badge badge badge--secondary">Version: 0.14.1</span><div class="tocCollapsible_ETCw theme-doc-toc-mobile tocMobile_ITEo"><button type="button" class="clean-btn tocCollapsibleButton_TO0P">On this page</button></div><div class="theme-doc-markdown markdown"><header><h1>Advanced</h1></header><p>Before diving into how Almond starts, a few words about the Almond installation.
+The installation of Almond can look complex by some aspects. Beyond that, customizing
+the installation, making sense of what it does in detail, can be tricky.
+This originates from two concerns that Almond tries to reconcile:</p>
+<ul>
+<li class="">isolation of the internal dependencies of Almond from users</li>
+<li class="">allowing the customization / tweaking of the Almond class path upon installation</li>
+</ul>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="isolation-of-almond-internal-dependencies">Isolation of Almond internal dependencies<a href="#isolation-of-almond-internal-dependencies" class="hash-link" aria-label="Direct link to Isolation of Almond internal dependencies" title="Direct link to Isolation of Almond internal dependencies" translate="no">​</a></h2>
+<p>Almond depends on fs2 and cats-effect. In order not to force its own cats / cats-effect /
+fs2 versions upon users, these internal dependencies of Almond are effectively hidden
+from users.</p>
+<p>In more detail, isolation in Almond works this way: the
+<a href="https://repo1.maven.org/maven2/sh/almond/scala-kernel-api_2.13.16" target="_blank" rel="noopener noreferrer" class=""><code>scala-kernel-api</code> module</a>
+and its dependencies are user-facing. The rest of the Almond class path
+(the <a href="https://repo1.maven.org/maven2/sh/almond/scala-kernel_2.13.16" target="_blank" rel="noopener noreferrer" class=""><code>scala-kernel</code> module</a>
+and its dependencies, but for everything already pulled by <code>scala-kernel-api</code>) are internal
+dependencies, hidden from users.</p>
+<p>Isolation between these two set of dependencies is achieved by starting Almond using
+<a href="https://get-coursier.io/docs/cli-bootstrap" target="_blank" rel="noopener noreferrer" class="">launchers generated by coursier</a>. (Note that
+the coursier documentation doesn&#x27;t really detail how dependency isolation works. We detail
+that right below here.)</p>
+<p>If we put dependencies isolation aside, these launchers are a small Java application, alongside a
+resource file listing URLs of the JARs that should be loaded. Upon startup, the launcher reads
+the URL list, check if these are in the coursier cache and downloads them if they&#x27;re not. Then it
+creates a <code>ClassLoader</code>, loads the local copies of the JARs in it, and loads and calls the main
+class of the application from it.</p>
+<p>With dependencies isolation enabled, these launchers actually embed two lists of JARs: a &quot;top&quot;
+one (corresponding to user dependencies for Almond), and a &quot;bottom&quot; one (for Almond, internal
+dependencies, with cats-effect, fs2, etc.). Upon startup, they create a first class loader
+with the top dependencies, and
+a second one, having the first class loader as a parent, with the bottom dependencies. In such
+cases, the way class loaders work on the JVM makes the classes loaded in the bottom class loader
+&quot;see&quot; the classes in the top one, but not the other way around. Later on,
+when the app runs, it can ask for the class loader of a class it knows is part of the top
+dependencies, which gives it a reference to the top class loader, that knows nothing about the
+bottom dependencies.</p>
+<p>Almond relies on that mechanism to get a class loader that only knows about user-facing
+dependencies. That class loader is used as a parent of the class loader that&#x27;s going to
+load the classes generated during the session (those corresponding to the input user
+code in the notebook). That way, users only &quot;see&quot; user-facing dependencies, not internal
+ones, and they can load whichever other version of the same internal dependencies as Almond.</p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="about-the-installation-process">About the installation process<a href="#about-the-installation-process" class="hash-link" aria-label="Direct link to About the installation process" title="Direct link to About the installation process" translate="no">​</a></h2>
+<p>When passed the <code>--install</code> option, Almond tries to determine the path of its own launcher,
+and copies it alongside the <code>kernel.json</code> file it generates for Jupyter to be able to launch
+Almond. That way, the launcher used during the installation can be safely deleted right after
+the installation.</p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="creating-an-almond-launcher-and-installing-it">Creating an Almond launcher and installing it<a href="#creating-an-almond-launcher-and-installing-it" class="hash-link" aria-label="Direct link to Creating an Almond launcher and installing it" title="Direct link to Creating an Almond launcher and installing it" translate="no">​</a></h2>
+<p>This section describes how to install Almond for a specific Scala version. Even
+though the instructions below may rely on newer coursier features, installing Almond
+this way has been the recommended way to proceed since Almond exists. In the next section,
+we&#x27;ll describe a novel way to install Almond, relying on an intermediate launcher, that allows
+notebook users to customize the Scala version, the JVM they use, Java options (including
+memory options), on a per notebook basis.</p>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="cs-launch---use-bootstrap"><code>cs launch --use-bootstrap</code><a href="#cs-launch---use-bootstrap" class="hash-link" aria-label="Direct link to cs-launch---use-bootstrap" title="Direct link to cs-launch---use-bootstrap" translate="no">​</a></h3>
+<p>The easiest way to generate an Almond launcher consists in… not generating one. The
+<code>cs launch</code> command, when passed <code>--use-bootstrap</code>, launches an application via a
+temporary launcher it generates on-the-fly.</p>
+<div class="language-text codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-text codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#393A34"><span class="token plain">$ cs launch --use-bootstrap almond:0.14.1 --scala 2.13.16 -- --install</span><br></div></code></pre></div></div>
+<p>Note the use of <code>--</code> - arguments before it are arguments for <code>cs</code>, those after are arguments
+for Almond.</p>
+<p>To list the options that the launcher accepts, run</p>
+<div class="language-text codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-text codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#393A34"><span class="token plain">$ cs launch --use-bootstrap almond:0.14.1 --scala 2.13.16 -- --help</span><br></div></code></pre></div></div>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="cs-bootstrap"><code>cs bootstrap</code><a href="#cs-bootstrap" class="hash-link" aria-label="Direct link to cs-bootstrap" title="Direct link to cs-bootstrap" translate="no">​</a></h3>
+<p>Alternatively to using <code>cs launch --use-bootstrap</code>, you can generate a launcher with
+<code>cs bootstrap</code>, then launch it on your own:</p>
+<div class="language-text codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-text codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#393A34"><span class="token plain">$ cs bootstrap almond:0.14.1 --scala 2.13.16 -o almond</span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">$ ./almond --install</span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">$ rm -f almond</span><br></div></code></pre></div></div>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="creating-an-almond-launcher-and-installing-it---newer-launcher">Creating an Almond launcher and installing it - newer launcher<a href="#creating-an-almond-launcher-and-installing-it---newer-launcher" class="hash-link" aria-label="Direct link to Creating an Almond launcher and installing it - newer launcher" title="Direct link to Creating an Almond launcher and installing it - newer launcher" translate="no">​</a></h2>
+<p>The newer launcher allows users to configure Almond in the first cells of notebooks
+(more precisely, before any actual code - that is, not comments or blank lines - needs to be compiled), with
+directives like</p>
+<div class="language-scala codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-scala codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#393A34"><span class="token comment" style="color:#999988;font-style:italic">//&gt; using scala &quot;2.12&quot;</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain"></span><span class="token comment" style="color:#999988;font-style:italic">//&gt; using scala &quot;2.12.20&quot;</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain"></span><span class="token comment" style="color:#999988;font-style:italic">//&gt; using jvm &quot;17&quot;</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain"></span><span class="token comment" style="color:#999988;font-style:italic">//&gt; using javaOpt &quot;-Xmx10g&quot;</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain"></span><span class="token comment" style="color:#999988;font-style:italic">//&gt; using javaOpt &quot;-Dfoo=bar&quot;</span><br></div></code></pre></div></div>
+<p>The newer launcher can be installed with</p>
+<div class="language-text codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-text codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#393A34"><span class="token plain">$ cs launch --use-bootstrap sh.almond::launcher:0.14.1 -- --scala 2.13.16 --install</span><br></div></code></pre></div></div>
+<p>(<code>sh.almond:launcher_3:0.14.1</code> also works as a dependency in case <code>cs</code> is having issues finding out the
+<code>_3</code> suffix on its own)</p>
+<p>Just like above, you can also generate a launcher on your own first, then use it install Almond:</p>
+<div class="language-text codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-text codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#393A34"><span class="token plain">$ cs bootstrap sh.almond::launcher:0.14.1 -- --scala 2.13.16 -o almond --install</span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">$ ./almond --install</span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">$ rm -f almond</span><br></div></code></pre></div></div>
+<p>Important thing to note here: the Scala version must be passed as argument to Almond itself, rather than
+to <code>cs</code>. The launcher uses its own Scala version (Scala 3), then, later on, spawns the same Almond kernel as above
+on its own, that takes over as a kernel. The argument passed via <code>--scala</code> corresponds to the default
+Scala version that will be used, if users don&#x27;t specify a version of their own via a directive like
+<code>//&gt; using scala &quot;2.13.16&quot;</code>. Specify that option is optional: without it, Almond will default
+to the Scala 3 version that Almond uses at the time of its release (which should be the latest stable Scala 3
+version at the time of the release).</p>
+<p>To list the options that the launcher accepts, run</p>
+<div class="language-text codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-text codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#393A34"><span class="token plain">$ cs launch --use-bootstrap sh.almond::launcher:0.14.1 -- --help</span><br></div></code></pre></div></div>
+<p>Note that some options can be passed directly to the kernel that the launcher will spawn at the beginning
+of notebooks, after another <code>--</code>, like</p>
+<div class="language-text codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-text codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#393A34"><span class="token plain">$ cs launch --use-bootstrap sh.almond::launcher:0.14.1 -- --scala 2.13.16 --install -- --toree-api</span><br></div></code></pre></div></div>
+<p>To list the options that can be passed this way, run</p>
+<div class="language-text codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-text codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#393A34"><span class="token plain">$ cs launch --use-bootstrap almond:0.14.1 --scala 2.13.16 -- --help</span><br></div></code></pre></div></div>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="custom-url-protocol-support">Custom URL protocol support<a href="#custom-url-protocol-support" class="hash-link" aria-label="Direct link to Custom URL protocol support" title="Direct link to Custom URL protocol support" translate="no">​</a></h2>
+<p>Custom protocol support for <code>java.net.URL</code> needs the JARs supporting it to be passed to the <code>-cp</code>
+option of <code>java</code>. Using the new launcher above, such JARs can be passed via <code>--extra-startup-class-path</code>, like</p>
+<div class="language-text codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-text codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#393A34"><span class="token plain">$ cs launch --use-bootstrap sh.almond::launcher:0.14.1 -- \</span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">  --install \</span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">  --scala 2.13.16 \</span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">  --extra-startup-class-path &quot;$(cs fetch io.get-coursier:s3-support:0.1.0)&quot;</span><br></div></code></pre></div></div>
+<p>(In this example, we pass the JARs of <a href="https://github.com/coursier/s3-support" target="_blank" rel="noopener noreferrer" class="">coursier s3-support</a> to <code>-cp</code> via
+<code>--extra-startup-class-path</code>.)</p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="enabling-toree-compatibility">Enabling Toree compatibility<a href="#enabling-toree-compatibility" class="hash-link" aria-label="Direct link to Enabling Toree compatibility" title="Direct link to Enabling Toree compatibility" translate="no">​</a></h2>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="core-magics">Core magics<a href="#core-magics" class="hash-link" aria-label="Direct link to Core magics" title="Direct link to Core magics" translate="no">​</a></h3>
+<p>Almond has some support for <a href="https://github.com/apache/incubator-toree" target="_blank" rel="noopener noreferrer" class="">Toree</a> <a href="https://github.com/apache/incubator-toree/blob/5b19aac2e56a56d35c888acc4ed5e549b1f4ed7c/etc/examples/notebooks/magic-tutorial.ipynb" target="_blank" rel="noopener noreferrer" class="">&quot;magics&quot;</a>.
+This support makes it easier to migrate from Toree to Almond for example.</p>
+<p>Enable it with the <code>--toree-magics</code> option, that both the former and the new Almond launcher accept:</p>
+<div class="language-text codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-text codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#393A34"><span class="token plain">$ cs launch --use-bootstrap sh.almond::launcher:0.14.1 -- \</span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">  --install \</span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">  --scala 2.13.16 \</span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">  --toree-magics</span><br></div></code></pre></div></div>
+<p>Alternatively to <code>--toree-magics</code>, pass <code>--toree-compatibility</code> that enables both <code>--toree-magics</code>
+and <code>--toree-api</code> (see below).</p>
+<p>You can then use magics like <code>%AddDeps</code>, <code>%AddJar</code>, <code>%LsMagic</code>, etc., in notebook cells.</p>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="spark-magics">Spark magics<a href="#spark-magics" class="hash-link" aria-label="Direct link to Spark magics" title="Direct link to Spark magics" translate="no">​</a></h3>
+<p>Support for the <code>%sql</code> magic, relying on Spark, needs to be enabled from a &quot;predef&quot; script. It also
+requires parts of the Toree magics support to be put in the user-facing part of the Almond class path
+(so that calls to it from the user side are picked up by Almond internals later on).</p>
+<p>To enable that from a former launcher, pass <code>--shared sh.almond::toree-hooks</code> when generating the launcher:</p>
+<div class="language-text codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-text codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#393A34"><span class="token plain">$ cs launch --use-bootstrap almond:0.14.1 --shared sh.almond::toree-hooks --scala 2.13.16 -- --install</span><br></div></code></pre></div></div>
+<p>To enable it from a new launcher, pass <code>--shared-dependencies sh.almond::toree-hooks:_</code> to the launcher, like</p>
+<div class="language-text codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-text codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#393A34"><span class="token plain">$ cs launch --use-bootstrap sh.almond::launcher:0.14.1 -- \</span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">  --install \</span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">  --scala 2.13.16 \</span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">  --shared-dependencies sh.almond::toree-hooks:_ \</span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">  --toree-magics</span><br></div></code></pre></div></div>
+<p>Then, from a predef script, call</p>
+<div class="language-scala codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-scala codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#393A34"><span class="token plain">almond</span><span class="token punctuation" style="color:#393A34">.</span><span class="token plain">spark</span><span class="token punctuation" style="color:#393A34">.</span><span class="token plain">ToreeSql</span><span class="token punctuation" style="color:#393A34">.</span><span class="token plain">setup</span><span class="token punctuation" style="color:#393A34">(</span><span class="token punctuation" style="color:#393A34">)</span><br></div></code></pre></div></div>
+<p>Complete example with the new launcher:</p>
+<div class="language-text codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-text codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#393A34"><span class="token plain">$ cat predef.sc</span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">import $ivy.`sh.almond::almond-toree-spark:0.14.1`</span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">almond.spark.ToreeSql.setup()</span><br></div><div class="token-line" style="color:#393A34"><span class="token plain" style="display:inline-block"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">$ cs launch --use-bootstrap sh.almond::launcher:0.14.1 -- \</span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">  --install \</span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">  --scala 2.13.16 \</span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">  --shared-dependencies sh.almond::toree-hooks:_ \</span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">  --toree-magics \</span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">  --predef predef.sc</span><br></div></code></pre></div></div>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="toree-api">Toree API<a href="#toree-api" class="hash-link" aria-label="Direct link to Toree API" title="Direct link to Toree API" translate="no">​</a></h3>
+<p>Enable basic support for the Toree API with <code>--toree-api</code>.</p>
+<p>Enable it with the <code>--toree-magics</code> option, that both the former and the new Almond launcher accept:</p>
+<div class="language-text codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-text codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#393A34"><span class="token plain">$ cs launch --use-bootstrap sh.almond::launcher:0.14.1 -- \</span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">  --install \</span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">  --scala 2.13.16 \</span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">  --toree-api</span><br></div></code></pre></div></div>
+<p>Alternatively to <code>--toree-api</code>, pass <code>--toree-compatibility</code> that enables both <code>--toree-magics</code> (see above)
+and <code>--toree-api</code>.</p>
+<p>Some Toree API calls are then supported:</p>
+<div class="language-scala codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-scala codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#393A34"><span class="token plain">kernel</span><span class="token punctuation" style="color:#393A34">.</span><span class="token plain">display</span><span class="token punctuation" style="color:#393A34">.</span><span class="token plain">html</span><span class="token punctuation" style="color:#393A34">(</span><span class="token string" style="color:#e3116c">&quot;&lt;b&gt;foo&lt;/b&gt;&quot;</span><span class="token punctuation" style="color:#393A34">)</span><br></div></code></pre></div></div>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="using-custom-maven-repositories">Using custom Maven repositories<a href="#using-custom-maven-repositories" class="hash-link" aria-label="Direct link to Using custom Maven repositories" title="Direct link to Using custom Maven repositories" translate="no">​</a></h2>
+<p>If you want to use custom Maven repositories rather than Maven Central, you need to set
+<a href="https://github.com/coursier/coursier/blob/3e212b42d3bda5d80453b4e7804670ccf75d4197/doc/docs/other-repositories.md" target="_blank" rel="noopener noreferrer" class=""><code>COURSIER_REPOSITORIES</code></a>
+at few places. It needs to be set when installing Almond, and when Jupyter starts Almond.</p>
+<p>This can be achieved the following way, with the former launcher:</p>
+<div class="language-text codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-text codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#393A34"><span class="token plain">$ export COURSIER_REPOSITORIES=&quot;ivy2Local|https://artifacts.company.com/maven&quot;</span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">$ cs launch --use-bootstrap almond:0.14.1 --scala 2.13.16 -- \</span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">    --env &quot;COURSIER_REPOSITORIES=$COURSIER_REPOSITORIES&quot;</span><br></div></code></pre></div></div>
+<p><code>--env</code> sets environment variables in the kernel spec that gets written when installing Almond. Jupyter
+sets those prior to launching Almond when users open notebooks.</p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="available-options">Available options<a href="#available-options" class="hash-link" aria-label="Direct link to Available options" title="Direct link to Available options" translate="no">​</a></h2>
+<p>To list the options that the former launcher accepts, run</p>
+<div class="language-text codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-text codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#393A34"><span class="token plain">$ cs launch --use-bootstrap almond:0.14.1 --scala 2.13.16 -- --help</span><br></div></code></pre></div></div>
+<p>To list the options that the newer launcher accepts, run</p>
+<div class="language-text codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-text codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#393A34"><span class="token plain">$ cs launch --use-bootstrap sh.almond::launcher:0.14.1 -- --help</span><br></div></code></pre></div></div>
+<p>Note that the newer launcher also accepts the former launcher options after an extra <code>--</code>, like</p>
+<div class="language-text codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-text codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#393A34"><span class="token plain">$ cs launch --use-bootstrap sh.almond::launcher:0.14.1 -- --scala 2.13.16 --install -- --toree-api</span><br></div></code></pre></div></div></div></article><nav class="docusaurus-mt-lg pagination-nav" aria-label="Docs pages"><a class="pagination-nav__link pagination-nav__link--prev" href="/docs/0.14.1/install-other/"><div class="pagination-nav__sublabel">Previous</div><div class="pagination-nav__label">Other</div></a><a class="pagination-nav__link pagination-nav__link--next" href="/docs/0.14.1/usage-plotting/"><div class="pagination-nav__sublabel">Next</div><div class="pagination-nav__label">Plotting</div></a></nav></div></div><div class="col col--3"><div class="tableOfContents_bqdL thin-scrollbar theme-doc-toc-desktop"><ul class="table-of-contents table-of-contents__left-border"><li><a href="#isolation-of-almond-internal-dependencies" class="table-of-contents__link toc-highlight">Isolation of Almond internal dependencies</a></li><li><a href="#about-the-installation-process" class="table-of-contents__link toc-highlight">About the installation process</a></li><li><a href="#creating-an-almond-launcher-and-installing-it" class="table-of-contents__link toc-highlight">Creating an Almond launcher and installing it</a><ul><li><a href="#cs-launch---use-bootstrap" class="table-of-contents__link toc-highlight"><code>cs launch --use-bootstrap</code></a></li><li><a href="#cs-bootstrap" class="table-of-contents__link toc-highlight"><code>cs bootstrap</code></a></li></ul></li><li><a href="#creating-an-almond-launcher-and-installing-it---newer-launcher" class="table-of-contents__link toc-highlight">Creating an Almond launcher and installing it - newer launcher</a></li><li><a href="#custom-url-protocol-support" class="table-of-contents__link toc-highlight">Custom URL protocol support</a></li><li><a href="#enabling-toree-compatibility" class="table-of-contents__link toc-highlight">Enabling Toree compatibility</a><ul><li><a href="#core-magics" class="table-of-contents__link toc-highlight">Core magics</a></li><li><a href="#spark-magics" class="table-of-contents__link toc-highlight">Spark magics</a></li><li><a href="#toree-api" class="table-of-contents__link toc-highlight">Toree API</a></li></ul></li><li><a href="#using-custom-maven-repositories" class="table-of-contents__link toc-highlight">Using custom Maven repositories</a></li><li><a href="#available-options" class="table-of-contents__link toc-highlight">Available options</a></li></ul></div></div></div></div></main></div></div></div><footer class="theme-layout-footer footer footer--dark"><div class="container container-fluid"><div class="row footer__links"><div class="theme-layout-footer-column col footer__col"><div class="footer__title">Docs</div><ul class="footer__items clean-list"><li class="footer__item"><a class="footer__link-item" href="/docs/intro/">Overview</a></li><li class="footer__item"><a class="footer__link-item" href="/docs/quick-start-install/">Installation</a></li><li class="footer__item"><a class="footer__link-item" href="/docs/usage-notebooks/">Notebook basics</a></li><li class="footer__item"><a class="footer__link-item" href="/docs/api/">User API</a></li></ul></div><div class="theme-layout-footer-column col footer__col"><div class="footer__title">Community</div><ul class="footer__items clean-list"><li class="footer__item"><a href="https://gitter.im/alexarchambault/jupyter-scala" target="_blank" rel="noopener noreferrer" class="footer__link-item">Gitter room<svg width="13.5" height="13.5" aria-label="(opens in new tab)" class="iconExternalLink_nPIU"><use href="#theme-svg-external-link"></use></svg></a></li></ul></div><div class="theme-layout-footer-column col footer__col"><div class="footer__title">More</div><ul class="footer__items clean-list"><li class="footer__item"><a class="footer__link-item" href="/blog/">Blog</a></li><li class="footer__item"><a href="https://github.com/almond-sh/almond" target="_blank" rel="noopener noreferrer" class="footer__link-item">GitHub<svg width="13.5" height="13.5" aria-label="(opens in new tab)" class="iconExternalLink_nPIU"><use href="#theme-svg-external-link"></use></svg></a></li></ul></div></div><div class="footer__bottom text--center"><div class="footer__copyright">Copyright © 2026 Almond contributors</div></div></div></footer></div>
+</body>
 </html>

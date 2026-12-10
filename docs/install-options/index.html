@@ -1,380 +1,358 @@
 <!doctype html>
-<html lang="en">
- <head>
-  <meta charSet="utf-8">
-  <meta http-equiv="X-UA-Compatible" content="IE=edge">
-  <title>Options · almond</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="generator" content="Docusaurus">
-  <meta name="description" content="Passing flags, like `--flag`, sets them to true. Use `--flag=false` (note the `=` sign)">
-  <meta name="docsearch:version" content="0.15.0">
-  <meta name="docsearch:language" content="en">
-  <meta property="og:title" content="Options · almond">
-  <meta property="og:type" content="website">
-  <meta property="og:url" content="https://almond-sh.github.io/almond/">
-  <meta property="og:description" content="Passing flags, like `--flag`, sets them to true. Use `--flag=false` (note the `=` sign)">
-  <meta name="twitter:card" content="summary">
-  <link rel="shortcut icon" href="../../undefined">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/docsearch.js/1/docsearch.min.css">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.12.0/styles/default.min.css">
-  <link rel="alternate" type="application/atom+xml" href="https://almond-sh.github.io/almond/blog/atom.xml" title="almond Blog ATOM Feed">
-  <link rel="alternate" type="application/rss+xml" href="https://almond-sh.github.io/almond/blog/feed.xml" title="almond Blog RSS Feed">
-  <script type="text/javascript" src="https://buttons.github.io/buttons.js"></script>
-  <script src="/almond/js/scrollSpy.js"></script>
-  <link rel="stylesheet" href="../../css/main.css">
-  <script src="/almond/js/codetabs.js"></script>
- </head>
- <body class="sideNavVisible separateOnPageNav">
-  <div class="fixedHeaderContainer">
-   <div class="headerWrapper wrapper">
-    <header>
-     <a href="../.."><img class="logo" src="../../logos/impure-logos-almond-0.svg" alt="almond"><h2 class="headerTitleWithLogo">almond</h2></a>
-     <a href="../../versions"><h3>0.15.0</h3></a>
-     <div class="navigationWrapper navigationSlider">
-      <nav class="slidingNav">
-       <ul class="nav-site nav-site-internal">
-        <li class="siteNavGroupActive"><a href="../intro" target="_self">Docs</a></li>
-        <li class=""><a href="../../blog" target="_self">Blog</a></li>
-        <li class=""><a href="https://github.com/almond-sh/almond" target="_self">GitHub</a></li>
-        <li class="navSearchWrapper reactNavSearchWrapper"><input type="text" id="search_input_react" placeholder="Search" title="Search"></li>
-       </ul>
-      </nav>
-     </div>
-    </header>
-   </div>
-  </div>
-  <div class="navPusher">
-   <div class="docMainWrapper wrapper">
-    <div class="docsNavContainer" id="docsNav">
-     <nav class="toc">
-      <div class="toggleNav">
-       <section class="navWrapper wrapper">
-        <div class="navBreadcrumb wrapper">
-         <div class="navToggle" id="navToggler">
-          <div class="hamburger-menu">
-           <div class="line1"></div>
-           <div class="line2"></div>
-           <div class="line3"></div>
-          </div>
-         </div>
-         <h2><i>›</i><span>Installation</span></h2>
-         <div class="tocToggler" id="tocToggler">
-          <i class="icon-toc"></i>
-         </div>
-        </div>
-        <div class="navGroups">
-         <div class="navGroup">
-          <h3 class="navGroupCategoryTitle">Intro</h3>
-          <ul class="">
-           <li class="navListItem"><a class="navItem" href="../intro">Overview</a></li>
-          </ul>
-         </div>
-         <div class="navGroup">
-          <h3 class="navGroupCategoryTitle">Try it</h3>
-          <ul class="">
-           <li class="navListItem"><a class="navItem" href="../try-mybinder">mybinder</a></li>
-           <li class="navListItem"><a class="navItem" href="../try-docker">docker</a></li>
-           <li class="navListItem"><a class="navItem" href="../try-deepnote">deepnote</a></li>
-          </ul>
-         </div>
-         <div class="navGroup">
-          <h3 class="navGroupCategoryTitle">Installation</h3>
-          <ul class="">
-           <li class="navListItem"><a class="navItem" href="../quick-start-install">Installation</a></li>
-           <li class="navListItem navListItemActive"><a class="navItem" href="">Options</a></li>
-           <li class="navListItem"><a class="navItem" href="../install-multiple">Multiple kernels</a></li>
-           <li class="navListItem"><a class="navItem" href="../install-versions">Versions</a></li>
-           <li class="navListItem"><a class="navItem" href="../install-other">Other</a></li>
-           <li class="navListItem"><a class="navItem" href="../install-proxies">Proxies and mirrors</a></li>
-           <li class="navListItem"><a class="navItem" href="../install-advanced">Advanced</a></li>
-          </ul>
-         </div>
-         <div class="navGroup">
-          <h3 class="navGroupCategoryTitle">Usage</h3>
-          <ul class="">
-           <li class="navListItem"><a class="navItem" href="../usage-compiler-options">Compiler options</a></li>
-           <li class="navListItem"><a class="navItem" href="../usage-plotting">Plotting</a></li>
-           <li class="navListItem"><a class="navItem" href="../usage-spark">Spark</a></li>
-          </ul>
-         </div>
-         <div class="navGroup">
-          <h3 class="navGroupCategoryTitle">User API</h3>
-          <ul class="">
-           <li class="navListItem"><a class="navItem" href="../api">Intro</a></li>
-           <li class="navListItem"><a class="navItem" href="../api-ammonite">Ammonite API</a></li>
-           <li class="navListItem"><a class="navItem" href="../api-jupyter">Almond Jupyter API</a></li>
-           <li class="navListItem"><a class="navItem" href="../api-access-instances">Access API instances</a></li>
-          </ul>
-         </div>
-         <div class="navGroup">
-          <h3 class="navGroupCategoryTitle">Development</h3>
-          <ul class="">
-           <li class="navListItem"><a class="navItem" href="../dev-from-sources">Installing from sources</a></li>
-           <li class="navListItem"><a class="navItem" href="../dev-custom-kernel">Writing custom kernels</a></li>
-           <li class="navListItem"><a class="navItem" href="../dev-libraries">Writing libraries interacting with Jupyter</a></li>
-           <li class="navListItem"><a class="navItem" href="../dev-website">Generate the website</a></li>
-          </ul>
-         </div>
-        </div>
-       </section>
-      </div>
-      <script>
-            var coll = document.getElementsByClassName('collapsible');
-            var checkActiveCategory = true;
-            for (var i = 0; i < coll.length; i++) {
-              var links = coll[i].nextElementSibling.getElementsByTagName('*');
-              if (checkActiveCategory){
-                for (var j = 0; j < links.length; j++) {
-                  if (links[j].classList.contains('navListItemActive')){
-                    coll[i].nextElementSibling.classList.toggle('hide');
-                    coll[i].childNodes[1].classList.toggle('rotate');
-                    checkActiveCategory = false;
-                    break;
-                  }
-                }
-              }
-
-              coll[i].addEventListener('click', function() {
-                var arrow = this.childNodes[1];
-                arrow.classList.toggle('rotate');
-                var content = this.nextElementSibling;
-                content.classList.toggle('hide');
-              });
-            }
-
-            document.addEventListener('DOMContentLoaded', function() {
-              createToggler('#navToggler', '#docsNav', 'docsSliderActive');
-              createToggler('#tocToggler', 'body', 'tocActive');
-
-              var headings = document.querySelector('.toc-headings');
-              headings && headings.addEventListener('click', function(event) {
-                var el = event.target;
-                while(el !== headings){
-                  if (el.tagName === 'A') {
-                    document.body.classList.remove('tocActive');
-                    break;
-                  } else{
-                    el = el.parentNode;
-                  }
-                }
-              }, false);
-
-              function createToggler(togglerSelector, targetSelector, className) {
-                var toggler = document.querySelector(togglerSelector);
-                var target = document.querySelector(targetSelector);
-
-                if (!toggler) {
-                  return;
-                }
-
-                toggler.onclick = function(event) {
-                  event.preventDefault();
-
-                  target.classList.toggle(className);
-                };
-              }
-            });
-        </script>
-     </nav>
-    </div>
-    <div class="container mainContainer docsContainer">
-     <div class="wrapper">
-      <div class="post">
-       <header class="postHeader">
-        <a class="edit-page-link button" href="https://github.com/almond-sh/almond/edit/main/docs/pages/install-options.md" target="_blank" rel="noreferrer noopener">Edit</a>
-        <h1 id="__docusaurus" class="postHeaderTitle">Options</h1>
-       </header>
-       <article>
-        <div>
-         <span><p>Passing flags, like <code>--flag</code>, sets them to true. Use <code>--flag=false</code> (note the <code>=</code> sign) to set them to false.</p> <h2><a class="anchor" aria-hidden="true" id="help"></a><a href="index.html#help" aria-hidden="true" class="hash-link">
-            <svg class="hash-link-icon" aria-hidden="true" height="16" version="1.1" viewbox="0 0 16 16" width="16">
-             <path fill-rule="evenodd" d="M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z"></path>
-            </svg></a>Help</h2> <h4><a class="anchor" aria-hidden="true" id="--help"></a><a href="index.html#--help" aria-hidden="true" class="hash-link">
-            <svg class="hash-link-icon" aria-hidden="true" height="16" version="1.1" viewbox="0 0 16 16" width="16">
-             <path fill-rule="evenodd" d="M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z"></path>
-            </svg></a><code>--help</code></h4> <p>Prints the available options and exits.</p> <h2><a class="anchor" aria-hidden="true" id="installation"></a><a href="index.html#installation" aria-hidden="true" class="hash-link">
-            <svg class="hash-link-icon" aria-hidden="true" height="16" version="1.1" viewbox="0 0 16 16" width="16">
-             <path fill-rule="evenodd" d="M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z"></path>
-            </svg></a>Installation</h2> <h4><a class="anchor" aria-hidden="true" id="--install"></a><a href="index.html#--install" aria-hidden="true" class="hash-link">
-            <svg class="hash-link-icon" aria-hidden="true" height="16" version="1.1" viewbox="0 0 16 16" width="16">
-             <path fill-rule="evenodd" d="M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z"></path>
-            </svg></a><code>--install</code></h4> <p>Has to be passed to install the kernel.</p> <h4><a class="anchor" aria-hidden="true" id="--force"></a><a href="index.html#--force" aria-hidden="true" class="hash-link">
-            <svg class="hash-link-icon" aria-hidden="true" height="16" version="1.1" viewbox="0 0 16 16" width="16">
-             <path fill-rule="evenodd" d="M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z"></path>
-            </svg></a><code>--force</code></h4> <p>Erase a previously installed kernel with the same ID.</p> <h4><a class="anchor" aria-hidden="true" id="--id"></a><a href="index.html#--id" aria-hidden="true" class="hash-link">
-            <svg class="hash-link-icon" aria-hidden="true" height="16" version="1.1" viewbox="0 0 16 16" width="16">
-             <path fill-rule="evenodd" d="M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z"></path>
-            </svg></a><code>--id</code></h4> <p>Set the kernel id, like <code>--id custom-id</code>. This id is used to construct the <a href="https://jupyter-client.readthedocs.io/en/5.2.3/kernels.html#kernel-specs">path where this kernel's spec is going to be installed</a>. Use like</p> <pre><code class="hljs css language-bash">--id scala212
-</code></pre> <p>Default: <code>scala</code></p> <h4><a class="anchor" aria-hidden="true" id="--display-name"></a><a href="index.html#--display-name" aria-hidden="true" class="hash-link">
-            <svg class="hash-link-icon" aria-hidden="true" height="16" version="1.1" viewbox="0 0 16 16" width="16">
-             <path fill-rule="evenodd" d="M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z"></path>
-            </svg></a><code>--display-name</code></h4> <p>Set the displayed name for this kernel. This is the name that appears in the Jupyter menus, etc. Use like</p> <pre><code class="hljs css language-bash">--display-name <span class="hljs-string">"Scala (2.12)"</span>
-</code></pre> <p>Default: <code>Scala</code></p> <h4><a class="anchor" aria-hidden="true" id="--global"></a><a href="index.html#--global" aria-hidden="true" class="hash-link">
-            <svg class="hash-link-icon" aria-hidden="true" height="16" version="1.1" viewbox="0 0 16 16" width="16">
-             <path fill-rule="evenodd" d="M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z"></path>
-            </svg></a><code>--global</code></h4> <p>Whether to install this kernel system-wide or not.</p> <p>System-wide kernels get installed under <code>/usr/local/share/jupyter/kernels</code> (Linux and OS X). User-wide ones (default) under <code>~/.local/share/jupyter/kernels</code> (Linux) or <code>~/Library/Jupyter/kernels</code> (Mac).</p> <h4><a class="anchor" aria-hidden="true" id="--jupyter-path"></a><a href="index.html#--jupyter-path" aria-hidden="true" class="hash-link">
-            <svg class="hash-link-icon" aria-hidden="true" height="16" version="1.1" viewbox="0 0 16 16" width="16">
-             <path fill-rule="evenodd" d="M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z"></path>
-            </svg></a><code>--jupyter-path</code></h4> <p>Path to your Jupyter kernels directory, e.g. <code>/opt/conda/share/jupyter/kernels</code></p> <h4><a class="anchor" aria-hidden="true" id="--logo"></a><a href="index.html#--logo" aria-hidden="true" class="hash-link">
-            <svg class="hash-link-icon" aria-hidden="true" height="16" version="1.1" viewbox="0 0 16 16" width="16">
-             <path fill-rule="evenodd" d="M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z"></path>
-            </svg></a><code>--logo</code></h4> <p>Path to a 64 x 64 PNG file. Set to an empty string to remove the default logo, like <code>--logo ""</code>. (Defaults to a scala logo embedded with the kernel.)</p> <h4><a class="anchor" aria-hidden="true" id="--arg----command"></a><a href="index.html#--arg----command" aria-hidden="true" class="hash-link">
-            <svg class="hash-link-icon" aria-hidden="true" height="16" version="1.1" viewbox="0 0 16 16" width="16">
-             <path fill-rule="evenodd" d="M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z"></path>
-            </svg></a><code>--arg</code> / <code>--command</code></h4> <p>Customize the command to spawn the kernel.</p> <p>By default, it is assumed coursier or a coursier launcher is involved during the installation. This allows to get the command that spawns the kernel for install. (Actual executable is located via the <code>coursier.mainJar</code> Java property, and its arguments via <code>coursier.main.arg-0</code>, <code>coursier.main.arg-1</code>, ... Java properties.) This command is then used to later start actual kernels.</p> <p>To override that behavior, pass <code>--arg</code>s or <code>--command</code> options. <code>--arg</code> allows to pass each argument individually, like</p> <pre><code class="hljs css language-bash">--arg <span class="hljs-string">"/path to/executable"</span> --arg first-arg --arg second-arg
-</code></pre> <p><code>--command</code> allows to pass a command as a whole, like</p> <pre><code class="hljs css language-bash">--<span class="hljs-built_in">command</span> <span class="hljs-string">"/path/to/executable first-arg second-arg"</span>
-</code></pre> <p>which is latter split at space chars.</p> <h4><a class="anchor" aria-hidden="true" id="--copy-launcher"></a><a href="index.html#--copy-launcher" aria-hidden="true" class="hash-link">
-            <svg class="hash-link-icon" aria-hidden="true" height="16" version="1.1" viewbox="0 0 16 16" width="16">
-             <path fill-rule="evenodd" d="M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z"></path>
-            </svg></a><code>--copy-launcher</code></h4> <p>Whether to copy the kernel launcher in the kernel installation directory.</p> <p>Default: true if <code>--arg</code> and <code>--command</code> aren't specified, false else.</p> <h2><a class="anchor" aria-hidden="true" id="scala-related"></a><a href="index.html#scala-related" aria-hidden="true" class="hash-link">
-            <svg class="hash-link-icon" aria-hidden="true" height="16" version="1.1" viewbox="0 0 16 16" width="16">
-             <path fill-rule="evenodd" d="M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z"></path>
-            </svg></a>Scala-related</h2> <h4><a class="anchor" aria-hidden="true" id="--silent-imports"></a><a href="index.html#--silent-imports" aria-hidden="true" class="hash-link">
-            <svg class="hash-link-icon" aria-hidden="true" height="16" version="1.1" viewbox="0 0 16 16" width="16">
-             <path fill-rule="evenodd" d="M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z"></path>
-            </svg></a><code>--silent-imports</code></h4> <p>Suppress the automatic output for <code>import</code> statements. Disabled by default. Enable it when installing the kernel:</p> <pre><code class="hljs css language-bash">cs launch --use-bootstrap almond:0.15.0 --scala 2.13.18 -- --install --silent-imports
-</code></pre> <p>Add <code>--force</code> when replacing an existing kernel installation.</p> <p>To limit automatic output for values as well, use <code>--last-value-only</code>.</p> <h4><a class="anchor" aria-hidden="true" id="--last-value-only"></a><a href="index.html#--last-value-only" aria-hidden="true" class="hash-link">
-            <svg class="hash-link-icon" aria-hidden="true" height="16" version="1.1" viewbox="0 0 16 16" width="16">
-             <path fill-rule="evenodd" d="M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z"></path>
-            </svg></a><code>--last-value-only</code></h4> <p>Display only the last value defined or computed in each cell, reducing the output chatter described in <a href="https://github.com/almond-sh/almond/issues/256">issue #256</a>. Disabled by default; pass <code>--last-value-only=false</code> to restore the usual output.</p> <p>Enable it when installing the kernel:</p> <pre><code class="hljs css language-bash">cs launch --use-bootstrap almond:0.15.0 --scala 2.13.18 -- --install --last-value-only
-</code></pre> <p>The <a href="../install-advanced#creating-an-almond-launcher-and-installing-it---newer-launcher">newer launcher</a> also accepts this option directly:</p> <pre><code class="hljs css language-bash">cs launch --use-bootstrap sh.almond::launcher:0.15.0 -- --install --last-value-only
-</code></pre> <p>Add <code>--force</code> when replacing an existing kernel installation, then start a new kernel session.</p> <p>For example, this cell displays only <code>second: Int = 2</code>:</p> <pre><code class="hljs css language-scala"><span class="hljs-keyword">val</span> first = <span class="hljs-number">1</span>
-<span class="hljs-keyword">val</span> second = first + <span class="hljs-number">1</span>
-</code></pre> <p>All statements still execute, and both variables remain available in subsequent cells. Import statements and class, method, and type definitions are not echoed. Trailing imports or definitions do not replace the last value. If the last value has type <code>Unit</code>, no automatic result is displayed.</p> <p>Explicit output, such as <code>println</code> and <code>display()</code> calls, is still shown. Rich values such as <code>almond.display.Html</code> are displayed automatically only when they are the last value in the cell.</p> <h4><a class="anchor" aria-hidden="true" id="--predef-code"></a><a href="index.html#--predef-code" aria-hidden="true" class="hash-link">
-            <svg class="hash-link-icon" aria-hidden="true" height="16" version="1.1" viewbox="0 0 16 16" width="16">
-             <path fill-rule="evenodd" d="M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z"></path>
-            </svg></a><code>--predef-code</code></h4> <p>Run some code right before the session starts. Makes the kernel start fail if the predef doesn't compile or throws an exception. Use like</p> <pre><code class="hljs css language-bash">--predef-code <span class="hljs-string">" import scala.collection.JavaConverters._ "</span>
-</code></pre> <h4><a class="anchor" aria-hidden="true" id="--auto-update-vars"></a><a href="index.html#--auto-update-vars" aria-hidden="true" class="hash-link">
-            <svg class="hash-link-icon" aria-hidden="true" height="16" version="1.1" viewbox="0 0 16 16" width="16">
-             <path fill-rule="evenodd" d="M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z"></path>
-            </svg></a><code>--auto-update-vars</code></h4> <p>Whether the output of top-level <code>var</code>s should be updated when they change later on (default: true). See <a href="../api-jupyter#auto-updated-variables">Auto-updated variables</a>. Disable with</p> <pre><code class="hljs css language-bash">--auto-update-vars=<span class="hljs-literal">false</span>
-</code></pre> <h4><a class="anchor" aria-hidden="true" id="--auto-update-lazy-vals"></a><a href="index.html#--auto-update-lazy-vals" aria-hidden="true" class="hash-link">
-            <svg class="hash-link-icon" aria-hidden="true" height="16" version="1.1" viewbox="0 0 16 16" width="16">
-             <path fill-rule="evenodd" d="M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z"></path>
-            </svg></a><code>--auto-update-lazy-vals</code></h4> <p>Whether the output of top-level <code>lazy val</code>s should be updated when they're computed (default: true). See <a href="../api-jupyter#auto-updated-variables">Auto-updated variables</a>.</p> <h2><a class="anchor" aria-hidden="true" id="dependency-related"></a><a href="index.html#dependency-related" aria-hidden="true" class="hash-link">
-            <svg class="hash-link-icon" aria-hidden="true" height="16" version="1.1" viewbox="0 0 16 16" width="16">
-             <path fill-rule="evenodd" d="M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z"></path>
-            </svg></a>Dependency-related</h2> <h4><a class="anchor" aria-hidden="true" id="--extra-repository"></a><a href="index.html#--extra-repository" aria-hidden="true" class="hash-link">
-            <svg class="hash-link-icon" aria-hidden="true" height="16" version="1.1" viewbox="0 0 16 16" width="16">
-             <path fill-rule="evenodd" d="M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z"></path>
-            </svg></a><code>--extra-repository</code></h4> <p>Add some Maven repositories right when a kernel starts. (<code>~/.ivy2/local</code> and Maven Central are added by default.) Use like</p> <pre><code class="hljs css language-bash">--extra-repository https://oss.sonatype.org/content/repositories/snapshots
---extra-repository sonatype:staging
-</code></pre> <h4><a class="anchor" aria-hidden="true" id="--auto-dependency"></a><a href="index.html#--auto-dependency" aria-hidden="true" class="hash-link">
-            <svg class="hash-link-icon" aria-hidden="true" height="16" version="1.1" viewbox="0 0 16 16" width="16">
-             <path fill-rule="evenodd" d="M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z"></path>
-            </svg></a><code>--auto-dependency</code></h4> <h4><a class="anchor" aria-hidden="true" id="--force-property"></a><a href="index.html#--force-property" aria-hidden="true" class="hash-link">
-            <svg class="hash-link-icon" aria-hidden="true" height="16" version="1.1" viewbox="0 0 16 16" width="16">
-             <path fill-rule="evenodd" d="M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z"></path>
-            </svg></a><code>--force-property</code></h4> <h4><a class="anchor" aria-hidden="true" id="--profile"></a><a href="index.html#--profile" aria-hidden="true" class="hash-link">
-            <svg class="hash-link-icon" aria-hidden="true" height="16" version="1.1" viewbox="0 0 16 16" width="16">
-             <path fill-rule="evenodd" d="M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z"></path>
-            </svg></a><code>--profile</code></h4> <h2><a class="anchor" aria-hidden="true" id="internals"></a><a href="index.html#internals" aria-hidden="true" class="hash-link">
-            <svg class="hash-link-icon" aria-hidden="true" height="16" version="1.1" viewbox="0 0 16 16" width="16">
-             <path fill-rule="evenodd" d="M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z"></path>
-            </svg></a>Internals</h2> <h4><a class="anchor" aria-hidden="true" id="--log"></a><a href="index.html#--log" aria-hidden="true" class="hash-link">
-            <svg class="hash-link-icon" aria-hidden="true" height="16" version="1.1" viewbox="0 0 16 16" width="16">
-             <path fill-rule="evenodd" d="M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z"></path>
-            </svg></a><code>--log</code></h4> <p>Sets the kernel log level. Can be any of</p> 
-          <ul> 
-           <li><code>none</code>,</li> 
-           <li><code>error</code>,</li> 
-           <li><code>warn</code> (default),</li> 
-           <li><code>info</code>,</li> 
-           <li><code>debug</code>.</li> 
-          </ul> <h4><a class="anchor" aria-hidden="true" id="--special-loader"></a><a href="index.html#--special-loader" aria-hidden="true" class="hash-link">
-            <svg class="hash-link-icon" aria-hidden="true" height="16" version="1.1" viewbox="0 0 16 16" width="16">
-             <path fill-rule="evenodd" d="M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z"></path>
-            </svg></a><code>--special-loader</code></h4> <h4><a class="anchor" aria-hidden="true" id="--use-thread-interrupt"></a><a href="index.html#--use-thread-interrupt" aria-hidden="true" class="hash-link">
-            <svg class="hash-link-icon" aria-hidden="true" height="16" version="1.1" viewbox="0 0 16 16" width="16">
-             <path fill-rule="evenodd" d="M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z"></path>
-            </svg></a><code>--use-thread-interrupt</code></h4> <p>Whether to use 'Thread.interrupt' method or deprecated 'Thread.stop' method (default) when interrupting kernel.</p> <h2><a class="anchor" aria-hidden="true" id="jupyter-related"></a><a href="index.html#jupyter-related" aria-hidden="true" class="hash-link">
-            <svg class="hash-link-icon" aria-hidden="true" height="16" version="1.1" viewbox="0 0 16 16" width="16">
-             <path fill-rule="evenodd" d="M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z"></path>
-            </svg></a>Jupyter-related</h2> <h4><a class="anchor" aria-hidden="true" id="--interrupt-via-message"></a><a href="index.html#--interrupt-via-message" aria-hidden="true" class="hash-link">
-            <svg class="hash-link-icon" aria-hidden="true" height="16" version="1.1" viewbox="0 0 16 16" width="16">
-             <path fill-rule="evenodd" d="M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z"></path>
-            </svg></a><code>--interrupt-via-message</code></h4> <p>Whether to ask front-ends to send interrupt messages via SIGINT (default) or <a href="https://jupyter-client.readthedocs.io/en/5.2.3/messaging.html#kernel-interrupt">a zeromq message</a>.</p> <h4><a class="anchor" aria-hidden="true" id="--banner"></a><a href="index.html#--banner" aria-hidden="true" class="hash-link">
-            <svg class="hash-link-icon" aria-hidden="true" height="16" version="1.1" viewbox="0 0 16 16" width="16">
-             <path fill-rule="evenodd" d="M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z"></path>
-            </svg></a><code>--banner</code></h4> <p>Add extra messages to the banner of this kernel (shown via Help &gt; About in Jupyter classic). Use like</p> <pre><code class="hljs css language-bash">--banner <span class="hljs-string">" Extra info Some more "</span>
-</code></pre> <h4><a class="anchor" aria-hidden="true" id="--link"></a><a href="index.html#--link" aria-hidden="true" class="hash-link">
-            <svg class="hash-link-icon" aria-hidden="true" height="16" version="1.1" viewbox="0 0 16 16" width="16">
-             <path fill-rule="evenodd" d="M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z"></path>
-            </svg></a><code>--link</code></h4> <p>Add entries to the Help menu (Jupyter classic). Use like</p> <pre><code class="hljs css language-bash">--link <span class="hljs-string">"https://github.com|GitHub"</span>
---link <span class="hljs-string">"https://google.com|Google"</span>
-</code></pre> <h4><a class="anchor" aria-hidden="true" id="--connection-file"></a><a href="index.html#--connection-file" aria-hidden="true" class="hash-link">
-            <svg class="hash-link-icon" aria-hidden="true" height="16" version="1.1" viewbox="0 0 16 16" width="16">
-             <path fill-rule="evenodd" d="M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z"></path>
-            </svg></a><code>--connection-file</code></h4> <h2><a class="anchor" aria-hidden="true" id="other"></a><a href="index.html#other" aria-hidden="true" class="hash-link">
-            <svg class="hash-link-icon" aria-hidden="true" height="16" version="1.1" viewbox="0 0 16 16" width="16">
-             <path fill-rule="evenodd" d="M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z"></path>
-            </svg></a>Other</h2> <h4><a class="anchor" aria-hidden="true" id="--toree-magics"></a><a href="index.html#--toree-magics" aria-hidden="true" class="hash-link">
-            <svg class="hash-link-icon" aria-hidden="true" height="16" version="1.1" viewbox="0 0 16 16" width="16">
-             <path fill-rule="evenodd" d="M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z"></path>
-            </svg></a><code>--toree-magics</code></h4> <p>Enable experimental support for <a href="https://toree.apache.org">Toree</a> magics.</p> <p>Simple line magics such as <code>%AddDeps</code> (always assumed to be transitive as of writing this, <code>--transitive</code> is just ignored), <code>%AddJar</code>, and cell magics such as <code>%%html</code> or <code>%%javascript</code> are supported. Note that <code>%%javascript</code> only works from Jupyter classic, as JupyterLab doesn't allow for random javascript code execution.</p> </span>
-        </div>
-       </article>
-      </div>
-      <div class="docs-prevnext">
-       <a class="docs-prev button" href="../quick-start-install"><span class="arrow-prev">← </span><span>Installation</span></a>
-       <a class="docs-next button" href="../install-multiple"><span>Multiple kernels</span><span class="arrow-next"> →</span></a>
-      </div>
-     </div>
-    </div>
-    <nav class="onPageNav">
-     <ul class="toc-headings">
-      <li><a href="index.html#help">Help</a></li>
-      <li><a href="index.html#installation">Installation</a></li>
-      <li><a href="index.html#scala-related">Scala-related</a></li>
-      <li><a href="index.html#dependency-related">Dependency-related</a></li>
-      <li><a href="index.html#internals">Internals</a></li>
-      <li><a href="index.html#jupyter-related">Jupyter-related</a></li>
-      <li><a href="index.html#other">Other</a></li>
-     </ul>
-    </nav>
-   </div>
-   <footer class="nav-footer" id="footer">
-    <section class="sitemap">
-     <a href="../.." class="nav-home"></a>
-     <div>
-      <h5>Docs</h5>
-      <a href="../intro.html">Quick start</a>
-     </div>
-     <div>
-      <h5>Community</h5>
-      <a href="https://gitter.im/alexarchambault/jupyter-scala">Gitter room</a>
-     </div>
-     <div>
-      <h5>More</h5>
-      <a href="https://github.com/almond-sh/almond">GitHub</a>
-      <a class="github-button" data-icon="octicon-star" data-count-href="/almond-sh/almond/stargazers" data-show-count="true" data-count-aria-label="# stargazers on GitHub" aria-label="Star this project on GitHub">Star</a>
-     </div>
-    </section>
-    <section class="copyright">
-     Copyright © 2026 almond contributors
-    </section>
-   </footer>
-  </div>
-  <script type="text/javascript" src="https://cdn.jsdelivr.net/docsearch.js/1/docsearch.min.js"></script>
-  <script>
-                document.addEventListener('keyup', function(e) {
-                  if (e.target !== document.body) {
-                    return;
-                  }
-                  // keyCode for '/' (slash)
-                  if (e.keyCode === 191) {
-                    const search = document.getElementById('search_input_react');
-                    search && search.focus();
-                  }
-                });
-              </script>
-  <script>
-              var search = docsearch({
-                
-                apiKey: '2cf058a89a451066357a2eece168e7af',
-                indexName: 'almond',
-                inputSelector: '#search_input_react'
-              });
-            </script>
- </body>
+<html lang="en" dir="ltr" class="docs-wrapper plugin-docs plugin-id-default docs-version-0.16.0 docs-doc-page docs-doc-id-install-options" data-has-hydrated="false">
+<head>
+<meta charset="UTF-8">
+<meta name="generator" content="Docusaurus v3.10.2">
+<title data-rh="true">Options | Almond</title><meta data-rh="true" name="viewport" content="width=device-width,initial-scale=1"><meta data-rh="true" name="twitter:card" content="summary_large_image"><meta data-rh="true" property="og:url" content="https://almond.sh/docs/install-options/"><meta data-rh="true" property="og:locale" content="en"><meta data-rh="true" name="docusaurus_locale" content="en"><meta data-rh="true" name="docsearch:language" content="en"><meta data-rh="true" name="docusaurus_version" content="0.16.0"><meta data-rh="true" name="docusaurus_tag" content="docs-default-0.16.0"><meta data-rh="true" name="docsearch:version" content="0.16.0"><meta data-rh="true" name="docsearch:docusaurus_tag" content="docs-default-0.16.0"><meta data-rh="true" property="og:title" content="Options | Almond"><meta data-rh="true" name="description" content="These are the options of the kernel launcher installed by the default"><meta data-rh="true" property="og:description" content="These are the options of the kernel launcher installed by the default"><link data-rh="true" rel="icon" href="/logos/impure-logos-almond-0.svg"><link data-rh="true" rel="canonical" href="https://almond.sh/docs/install-options/"><link data-rh="true" rel="alternate" href="https://almond.sh/docs/install-options/" hreflang="en"><link data-rh="true" rel="alternate" href="https://almond.sh/docs/install-options/" hreflang="x-default"><script data-rh="true" type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Options","item":"https://almond.sh/docs/install-options"}]}</script><link rel="alternate" type="application/rss+xml" href="/blog/rss.xml" title="Almond RSS Feed">
+<link rel="alternate" type="application/atom+xml" href="/blog/atom.xml" title="Almond Atom Feed"><link rel="stylesheet" href="/assets/css/styles.97f15924.css">
+<script src="/assets/js/runtime~main.89516cc3.js" defer="defer"></script>
+<script src="/assets/js/main.00070028.js" defer="defer"></script>
+</head>
+<body>
+<svg style="display: none;"><defs>
+<symbol id="theme-svg-external-link" viewBox="0 0 24 24"><path fill="currentColor" d="M21 13v10h-21v-19h12v2h-10v15h17v-8h2zm3-12h-10.988l4.035 4-6.977 7.07 2.828 2.828 6.977-7.07 4.125 4.172v-11z"/></symbol>
+</defs></svg>
+<script>!function(){var t=function(){try{return new URLSearchParams(window.location.search).get("docusaurus-theme")}catch(t){}}()||function(){try{return window.localStorage.getItem("theme")}catch(t){}}();document.documentElement.setAttribute("data-theme",t||"light"),document.documentElement.setAttribute("data-theme-choice",t||"light")}(),function(){try{const c=new URLSearchParams(window.location.search).entries();for(var[t,e]of c)if(t.startsWith("docusaurus-data-")){var a=t.replace("docusaurus-data-","data-");document.documentElement.setAttribute(a,e)}}catch(t){}}()</script><div id="__docusaurus"><link rel="preload" as="image" href="/logos/impure-logos-almond-0.svg"><div role="region" aria-label="Skip to main content"><a class="skipToContent_fXgn" href="#__docusaurus_skipToContent_fallback">Skip to main content</a></div><nav aria-label="Main" class="theme-layout-navbar navbar navbar--fixed-top navbar--dark"><div class="navbar__inner"><div class="theme-layout-navbar-left navbar__items"><button aria-label="Toggle navigation bar" aria-expanded="false" class="navbar__toggle clean-btn" type="button"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path stroke="currentColor" stroke-linecap="round" stroke-miterlimit="10" stroke-width="2" d="M4 7h22M4 15h22M4 23h22"></path></svg></button><a class="navbar__brand" href="/"><div class="navbar__logo"><img src="/logos/impure-logos-almond-0.svg" alt="Almond logo" class="themedComponent_mlkZ themedComponent--light_NVdE"><img src="/logos/impure-logos-almond-0.svg" alt="Almond logo" class="themedComponent_mlkZ themedComponent--dark_xIcU"></div><b class="navbar__title text--truncate">Almond</b></a></div><div class="theme-layout-navbar-right navbar__items navbar__items--right"><a aria-current="page" class="navbar__item navbar__link navbar__link--active" href="/docs/intro/">Docs</a><a class="navbar__item navbar__link" href="/blog/">Blog</a><div class="navbar__item dropdown dropdown--hoverable dropdown--right"><a aria-current="page" class="navbar__link active" aria-haspopup="true" aria-expanded="false" role="button" href="/docs/install-options/">0.16.0</a><ul class="dropdown__menu"><li><a class="dropdown__link" href="/docs/next/install-options/">Next</a></li><li><a aria-current="page" class="dropdown__link dropdown__link--active" href="/docs/install-options/">0.16.0</a></li><li><a class="dropdown__link" href="/docs/0.15.0/install-options/">0.15.0</a></li><li><a class="dropdown__link" href="/docs/0.14.1/install-options/">0.14.1</a></li><li><a class="dropdown__link" href="/docs/0.14.0-RC15/install-options/">0.14.0-RC15</a></li><li><a class="dropdown__link" href="/docs/0.14.0-RC14/install-options/">0.14.0-RC14</a></li><li><a class="dropdown__link" href="/docs/0.14.0-RC12/install-options/">0.14.0-RC12</a></li><li><a class="dropdown__link" href="/docs/0.14.0-RC11/install-options/">0.14.0-RC11</a></li><li><a class="dropdown__link" href="/docs/0.14.0-RC8/install-options/">0.14.0-RC8</a></li><li><a class="dropdown__link" href="/docs/0.14.0-RC7/install-options/">0.14.0-RC7</a></li><li><a class="dropdown__link" href="/docs/0.14.0-RC6/install-options/">0.14.0-RC6</a></li><li><a class="dropdown__link" href="/docs/0.14.0-RC5/install-options/">0.14.0-RC5</a></li><li><a class="dropdown__link" href="/docs/0.14.0-RC3/install-options/">0.14.0-RC3</a></li><li><a class="dropdown__link" href="/docs/0.14.0-RC2/install-options/">0.14.0-RC2</a></li><li><a class="dropdown__link" href="/docs/0.14.0-RC1/install-options/">0.14.0-RC1</a></li><li><a class="dropdown__link" href="/docs/0.13.14/install-options/">0.13.14</a></li><li><a class="dropdown__link" href="/docs/0.13.13/install-options/">0.13.13</a></li><li><a class="dropdown__link" href="/docs/0.13.11/install-options/">0.13.11</a></li><li><a class="dropdown__link" href="/docs/0.13.8/install-options/">0.13.8</a></li><li><a class="dropdown__link" href="/docs/0.13.7/install-options/">0.13.7</a></li><li><a class="dropdown__link" href="/docs/0.13.6/install-options/">0.13.6</a></li><li><a class="dropdown__link" href="/docs/0.13.4/install-options/">0.13.4</a></li><li><a class="dropdown__link" href="/docs/0.13.3/install-options/">0.13.3</a></li><li><a class="dropdown__link" href="/docs/0.13.2/install-options/">0.13.2</a></li><li><a class="dropdown__link" href="/docs/0.13.1/install-options/">0.13.1</a></li><li><a class="dropdown__link" href="/docs/0.13.0/install-options/">0.13.0</a></li><li><a class="dropdown__link" href="/docs/0.10.9/install-options/">0.10.9</a></li><li><a class="dropdown__link" href="/docs/0.10.8/install-options/">0.10.8</a></li><li><a class="dropdown__link" href="/docs/0.10.7/install-options/">0.10.7</a></li><li><a class="dropdown__link" href="/docs/0.10.6/install-options/">0.10.6</a></li><li><a class="dropdown__link" href="/docs/0.10.3/install-options/">0.10.3</a></li><li><a class="dropdown__link" href="/docs/0.10.0/install-options/">0.10.0</a></li><li><a class="dropdown__link" href="/docs/0.9.1/install-options/">0.9.1</a></li><li><a class="dropdown__link" href="/docs/0.9.0/install-options/">0.9.0</a></li><li><a class="dropdown__link" href="/docs/0.8.2/install-options/">0.8.2</a></li><li><a class="dropdown__link" href="/docs/0.8.1/install-options/">0.8.1</a></li><li><a class="dropdown__link" href="/docs/0.6.0/install-options/">0.6.0</a></li><li><a class="dropdown__link" href="/docs/0.5.0/install-options/">0.5.0</a></li><li><a class="dropdown__link" href="/docs/0.4.0/install-options/">0.4.0</a></li><li><a class="dropdown__link" href="/docs/0.3.1/install-options/">0.3.1</a></li><li><a class="dropdown__link" href="/docs/0.3.0/install-options/">0.3.0</a></li><li><a class="dropdown__link" href="/docs/0.2.2/install-options/">0.2.2</a></li><li><a class="dropdown__link" href="/versions/">All versions</a></li></ul></div><a href="https://github.com/almond-sh/almond" target="_blank" rel="noopener noreferrer" class="navbar__item navbar__link">GitHub<svg width="13.5" height="13.5" aria-label="(opens in new tab)" class="iconExternalLink_nPIU"><use href="#theme-svg-external-link"></use></svg></a><div class="toggle_vylO colorModeToggle_DEke"><button class="clean-btn toggleButton_gllP toggleButtonDisabled_aARS darkNavbarColorModeToggle_X3D1" type="button" disabled="" title="system mode" aria-label="Switch between dark and light mode (currently system mode)"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" class="toggleIcon_g3eP lightToggleIcon_pyhR"><path fill="currentColor" d="M12,9c1.65,0,3,1.35,3,3s-1.35,3-3,3s-3-1.35-3-3S10.35,9,12,9 M12,7c-2.76,0-5,2.24-5,5s2.24,5,5,5s5-2.24,5-5 S14.76,7,12,7L12,7z M2,13l2,0c0.55,0,1-0.45,1-1s-0.45-1-1-1l-2,0c-0.55,0-1,0.45-1,1S1.45,13,2,13z M20,13l2,0c0.55,0,1-0.45,1-1 s-0.45-1-1-1l-2,0c-0.55,0-1,0.45-1,1S19.45,13,20,13z M11,2v2c0,0.55,0.45,1,1,1s1-0.45,1-1V2c0-0.55-0.45-1-1-1S11,1.45,11,2z M11,20v2c0,0.55,0.45,1,1,1s1-0.45,1-1v-2c0-0.55-0.45-1-1-1C11.45,19,11,19.45,11,20z M5.99,4.58c-0.39-0.39-1.03-0.39-1.41,0 c-0.39,0.39-0.39,1.03,0,1.41l1.06,1.06c0.39,0.39,1.03,0.39,1.41,0s0.39-1.03,0-1.41L5.99,4.58z M18.36,16.95 c-0.39-0.39-1.03-0.39-1.41,0c-0.39,0.39-0.39,1.03,0,1.41l1.06,1.06c0.39,0.39,1.03,0.39,1.41,0c0.39-0.39,0.39-1.03,0-1.41 L18.36,16.95z M19.42,5.99c0.39-0.39,0.39-1.03,0-1.41c-0.39-0.39-1.03-0.39-1.41,0l-1.06,1.06c-0.39,0.39-0.39,1.03,0,1.41 s1.03,0.39,1.41,0L19.42,5.99z M7.05,18.36c0.39-0.39,0.39-1.03,0-1.41c-0.39-0.39-1.03-0.39-1.41,0l-1.06,1.06 c-0.39,0.39-0.39,1.03,0,1.41s1.03,0.39,1.41,0L7.05,18.36z"></path></svg><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" class="toggleIcon_g3eP darkToggleIcon_wfgR"><path fill="currentColor" d="M9.37,5.51C9.19,6.15,9.1,6.82,9.1,7.5c0,4.08,3.32,7.4,7.4,7.4c0.68,0,1.35-0.09,1.99-0.27C17.45,17.19,14.93,19,12,19 c-3.86,0-7-3.14-7-7C5,9.07,6.81,6.55,9.37,5.51z M12,3c-4.97,0-9,4.03-9,9s4.03,9,9,9s9-4.03,9-9c0-0.46-0.04-0.92-0.1-1.36 c-0.98,1.37-2.58,2.26-4.4,2.26c-2.98,0-5.4-2.42-5.4-5.4c0-1.81,0.89-3.42,2.26-4.4C12.92,3.04,12.46,3,12,3L12,3z"></path></svg><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" class="toggleIcon_g3eP systemToggleIcon_QzmC"><path fill="currentColor" d="m12 21c4.971 0 9-4.029 9-9s-4.029-9-9-9-9 4.029-9 9 4.029 9 9 9zm4.95-13.95c1.313 1.313 2.05 3.093 2.05 4.95s-0.738 3.637-2.05 4.95c-1.313 1.313-3.093 2.05-4.95 2.05v-14c1.857 0 3.637 0.737 4.95 2.05z"></path></svg></button></div><div class="navbarSearchContainer_Bca1"><div class="navbar__search searchBarContainer_NW3z" dir="ltr"><svg aria-hidden="true" class="searchIcon_T3tP" focusable="false" viewBox="0 0 16 16"><path fill="currentColor" d="M6.02945 10.20327a4.17382 4.17382 0 1 1 4.17382-4.17382 4.15609 4.15609 0 0 1-4.17382 4.17382Zm9.69195 4.2199-4.8225-4.82338A5.88021 5.88021 0 0 0 12.058 6.02856 6.00467 6.00467 0 1 0 9.59979 10.8989l4.82338 4.82338a.89729.89729 0 0 0 1.29912 0 .89749.89749 0 0 0-.00087-1.29909Z"></path></svg><input placeholder="Search" aria-label="Search" class="navbar__search-input searchInput_YFbd" value=""><div class="loadingRing_RJI3 searchBarLoadingRing_YnHq"><div></div><div></div><div></div><div></div></div></div></div></div></div><div role="presentation" class="navbar-sidebar__backdrop"></div></nav><div id="__docusaurus_skipToContent_fallback" class="theme-layout-main main-wrapper mainWrapper_z2l0"><div class="docsWrapper_hBAB"><button aria-label="Scroll back to top" class="clean-btn theme-back-to-top-button backToTopButton_sjWU" type="button"></button><div class="docRoot_UBD9"><aside class="theme-doc-sidebar-container docSidebarContainer_YfHR"><div class="sidebarViewport_aRkj"><div class="sidebar_njMd"><nav aria-label="Docs sidebar" class="menu thin-scrollbar menu_SIkG"><ul class="theme-doc-sidebar-menu menu__list"><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-1 menu__list-item"><div class="menu__list-item-collapsible"><a class="categoryLink_byQd menu__link menu__link--sublist menu__link--sublist-caret" role="button" aria-expanded="true" href="/docs/intro/"><span class="categoryLinkLabel_W154">Getting started</span></a></div><ul class="menu__list"><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class="menu__link" tabindex="0" href="/docs/intro/"><span class="linkLabel_WmDU">Overview</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class="menu__link" tabindex="0" href="/docs/try-online/"><span class="linkLabel_WmDU">Try online</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class="menu__link" tabindex="0" href="/docs/try-docker/"><span class="linkLabel_WmDU">Try with Docker</span></a></li></ul></li><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-1 menu__list-item"><div class="menu__list-item-collapsible"><a class="categoryLink_byQd menu__link menu__link--sublist menu__link--sublist-caret menu__link--active" role="button" aria-expanded="true" href="/docs/quick-start-install/"><span class="categoryLinkLabel_W154">Installation</span></a></div><ul class="menu__list"><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class="menu__link" tabindex="0" href="/docs/quick-start-install/"><span class="linkLabel_WmDU">Installation</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class="menu__link" tabindex="0" href="/docs/install-multiple/"><span class="linkLabel_WmDU">Multiple kernels</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class="menu__link" tabindex="0" href="/docs/install-versions/"><span class="linkLabel_WmDU">Supported versions</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class="menu__link" tabindex="0" href="/docs/install-other/"><span class="linkLabel_WmDU">Other installation methods</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class="menu__link" tabindex="0" href="/docs/install-proxies/"><span class="linkLabel_WmDU">Proxies and mirrors</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class="menu__link menu__link--active" aria-current="page" tabindex="0" href="/docs/install-options/"><span class="linkLabel_WmDU">Options</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class="menu__link" tabindex="0" href="/docs/install-advanced/"><span class="linkLabel_WmDU">Advanced</span></a></li></ul></li><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-1 menu__list-item"><div class="menu__list-item-collapsible"><a class="categoryLink_byQd menu__link menu__link--sublist menu__link--sublist-caret" role="button" aria-expanded="true" href="/docs/usage-notebooks/"><span class="categoryLinkLabel_W154">Usage</span></a></div><ul class="menu__list"><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class="menu__link" tabindex="0" href="/docs/usage-notebooks/"><span class="linkLabel_WmDU">Notebook basics</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class="menu__link" tabindex="0" href="/docs/usage-directives/"><span class="linkLabel_WmDU">Using directives</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class="menu__link" tabindex="0" href="/docs/usage-completion/"><span class="linkLabel_WmDU">Code completion</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class="menu__link" tabindex="0" href="/docs/usage-compiler-options/"><span class="linkLabel_WmDU">Compiler options</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class="menu__link" tabindex="0" href="/docs/usage-debugger/"><span class="linkLabel_WmDU">Debugger</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class="menu__link" tabindex="0" href="/docs/usage-extensions/"><span class="linkLabel_WmDU">JupyterLab extensions</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class="menu__link" tabindex="0" href="/docs/usage-widgets/"><span class="linkLabel_WmDU">Interactive widgets</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class="menu__link" tabindex="0" href="/docs/usage-plotting/"><span class="linkLabel_WmDU">Plotting</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class="menu__link" tabindex="0" href="/docs/usage-python/"><span class="linkLabel_WmDU">Python &amp; ScalaPy</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class="menu__link" tabindex="0" href="/docs/usage-spark/"><span class="linkLabel_WmDU">Apache Spark</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class="menu__link" tabindex="0" href="/docs/usage-toree/"><span class="linkLabel_WmDU">Toree compatibility</span></a></li></ul></li><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-1 menu__list-item"><div class="menu__list-item-collapsible"><a class="categoryLink_byQd menu__link menu__link--sublist menu__link--sublist-caret" role="button" aria-expanded="true" href="/docs/api/"><span class="categoryLinkLabel_W154">User API</span></a></div><ul class="menu__list"><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class="menu__link" tabindex="0" href="/docs/api/"><span class="linkLabel_WmDU">API overview</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class="menu__link" tabindex="0" href="/docs/api-jupyter/"><span class="linkLabel_WmDU">Almond Jupyter API</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class="menu__link" tabindex="0" href="/docs/api-ammonite/"><span class="linkLabel_WmDU">Ammonite API</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class="menu__link" tabindex="0" href="/docs/api-access-instances/"><span class="linkLabel_WmDU">Accessing API instances</span></a></li></ul></li><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-1 menu__list-item"><div class="menu__list-item-collapsible"><a class="categoryLink_byQd menu__link menu__link--sublist menu__link--sublist-caret" role="button" aria-expanded="true" href="/docs/dev-from-sources/"><span class="categoryLinkLabel_W154">Development</span></a></div><ul class="menu__list"><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class="menu__link" tabindex="0" href="/docs/dev-from-sources/"><span class="linkLabel_WmDU">Installing from sources</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class="menu__link" tabindex="0" href="/docs/dev-libraries/"><span class="linkLabel_WmDU">Writing libraries for Almond</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class="menu__link" tabindex="0" href="/docs/dev-custom-kernel/"><span class="linkLabel_WmDU">Writing custom kernels</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class="menu__link" tabindex="0" href="/docs/dev-website/"><span class="linkLabel_WmDU">Generate the website</span></a></li></ul></li></ul></nav></div></div></aside><main class="docMainContainer_TBSr"><div class="container padding-top--md padding-bottom--lg"><div class="row"><div class="col docItemCol_VOVn"><div class="docItemContainer_Djhp"><article><nav class="theme-doc-breadcrumbs breadcrumbsContainer_Z_bl" aria-label="Breadcrumbs"><ul class="breadcrumbs"><li class="breadcrumbs__item"><a aria-label="Home page" class="breadcrumbs__link" href="/"><svg viewBox="0 0 24 24" class="breadcrumbHomeIcon_YNFT"><path d="M10 19v-5h4v5c0 .55.45 1 1 1h3c.55 0 1-.45 1-1v-7h1.7c.46 0 .68-.57.33-.87L12.67 3.6c-.38-.34-.96-.34-1.34 0l-8.36 7.53c-.34.3-.13.87.33.87H5v7c0 .55.45 1 1 1h3c.55 0 1-.45 1-1z" fill="currentColor"></path></svg></a></li><li class="breadcrumbs__item"><span class="breadcrumbs__link">Installation</span></li><li class="breadcrumbs__item breadcrumbs__item--active"><span class="breadcrumbs__link">Options</span></li></ul></nav><span class="theme-doc-version-badge badge badge--secondary">Version: 0.16.0</span><div class="tocCollapsible_ETCw theme-doc-toc-mobile tocMobile_ITEo"><button type="button" class="clean-btn tocCollapsibleButton_TO0P">On this page</button></div><div class="theme-doc-markdown markdown"><header><h1>Options</h1></header><p>These are the options of the kernel launcher installed by the default
+<a class="" href="/docs/quick-start-install/">installation command</a>. Many of them are also accepted by the
+<a class="" href="/docs/install-advanced/#creating-an-almond-launcher-and-installing-it---newer-launcher">newer launcher</a>,
+either directly, or after an extra <code>--</code> (see <a href="#newer-launcher-options" class="">below</a>).</p>
+<p>Pass these options along <code>--install</code>, so that they get written in the kernel spec, and
+are passed to the kernel each time Jupyter starts it.</p>
+<p>Passing flags, like <code>--flag</code>, sets them to true. Use <code>--flag=false</code> (note the <code>=</code> sign)
+to set them to false.</p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="help">Help<a href="#help" class="hash-link" aria-label="Direct link to Help" title="Direct link to Help" translate="no">​</a></h2>
+<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="--usage"><code>--usage</code><a href="#--usage" class="hash-link" aria-label="Direct link to --usage" title="Direct link to --usage" translate="no">​</a></h4>
+<p>Print usage and exit.</p>
+<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="--help"><code>--help</code><a href="#--help" class="hash-link" aria-label="Direct link to --help" title="Direct link to --help" translate="no">​</a></h4>
+<p>Print help message and exit.</p>
+<p>Aliases: <code>-h</code>, <code>-help</code>.</p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="installation">Installation<a href="#installation" class="hash-link" aria-label="Direct link to Installation" title="Direct link to Installation" translate="no">​</a></h2>
+<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="--install"><code>--install</code><a href="#--install" class="hash-link" aria-label="Direct link to --install" title="Direct link to --install" translate="no">​</a></h4>
+<p>Has to be passed to install the kernel.</p>
+<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="--force"><code>--force</code><a href="#--force" class="hash-link" aria-label="Direct link to --force" title="Direct link to --force" translate="no">​</a></h4>
+<p>Erase a previously installed kernel with the same ID.</p>
+<p>Alias: <code>-f</code>.</p>
+<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="--id"><code>--id</code><a href="#--id" class="hash-link" aria-label="Direct link to --id" title="Direct link to --id" translate="no">​</a></h4>
+<p>Set the kernel id, like <code>--id custom-id</code>. This id is used to construct the
+<a href="https://jupyter-client.readthedocs.io/en/stable/kernels.html#kernel-specs" target="_blank" rel="noopener noreferrer" class="">path where this kernel&#x27;s spec is going to be installed</a>. Use like</p>
+<div class="language-bash codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-bash codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#393A34"><span class="token parameter variable" style="color:#36acaa">--id</span><span class="token plain"> scala212</span><br></div></code></pre></div></div>
+<p>Default: <code>scala</code></p>
+<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="--display-name"><code>--display-name</code><a href="#--display-name" class="hash-link" aria-label="Direct link to --display-name" title="Direct link to --display-name" translate="no">​</a></h4>
+<p>Set the displayed name for this kernel. This is the name that appears in the Jupyter
+menus, etc. Use like</p>
+<div class="language-bash codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-bash codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#393A34"><span class="token plain">--display-name </span><span class="token string" style="color:#e3116c">&quot;Scala (2.12)&quot;</span><br></div></code></pre></div></div>
+<p>Default: <code>Scala</code></p>
+<p>Aliases: <code>--name</code>, <code>-N</code>.</p>
+<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="--global"><code>--global</code><a href="#--global" class="hash-link" aria-label="Direct link to --global" title="Direct link to --global" translate="no">​</a></h4>
+<p>Whether to install this kernel system-wide or not.</p>
+<p>System-wide kernels get installed under <code>/usr/local/share/jupyter/kernels</code> (Linux and OS X). User-wide ones
+(default) under <code>~/.local/share/jupyter/kernels</code> (Linux) or <code>~/Library/Jupyter/kernels</code> (Mac).</p>
+<p>On Windows, like Jupyter itself since jupyter_core 5.8, system-wide kernels get installed under
+the <code>share\jupyter\kernels</code> directory of the Python environment of Jupyter, like
+<code>C:\Python313\share\jupyter\kernels</code>. Almond infers that environment from <code>CONDA_PREFIX</code> or from
+the location of the <code>jupyter</code> command (see <code>--jupyter-command</code>). <code>%PROGRAMDATA%\jupyter\kernels</code>
+is only used if the <code>JUPYTER_USE_PROGRAMDATA</code> environment variable is set, as non-admin users
+can create directories under <code>%PROGRAMDATA%</code>.</p>
+<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="--jupyter-path"><code>--jupyter-path</code><a href="#--jupyter-path" class="hash-link" aria-label="Direct link to --jupyter-path" title="Direct link to --jupyter-path" translate="no">​</a></h4>
+<p>Path to your Jupyter kernels directory, like <code>/opt/conda/share/jupyter/kernels</code>.</p>
+<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="--jupyter-command"><code>--jupyter-command</code><a href="#--jupyter-command" class="hash-link" aria-label="Direct link to --jupyter-command" title="Direct link to --jupyter-command" translate="no">​</a></h4>
+<p>The <code>jupyter</code> command that Almond runs to find the directories Jupyter looks for kernels in,
+either a name to look for in the <code>PATH</code> or a path (default: <code>jupyter</code>). Pass an empty value not
+to run it. See <a class="" href="/docs/install-advanced/#where-the-kernel-gets-installed">Where the kernel gets installed</a>.</p>
+<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="--require-jupyter"><code>--require-jupyter</code><a href="#--require-jupyter" class="hash-link" aria-label="Direct link to --require-jupyter" title="Direct link to --require-jupyter" translate="no">​</a></h4>
+<p>Make the installation fail if the <code>jupyter</code> command can&#x27;t be run, rather than falling back to
+the default Jupyter directories.</p>
+<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="--logo"><code>--logo</code><a href="#--logo" class="hash-link" aria-label="Direct link to --logo" title="Direct link to --logo" translate="no">​</a></h4>
+<p>Path to a 64 x 64 PNG file. Set to an empty string to remove the default logo, like <code>--logo &quot;&quot;</code>. (Defaults to a scala logo embedded with the kernel.)</p>
+<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="--arg"><code>--arg</code><a href="#--arg" class="hash-link" aria-label="Direct link to --arg" title="Direct link to --arg" translate="no">​</a></h4>
+<p>Customize the command to spawn the kernel, argument per argument.</p>
+<p>By default, it is assumed coursier or a coursier launcher
+is involved during the installation. This allows to get the command that spawns the kernel for install. (Actual executable is located
+via the <code>coursier.mainJar</code> Java property, and its arguments via <code>coursier.main.arg-0</code>,  <code>coursier.main.arg-1</code>, ... Java properties.) This command is then used to later start actual kernels. It runs the
+JVM the installation runs on, via the absolute path of its <code>java</code> command, and the kernel spec
+sets <code>JAVA_HOME</code> to that JVM too (unless <code>JAVA_HOME</code> is passed via <a href="#--env" class=""><code>--env</code></a>).</p>
+<p>To override that behavior, pass <code>--arg</code>s or <code>--command</code> options. <code>--arg</code> allows to pass each argument individually, like</p>
+<div class="language-bash codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-bash codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#393A34"><span class="token parameter variable" style="color:#36acaa">--arg</span><span class="token plain"> </span><span class="token string" style="color:#e3116c">&quot;/path to/executable&quot;</span><span class="token plain"> </span><span class="token parameter variable" style="color:#36acaa">--arg</span><span class="token plain"> first-arg </span><span class="token parameter variable" style="color:#36acaa">--arg</span><span class="token plain"> second-arg</span><br></div></code></pre></div></div>
+<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="--command"><code>--command</code><a href="#--command" class="hash-link" aria-label="Direct link to --command" title="Direct link to --command" translate="no">​</a></h4>
+<p>Customize the command to spawn the kernel, like <code>--arg</code> does, but passing the command as a whole, like</p>
+<div class="language-bash codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-bash codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#393A34"><span class="token parameter variable" style="color:#36acaa">--command</span><span class="token plain"> </span><span class="token string" style="color:#e3116c">&quot;/path/to/executable first-arg second-arg&quot;</span><br></div></code></pre></div></div>
+<p>which is latter split at space chars. Takes precedence over <code>--arg</code>.</p>
+<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="--copy-launcher"><code>--copy-launcher</code><a href="#--copy-launcher" class="hash-link" aria-label="Direct link to --copy-launcher" title="Direct link to --copy-launcher" translate="no">​</a></h4>
+<p>Whether to copy the kernel launcher in the kernel installation directory.</p>
+<p>Default: true if <code>--arg</code> and <code>--command</code> aren&#x27;t specified, false else.</p>
+<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="--env"><code>--env</code><a href="#--env" class="hash-link" aria-label="Direct link to --env" title="Direct link to --env" translate="no">​</a></h4>
+<p>Set an environment variable in the kernel spec, that Jupyter sets when starting the kernel.
+Can be repeated. Use like</p>
+<div class="language-bash codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-bash codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#393A34"><span class="token parameter variable" style="color:#36acaa">--env</span><span class="token plain"> </span><span class="token assign-left variable" style="color:#36acaa">SPARK_HOME</span><span class="token operator" style="color:#393A34">=</span><span class="token plain">/opt/spark </span><span class="token parameter variable" style="color:#36acaa">--env</span><span class="token plain"> </span><span class="token assign-left variable" style="color:#36acaa">COURSIER_REPOSITORIES</span><span class="token operator" style="color:#393A34">=</span><span class="token string" style="color:#e3116c">&quot;ivy2Local|https://artifacts.company.com/maven&quot;</span><br></div></code></pre></div></div>
+<p>Pass just a name, without <code>=value</code>, to use the value that variable has in the environment of the
+installation command. This writes its current value in the kernel spec, the kernel doesn&#x27;t read it later on.
+Installation fails if that variable isn&#x27;t set.</p>
+<div class="language-bash codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-bash codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#393A34"><span class="token builtin class-name">export</span><span class="token plain"> </span><span class="token assign-left variable" style="color:#36acaa">COURSIER_REPOSITORIES</span><span class="token operator" style="color:#393A34">=</span><span class="token string" style="color:#e3116c">&quot;ivy2Local|https://artifacts.company.com/maven&quot;</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain"></span><span class="token parameter variable" style="color:#36acaa">--env</span><span class="token plain"> COURSIER_REPOSITORIES</span><br></div></code></pre></div></div>
+<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="--extra-startup-class-path"><code>--extra-startup-class-path</code><a href="#--extra-startup-class-path" class="hash-link" aria-label="Direct link to --extra-startup-class-path" title="Direct link to --extra-startup-class-path" translate="no">​</a></h4>
+<p>JARs to add to the class path of <code>java</code> itself, alongside the kernel JARs, when installing
+the kernel (see <a class="" href="/docs/install-advanced/#custom-url-protocol-support">Custom URL protocol support</a>).
+Accepts the same format as <code>java -cp</code>. Only taken into account along with <code>--install</code>.</p>
+<p>Alias: <code>--extra-startup-classpath</code>.</p>
+<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="--java-opt"><code>--java-opt</code><a href="#--java-opt" class="hash-link" aria-label="Direct link to --java-opt" title="Direct link to --java-opt" translate="no">​</a></h4>
+<p>A Java option to pass to the JVM of the kernel, like <code>--java-opt -Xss16m</code> or <code>--java-opt -Xmx4g</code>
+(see <a class="" href="/docs/install-advanced/#memory">Memory</a>). Can be repeated. With <code>--install</code>, these get written
+in the kernel spec, right after the <code>java</code> command (unless <code>--command</code> or <code>--arg</code> are passed).
+The newer launcher passes them to the kernel it spawns, and notebooks can pass more of them with
+<code>//&gt; using javaOpt</code> directives there.</p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="scala-related">Scala-related<a href="#scala-related" class="hash-link" aria-label="Direct link to Scala-related" title="Direct link to Scala-related" translate="no">​</a></h2>
+<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="--predef-code"><code>--predef-code</code><a href="#--predef-code" class="hash-link" aria-label="Direct link to --predef-code" title="Direct link to --predef-code" translate="no">​</a></h4>
+<p>Run some code right before the session starts. Makes the kernel start fail if the predef
+doesn&#x27;t compile or throws an exception. Use like</p>
+<div class="language-bash codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-bash codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#393A34"><span class="token plain">--predef-code </span><span class="token string" style="color:#e3116c">&quot;</span><br></div><div class="token-line" style="color:#393A34"><span class="token string" style="color:#e3116c">  import scala.jdk.CollectionConverters._</span><br></div><div class="token-line" style="color:#393A34"><span class="token string" style="color:#e3116c">&quot;</span><br></div></code></pre></div></div>
+<p>Pass it after an extra <code>--</code> to the <a href="#newer-launcher-options" class="">newer launcher</a>.</p>
+<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="--predef"><code>--predef</code><a href="#--predef" class="hash-link" aria-label="Direct link to --predef" title="Direct link to --predef" translate="no">​</a></h4>
+<p>Run the code of a file right before the session starts, like <code>--predef-code</code> does. Can be
+repeated. Use like</p>
+<div class="language-bash codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-bash codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#393A34"><span class="token parameter variable" style="color:#36acaa">--predef</span><span class="token plain"> /path/to/predef.sc</span><br></div></code></pre></div></div>
+<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="--disable-cache"><code>--disable-cache</code><a href="#--disable-cache" class="hash-link" aria-label="Direct link to --disable-cache" title="Direct link to --disable-cache" translate="no">​</a></h4>
+<p>Disable the compilation cache of Ammonite.</p>
+<p>Pass it after an extra <code>--</code> to the <a href="#newer-launcher-options" class="">newer launcher</a>.</p>
+<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="--auto-update-lazy-vals"><code>--auto-update-lazy-vals</code><a href="#--auto-update-lazy-vals" class="hash-link" aria-label="Direct link to --auto-update-lazy-vals" title="Direct link to --auto-update-lazy-vals" translate="no">​</a></h4>
+<p>Whether the output of top-level <code>lazy val</code>s should be updated when they&#x27;re computed (default: true).
+Scala 2 only: ignored with Scala 3, where <code>lazy val</code>s are never auto-updated.
+See <a class="" href="/docs/api-jupyter/#auto-updated-variables">Auto-updated variables</a>.</p>
+<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="--auto-update-vars"><code>--auto-update-vars</code><a href="#--auto-update-vars" class="hash-link" aria-label="Direct link to --auto-update-vars" title="Direct link to --auto-update-vars" translate="no">​</a></h4>
+<p>Whether the output of top-level <code>var</code>s should be updated when they change later on (default: true).
+Scala 2 only: ignored with Scala 3, where <code>var</code>s are never auto-updated.
+See <a class="" href="/docs/api-jupyter/#auto-updated-variables">Auto-updated variables</a>. Disable with</p>
+<div class="language-bash codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-bash codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#393A34"><span class="token plain">--auto-update-vars</span><span class="token operator" style="color:#393A34">=</span><span class="token plain">false</span><br></div></code></pre></div></div>
+<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="--silent-imports"><code>--silent-imports</code><a href="#--silent-imports" class="hash-link" aria-label="Direct link to --silent-imports" title="Direct link to --silent-imports" translate="no">​</a></h4>
+<p>Suppress the automatic output for <code>import</code> statements. Disabled by default.
+Enable it when installing the kernel:</p>
+<div class="language-bash codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-bash codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#393A34"><span class="token plain">cs launch --use-bootstrap almond:0.16.0 </span><span class="token parameter variable" style="color:#36acaa">--scala</span><span class="token plain"> </span><span class="token number" style="color:#36acaa">2.13</span><span class="token plain">.18 -- </span><span class="token parameter variable" style="color:#36acaa">--install</span><span class="token plain"> --silent-imports</span><br></div></code></pre></div></div>
+<p>Add <code>--force</code> when replacing an existing kernel installation.</p>
+<p>To limit automatic output for values as well, use <code>--output-style</code>.</p>
+<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="--output-style"><code>--output-style</code><a href="#--output-style" class="hash-link" aria-label="Direct link to --output-style" title="Direct link to --output-style" translate="no">​</a></h4>
+<p>Change how the results of cells are displayed, for example to reduce the output
+chatter described in <a href="https://github.com/almond-sh/almond/issues/256" target="_blank" rel="noopener noreferrer" class="">issue #256</a>.
+Accepts:</p>
+<ul>
+<li class=""><code>default</code>: display each value defined or computed in a cell, along with its name
+and type (<code>a: Int = 1</code>)</li>
+<li class=""><code>last</code>: only display the last value defined or computed in a cell, along with its
+name and type. Expressions (not assigned to a <code>val</code>) with a rich display, such as
+<code>Markdown(&quot;…&quot;)</code> or <code>Html(&quot;…&quot;)</code>, are still shown</li>
+<li class=""><code>python</code>: display results like the Python kernel does, that is only display the
+value of the last expression of a cell, without its name and type</li>
+</ul>
+<p>Enable it when installing the kernel:</p>
+<div class="language-bash codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-bash codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#393A34"><span class="token plain">cs launch --use-bootstrap almond:0.16.0 </span><span class="token parameter variable" style="color:#36acaa">--scala</span><span class="token plain"> </span><span class="token number" style="color:#36acaa">2.13</span><span class="token plain">.18 -- </span><span class="token parameter variable" style="color:#36acaa">--install</span><span class="token plain"> --output-style python</span><br></div></code></pre></div></div>
+<p>The <a class="" href="/docs/install-advanced/#creating-an-almond-launcher-and-installing-it---newer-launcher">newer launcher</a>
+also accepts this option directly:</p>
+<div class="language-bash codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-bash codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#393A34"><span class="token plain">cs launch --use-bootstrap sh.almond::launcher:0.16.0 -- </span><span class="token parameter variable" style="color:#36acaa">--install</span><span class="token plain"> --output-style python</span><br></div></code></pre></div></div>
+<p>Add <code>--force</code> when replacing an existing kernel installation, then start a new
+kernel session.</p>
+<p>The output style can also be changed at any point in a session, for the cells that
+follow, with a using directive:</p>
+<div class="language-scala codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-scala codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#393A34"><span class="token comment" style="color:#999988;font-style:italic">//&gt; using outputStyle python</span><br></div></code></pre></div></div>
+<p>With any output style, all statements still execute, and the variables they define
+remain available in subsequent cells. Explicit output, such as <code>println</code> and
+<code>display()</code> calls, is still shown.</p>
+<p><code>--last-value-only</code>, kept for compatibility, is the same as <code>--output-style last</code>.</p>
+<h5 class="anchor anchorTargetStickyNavbar_Vzrq" id="last"><code>last</code><a href="#last" class="hash-link" aria-label="Direct link to last" title="Direct link to last" translate="no">​</a></h5>
+<p>For example, this cell displays only <code>second: Int = 2</code>:</p>
+<div class="language-scala codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-scala codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#393A34"><span class="token keyword" style="color:#00009f">val</span><span class="token plain"> first </span><span class="token operator" style="color:#393A34">=</span><span class="token plain"> </span><span class="token number" style="color:#36acaa">1</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain"></span><span class="token keyword" style="color:#00009f">val</span><span class="token plain"> second </span><span class="token operator" style="color:#393A34">=</span><span class="token plain"> first </span><span class="token operator" style="color:#393A34">+</span><span class="token plain"> </span><span class="token number" style="color:#36acaa">1</span><br></div></code></pre></div></div>
+<p>Import statements and class, method, and type definitions are not echoed. Trailing
+imports or definitions do not replace the last value. If the last value has type
+<code>Unit</code>, no automatic result is displayed. Rich values such as <code>almond.display.Html</code>
+are displayed automatically only when they are the last value in the cell.</p>
+<h5 class="anchor anchorTargetStickyNavbar_Vzrq" id="python"><code>python</code><a href="#python" class="hash-link" aria-label="Direct link to python" title="Direct link to python" translate="no">​</a></h5>
+<p>For example, this cell displays nothing:</p>
+<div class="language-scala codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-scala codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#393A34"><span class="token keyword" style="color:#00009f">val</span><span class="token plain"> records </span><span class="token operator" style="color:#393A34">=</span><span class="token plain"> </span><span class="token punctuation" style="color:#393A34">(</span><span class="token number" style="color:#36acaa">0</span><span class="token plain"> until </span><span class="token number" style="color:#36acaa">10</span><span class="token punctuation" style="color:#393A34">)</span><span class="token punctuation" style="color:#393A34">.</span><span class="token plain">map</span><span class="token punctuation" style="color:#393A34">(</span><span class="token plain">i </span><span class="token keyword" style="color:#00009f">=&gt;</span><span class="token plain"> </span><span class="token punctuation" style="color:#393A34">(</span><span class="token plain">i</span><span class="token punctuation" style="color:#393A34">,</span><span class="token plain"> i </span><span class="token operator" style="color:#393A34">*</span><span class="token plain"> i</span><span class="token punctuation" style="color:#393A34">)</span><span class="token punctuation" style="color:#393A34">)</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain"></span><span class="token keyword" style="color:#00009f">val</span><span class="token plain"> evenRecords </span><span class="token operator" style="color:#393A34">=</span><span class="token plain"> records</span><span class="token punctuation" style="color:#393A34">.</span><span class="token plain">filter</span><span class="token punctuation" style="color:#393A34">(</span><span class="token plain">_</span><span class="token punctuation" style="color:#393A34">.</span><span class="token plain">_1 </span><span class="token operator" style="color:#393A34">%</span><span class="token plain"> </span><span class="token number" style="color:#36acaa">2</span><span class="token plain"> </span><span class="token operator" style="color:#393A34">==</span><span class="token plain"> </span><span class="token number" style="color:#36acaa">0</span><span class="token punctuation" style="color:#393A34">)</span><br></div></code></pre></div></div>
+<p>and this one only displays <code>Vector((0, 0), (2, 4))</code>:</p>
+<div class="language-scala codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-scala codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#393A34"><span class="token plain">evenRecords</span><span class="token punctuation" style="color:#393A34">.</span><span class="token plain">take</span><span class="token punctuation" style="color:#393A34">(</span><span class="token number" style="color:#36acaa">2</span><span class="token punctuation" style="color:#393A34">)</span><br></div></code></pre></div></div>
+<p>Nothing is displayed for <code>val</code> definitions, imports, or class, method, and type
+definitions, nor for expressions that are not the last statement of a cell. Like
+in the Python kernel, the value of the last expression isn&#x27;t displayed either if
+the cell ends with a semicolon:</p>
+<div class="language-scala codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-scala codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#393A34"><span class="token plain">evenRecords</span><span class="token punctuation" style="color:#393A34">.</span><span class="token plain">take</span><span class="token punctuation" style="color:#393A34">(</span><span class="token number" style="color:#36acaa">2</span><span class="token punctuation" style="color:#393A34">)</span><span class="token punctuation" style="color:#393A34">;</span><br></div></code></pre></div></div>
+<p>If the last expression has type <code>Unit</code>, nothing is displayed. Rich values such as
+<code>almond.display.Html</code> are displayed automatically when they are the last
+expression of the cell.</p>
+<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="--color"><code>--color</code><a href="#--color" class="hash-link" aria-label="Direct link to --color" title="Direct link to --color" translate="no">​</a></h4>
+<p>Whether to color the results of cells, like <code>n: Int = 2</code> (default: true). Disable with</p>
+<div class="language-bash codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-bash codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#393A34"><span class="token parameter variable" style="color:#36acaa">--color</span><span class="token operator" style="color:#393A34">=</span><span class="token plain">false</span><br></div></code></pre></div></div>
+<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="--compile-only"><code>--compile-only</code><a href="#--compile-only" class="hash-link" aria-label="Direct link to --compile-only" title="Direct link to --compile-only" translate="no">​</a></h4>
+<p>Only compile the code of cells, without running it.</p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="dependency-related">Dependency-related<a href="#dependency-related" class="hash-link" aria-label="Direct link to Dependency-related" title="Direct link to Dependency-related" translate="no">​</a></h2>
+<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="--extra-repository"><code>--extra-repository</code><a href="#--extra-repository" class="hash-link" aria-label="Direct link to --extra-repository" title="Direct link to --extra-repository" translate="no">​</a></h4>
+<p>Add some Maven repositories right when a kernel starts. (<code>~/.ivy2/local</code> and Maven Central are
+added by default.) Use like</p>
+<div class="language-bash codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-bash codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#393A34"><span class="token plain">--extra-repository https://central.sonatype.com/repository/maven-snapshots</span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">--extra-repository https://artifacts.company.com/maven</span><br></div></code></pre></div></div>
+<p>Pass it after an extra <code>--</code> to the <a href="#newer-launcher-options" class="">newer launcher</a>.</p>
+<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="--dependency"><code>--dependency</code><a href="#--dependency" class="hash-link" aria-label="Direct link to --dependency" title="Direct link to --dependency" translate="no">​</a></h4>
+<p>Add dependencies to the class path of user code when a kernel starts, before predef code
+and cells are run. Accepts the same dependency syntax as <code>//&gt; using dep</code> directives,
+and can be repeated. Use like</p>
+<div class="language-bash codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-bash codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#393A34"><span class="token parameter variable" style="color:#36acaa">--dependency</span><span class="token plain"> org.typelevel::cats-core:2.12.0</span><br></div><div class="token-line" style="color:#393A34"><span class="token plain"></span><span class="token parameter variable" style="color:#36acaa">--dep</span><span class="token plain"> com.lihaoyi::os-lib:0.11.4</span><br></div></code></pre></div></div>
+<p>Dependencies are resolved with the repositories passed via <code>--extra-repository</code>.
+The kernel fails to start if they can&#x27;t be resolved.</p>
+<p>Alias: <code>--dep</code>.</p>
+<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="--auto-dependency"><code>--auto-dependency</code><a href="#--auto-dependency" class="hash-link" aria-label="Direct link to --auto-dependency" title="Direct link to --auto-dependency" translate="no">​</a></h4>
+<p>Automatically add a dependency when a given module gets loaded, like</p>
+<div class="language-bash codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-bash codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#393A34"><span class="token plain">--auto-dependency </span><span class="token string" style="color:#e3116c">&quot;org.typelevel::cats-core=&gt;org.typelevel::cats-effect:3.5.4&quot;</span><br></div></code></pre></div></div>
+<p>Can be repeated. By default, <code>sh.almond::almond-spark</code> gets added when Spark is loaded (see
+<a class="" href="/docs/usage-spark/">Spark</a>), and <code>sh.almond::almond-scalapy</code> when ScalaPy is loaded (see
+<a class="" href="/docs/usage-python/">Python &amp; ScalaPy</a>). Disable these
+defaults with <code>--default-auto-dependencies=false</code>.</p>
+<p>Pass it after an extra <code>--</code> to the <a href="#newer-launcher-options" class="">newer launcher</a>.</p>
+<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="--auto-version"><code>--auto-version</code><a href="#--auto-version" class="hash-link" aria-label="Direct link to --auto-version" title="Direct link to --auto-version" translate="no">​</a></h4>
+<p>Set the version picked for a module when users load it with <code>_</code> as version, like
+<code>//&gt; using dep org.typelevel::cats-core:_</code>. Use like</p>
+<div class="language-bash codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-bash codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#393A34"><span class="token plain">--auto-version org.typelevel::cats-core:2.12.0</span><br></div></code></pre></div></div>
+<p>Can be repeated. By default, the Almond modules, like <code>sh.almond::almond-spark</code>, get the
+version that goes along the kernel. Disable these defaults with <code>--default-auto-versions=false</code>.</p>
+<p>Pass it after an extra <code>--</code> to the <a href="#newer-launcher-options" class="">newer launcher</a>.</p>
+<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="--default-auto-dependencies"><code>--default-auto-dependencies</code><a href="#--default-auto-dependencies" class="hash-link" aria-label="Direct link to --default-auto-dependencies" title="Direct link to --default-auto-dependencies" translate="no">​</a></h4>
+<p>Whether to automatically add <code>sh.almond::almond-spark</code> when Spark is loaded, and
+<code>sh.almond::almond-scalapy</code> when ScalaPy is loaded (default: true). See <code>--auto-dependency</code>.</p>
+<p>Pass it after an extra <code>--</code> to the <a href="#newer-launcher-options" class="">newer launcher</a>.</p>
+<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="--default-auto-versions"><code>--default-auto-versions</code><a href="#--default-auto-versions" class="hash-link" aria-label="Direct link to --default-auto-versions" title="Direct link to --default-auto-versions" translate="no">​</a></h4>
+<p>Whether to pick the version of the Almond modules, like <code>sh.almond::almond-spark</code>,
+when users load them with <code>_</code> as version (default: true). See <code>--auto-version</code>.</p>
+<p>Pass it after an extra <code>--</code> to the <a href="#newer-launcher-options" class="">newer launcher</a>.</p>
+<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="--default-almond-spark-version"><code>--default-almond-spark-version</code><a href="#--default-almond-spark-version" class="hash-link" aria-label="Direct link to --default-almond-spark-version" title="Direct link to --default-almond-spark-version" translate="no">​</a></h4>
+<p>Version of <code>sh.almond::almond-spark</code> to add when Spark is loaded (see <code>--default-auto-dependencies</code>). Defaults to the one that goes along the kernel.</p>
+<p>Pass it after an extra <code>--</code> to the <a href="#newer-launcher-options" class="">newer launcher</a>.</p>
+<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="--default-almond-scalapy-version"><code>--default-almond-scalapy-version</code><a href="#--default-almond-scalapy-version" class="hash-link" aria-label="Direct link to --default-almond-scalapy-version" title="Direct link to --default-almond-scalapy-version" translate="no">​</a></h4>
+<p>Version of <code>sh.almond::almond-scalapy</code> to add when ScalaPy is loaded (see <code>--default-auto-dependencies</code>). Defaults to the one that goes along the kernel.</p>
+<p>Pass it after an extra <code>--</code> to the <a href="#newer-launcher-options" class="">newer launcher</a>.</p>
+<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="--force-property"><code>--force-property</code><a href="#--force-property" class="hash-link" aria-label="Direct link to --force-property" title="Direct link to --force-property" translate="no">​</a></h4>
+<p>Force a Maven property during dependency resolution, like <code>--force-property key=value</code>. Can be
+repeated.</p>
+<p>Pass it after an extra <code>--</code> to the <a href="#newer-launcher-options" class="">newer launcher</a>.</p>
+<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="--profile"><code>--profile</code><a href="#--profile" class="hash-link" aria-label="Direct link to --profile" title="Direct link to --profile" translate="no">​</a></h4>
+<p>Enable a Maven profile during dependency resolution, like <code>--profile name</code>, or disable it, like
+<code>--profile &#x27;!name&#x27;</code>. Can be repeated.</p>
+<p>Pass it after an extra <code>--</code> to the <a href="#newer-launcher-options" class="">newer launcher</a>.</p>
+<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="--extra-class-path"><code>--extra-class-path</code><a href="#--extra-class-path" class="hash-link" aria-label="Direct link to --extra-class-path" title="Direct link to --extra-class-path" translate="no">​</a></h4>
+<p>Add JARs or directories of class files to the class path of user code when a kernel starts.
+Accepts the same format as <code>java -cp</code>. Use like</p>
+<div class="language-bash codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-bash codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#393A34"><span class="token plain">--extra-class-path /path/to/lib.jar:/path/to/other-lib.jar</span><br></div></code></pre></div></div>
+<p><a class="" href="/docs/usage-completion/#inspections">Inspections</a> show the documentation of the classes
+of these JARs only if their source JARs are passed too, like</p>
+<div class="language-bash codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-bash codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#393A34"><span class="token plain">--extra-class-path /path/to/lib.jar:/path/to/lib-sources.jar</span><br></div></code></pre></div></div>
+<p>Aliases: <code>--extra-cp</code>, <code>--extra-classpath</code>.</p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="internals">Internals<a href="#internals" class="hash-link" aria-label="Direct link to Internals" title="Direct link to Internals" translate="no">​</a></h2>
+<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="--log"><code>--log</code><a href="#--log" class="hash-link" aria-label="Direct link to --log" title="Direct link to --log" translate="no">​</a></h4>
+<p>Sets the kernel log level. Can be any of</p>
+<ul>
+<li class=""><code>none</code>,</li>
+<li class=""><code>error</code>,</li>
+<li class=""><code>warn</code> (default),</li>
+<li class=""><code>info</code>,</li>
+<li class=""><code>debug</code>.</li>
+</ul>
+<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="--log-to"><code>--log-to</code><a href="#--log-to" class="hash-link" aria-label="Direct link to --log-to" title="Direct link to --log-to" translate="no">​</a></h4>
+<p>Write the kernel logs to a file, rather than to the standard error, like</p>
+<div class="language-bash codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-bash codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#393A34"><span class="token parameter variable" style="color:#36acaa">--log</span><span class="token plain"> debug --log-to /tmp/almond.log</span><br></div></code></pre></div></div>
+<p>Logs are appended to the file if it already exists.</p>
+<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="--specific-loader"><code>--specific-loader</code><a href="#--specific-loader" class="hash-link" aria-label="Direct link to --specific-loader" title="Direct link to --specific-loader" translate="no">​</a></h4>
+<p>Whether to load user code from the class loader of the user-facing modules of Almond, rather
+than from the context class loader (default: true). See
+<a class="" href="/docs/install-advanced/#isolation-of-almond-internal-dependencies">Isolation of Almond internal dependencies</a>.</p>
+<p>Pass it after an extra <code>--</code> to the <a href="#newer-launcher-options" class="">newer launcher</a>.</p>
+<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="--trap-output"><code>--trap-output</code><a href="#--trap-output" class="hash-link" aria-label="Direct link to --trap-output" title="Direct link to --trap-output" translate="no">​</a></h4>
+<p>Don&#x27;t send what user code prints to the standard output and error to the front-end. It
+goes to the standard output and error of the kernel process instead.</p>
+<p>Pass it after an extra <code>--</code> to the <a href="#newer-launcher-options" class="">newer launcher</a>.</p>
+<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="--quiet"><code>--quiet</code><a href="#--quiet" class="hash-link" aria-label="Direct link to --quiet" title="Direct link to --quiet" translate="no">​</a></h4>
+<p>Whether not to copy what user code prints to the standard output and error of the kernel
+process (default: true). What user code prints is sent to the front-end either way.</p>
+<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="--use-thread-interrupt"><code>--use-thread-interrupt</code><a href="#--use-thread-interrupt" class="hash-link" aria-label="Direct link to --use-thread-interrupt" title="Direct link to --use-thread-interrupt" translate="no">​</a></h4>
+<p>Whether to stop running cells with <code>Thread.interrupt</code>, rather than with the deprecated
+<code>Thread.stop</code> (default) when interrupting the kernel. As <code>Thread.stop</code> isn&#x27;t supported
+any more from JDK 20 on, interrupts always use <code>Thread.interrupt</code> on these JDKs. Note that
+<code>Thread.interrupt</code> only stops code that checks for interruptions, like <code>Thread.sleep</code> or
+blocking I/O calls, and not busy loops (see <a class="" href="/docs/api-jupyter/#interrupting-cells">Interrupting cells</a>).</p>
+<p>Pass it after an extra <code>--</code> to the <a href="#newer-launcher-options" class="">newer launcher</a>.</p>
+<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="--output-directory"><code>--output-directory</code><a href="#--output-directory" class="hash-link" aria-label="Direct link to --output-directory" title="Direct link to --output-directory" translate="no">​</a></h4>
+<p>Directory to write the class files compiled from cells to, rather than to a temporary directory. See <code>--tmp-output-directory</code>.</p>
+<p>Alias: <code>--output-dir</code>.</p>
+<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="--tmp-output-directory"><code>--tmp-output-directory</code><a href="#--tmp-output-directory" class="hash-link" aria-label="Direct link to --tmp-output-directory" title="Direct link to --tmp-output-directory" translate="no">​</a></h4>
+<p>Whether to write the class files compiled from cells to a temporary directory, rather than
+keeping them in memory only (default: true). Ignored if <code>--output-directory</code> is passed.</p>
+<p>Alias: <code>--tmp-output-dir</code>.</p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="jupyter-related">Jupyter-related<a href="#jupyter-related" class="hash-link" aria-label="Direct link to Jupyter-related" title="Direct link to Jupyter-related" translate="no">​</a></h2>
+<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="--interrupt-via-message"><code>--interrupt-via-message</code><a href="#--interrupt-via-message" class="hash-link" aria-label="Direct link to --interrupt-via-message" title="Direct link to --interrupt-via-message" translate="no">​</a></h4>
+<p>Whether to ask front-ends to interrupt the kernel by sending it
+<a href="https://jupyter-client.readthedocs.io/en/stable/messaging.html#kernel-interrupt" target="_blank" rel="noopener noreferrer" class="">an interrupt message</a>,
+rather than a SIGINT signal (default).</p>
+<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="--banner"><code>--banner</code><a href="#--banner" class="hash-link" aria-label="Direct link to --banner" title="Direct link to --banner" translate="no">​</a></h4>
+<p>Add extra messages to the banner of this kernel (shown via Help &gt; About the Scala Kernel in JupyterLab).
+Use like</p>
+<div class="language-bash codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-bash codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#393A34"><span class="token parameter variable" style="color:#36acaa">--banner</span><span class="token plain"> </span><span class="token string" style="color:#e3116c">&quot;</span><br></div><div class="token-line" style="color:#393A34"><span class="token string" style="color:#e3116c">Extra info</span><br></div><div class="token-line" style="color:#393A34"><span class="token string" style="color:#e3116c">Some more</span><br></div><div class="token-line" style="color:#393A34"><span class="token string" style="color:#e3116c">&quot;</span><br></div></code></pre></div></div>
+<p>Pass it after an extra <code>--</code> to the <a href="#newer-launcher-options" class="">newer launcher</a>.</p>
+<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="--link"><code>--link</code><a href="#--link" class="hash-link" aria-label="Direct link to --link" title="Direct link to --link" translate="no">​</a></h4>
+<p>Add entries to the Help menu of front-ends. Use like</p>
+<div class="language-bash codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-bash codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#393A34"><span class="token parameter variable" style="color:#36acaa">--link</span><span class="token plain"> </span><span class="token string" style="color:#e3116c">&quot;https://github.com|GitHub&quot;</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain"></span><span class="token parameter variable" style="color:#36acaa">--link</span><span class="token plain"> </span><span class="token string" style="color:#e3116c">&quot;https://google.com|Google&quot;</span><br></div></code></pre></div></div>
+<p>Pass it after an extra <code>--</code> to the <a href="#newer-launcher-options" class="">newer launcher</a>.</p>
+<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="--connection-file"><code>--connection-file</code><a href="#--connection-file" class="hash-link" aria-label="Direct link to --connection-file" title="Direct link to --connection-file" translate="no">​</a></h4>
+<p>Path to the connection file that Jupyter passes to the kernel when starting it. This is
+written in the kernel spec upon installation, and doesn&#x27;t need to be passed by hand.</p>
+<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="--metabrowse"><code>--metabrowse</code><a href="#--metabrowse" class="hash-link" aria-label="Direct link to --metabrowse" title="Direct link to --metabrowse" translate="no">​</a></h4>
+<p>Kept for compatibility, currently has no effect.</p>
+<p>Pass it after an extra <code>--</code> to the <a href="#newer-launcher-options" class="">newer launcher</a>.</p>
+<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="--use-notebook-coursier-logger"><code>--use-notebook-coursier-logger</code><a href="#--use-notebook-coursier-logger" class="hash-link" aria-label="Direct link to --use-notebook-coursier-logger" title="Direct link to --use-notebook-coursier-logger" translate="no">​</a></h4>
+<p>Show the progress of dependency downloads in the notebook, rather than in the kernel logs.</p>
+<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="--variable-inspector"><code>--variable-inspector</code><a href="#--variable-inspector" class="hash-link" aria-label="Direct link to --variable-inspector" title="Direct link to --variable-inspector" translate="no">​</a></h4>
+<p>Whether to enable support for the
+<a href="https://github.com/jupyterlab-contrib/jupyterlab-variableInspector" target="_blank" rel="noopener noreferrer" class="">variable inspector</a>
+JupyterLab extension. By default, it gets enabled when the extension asks for it, and only lists
+the variables of the cells run after that. Pass <code>--variable-inspector=true</code> to keep track of
+variables from the start, or <code>--variable-inspector=false</code> to disable it.</p>
+<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="--debugger"><code>--debugger</code><a href="#--debugger" class="hash-link" aria-label="Direct link to --debugger" title="Direct link to --debugger" translate="no">​</a></h4>
+<p>Whether to enable support for the <a href="https://jupyterlab.readthedocs.io/en/latest/user/debugger.html" target="_blank" rel="noopener noreferrer" class="">JupyterLab debugger</a> (experimental). Enabled by default when the kernel runs on Java 17 to 23, pass <code>--debugger=false</code> to disable it, or <code>--debugger</code> to enable it on other Java versions. When installing the kernel, this makes the kernel spec run the kernel with a JDWP agent, that the kernel attaches a debugger to, and tells front-ends that the kernel supports debugging. On Java 9 and later, the agent only listens on a (loopback) port when the debugger gets enabled, until the kernel connects to it. With the <a href="#newer-launcher-options" class="">newer launcher</a>, the launcher starts the actual kernel with a JDWP agent, on the JVM picked by notebooks.</p>
+<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="--scalafmt"><code>--scalafmt</code><a href="#--scalafmt" class="hash-link" aria-label="Direct link to --scalafmt" title="Direct link to --scalafmt" translate="no">​</a></h4>
+<p>Whether to format cells with <a href="https://scalameta.org/scalafmt" target="_blank" rel="noopener noreferrer" class="">scalafmt</a> when front-ends ask for it,
+like the <a href="https://github.com/almond-sh/almond-scalafmt" target="_blank" rel="noopener noreferrer" class="">almond-scalafmt</a> JupyterLab extension does
+(default: true).</p>
+<p>Pass it after an extra <code>--</code> to the <a href="#newer-launcher-options" class="">newer launcher</a>.</p>
+<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="--username"><code>--username</code><a href="#--username" class="hash-link" aria-label="Direct link to --username" title="Direct link to --username" translate="no">​</a></h4>
+<p>Set the user name in the headers of the messages sent by the kernel. Defaults to
+the name of the user running the kernel. Pass it along <code>--install</code> to write it in the kernel spec, like</p>
+<div class="language-bash codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-bash codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#393A34"><span class="token parameter variable" style="color:#36acaa">--install</span><span class="token plain"> </span><span class="token parameter variable" style="color:#36acaa">--username</span><span class="token plain"> jupyter</span><br></div></code></pre></div></div>
+<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="--bind-to-random-ports"><code>--bind-to-random-ports</code><a href="#--bind-to-random-ports" class="hash-link" aria-label="Direct link to --bind-to-random-ports" title="Direct link to --bind-to-random-ports" translate="no">​</a></h4>
+<p>Whether to bind to random available ports, and write them back in the connection file, if
+Jupyter passes zero ports in it (default: true).</p>
+<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="--max-message-size"><code>--max-message-size</code><a href="#--max-message-size" class="hash-link" aria-label="Direct link to --max-message-size" title="Direct link to --max-message-size" translate="no">​</a></h4>
+<p>Maximum size of the ZeroMQ messages accepted by the kernel, <code>500m</code> by default. Peers sending
+larger messages get disconnected. Accepts sizes in bytes, optionally with a <code>k</code>, <code>m</code>, or <code>g</code> suffix
+(powers of 1024), or <code>none</code> to accept messages of any size. Pass it along <code>--install</code> to write it
+in the kernel spec, like</p>
+<div class="language-bash codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-bash codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#393A34"><span class="token parameter variable" style="color:#36acaa">--install</span><span class="token plain"> --max-message-size 2g</span><br></div></code></pre></div></div>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="toree-compatibility">Toree compatibility<a href="#toree-compatibility" class="hash-link" aria-label="Direct link to Toree compatibility" title="Direct link to Toree compatibility" translate="no">​</a></h2>
+<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="--toree-magics"><code>--toree-magics</code><a href="#--toree-magics" class="hash-link" aria-label="Direct link to --toree-magics" title="Direct link to --toree-magics" translate="no">​</a></h4>
+<p>Enable experimental support for <a href="https://toree.apache.org" target="_blank" rel="noopener noreferrer" class="">Toree</a> magics.</p>
+<p>Line magics such as <code>%AddDeps</code> (supporting <code>--transitive</code> and <code>--repository</code>), <code>%AddJar</code>,
+<code>%LsMagic</code>, and <code>%Truncation</code>, and cell magics such as <code>%%html</code> and <code>%%javascript</code> are supported.
+See <a class="" href="/docs/usage-toree/">Toree compatibility</a> for more details.</p>
+<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="--toree-api"><code>--toree-api</code><a href="#--toree-api" class="hash-link" aria-label="Direct link to --toree-api" title="Direct link to --toree-api" translate="no">​</a></h4>
+<p>Enable basic support for the Toree API. See <a class="" href="/docs/usage-toree/#toree-api">Toree API</a>.</p>
+<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="--toree-compatibility"><code>--toree-compatibility</code><a href="#--toree-compatibility" class="hash-link" aria-label="Direct link to --toree-compatibility" title="Direct link to --toree-compatibility" translate="no">​</a></h4>
+<p>Same as <code>--toree-magics</code> and <code>--toree-api</code> together.</p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="newer-launcher-options">Newer launcher options<a href="#newer-launcher-options" class="hash-link" aria-label="Direct link to Newer launcher options" title="Direct link to Newer launcher options" translate="no">​</a></h2>
+<p>The <a class="" href="/docs/install-advanced/#creating-an-almond-launcher-and-installing-it---newer-launcher">newer launcher</a>
+accepts most of the options above directly, along with a few options of its own, listed below.</p>
+<p>It accepts the other options of the kernel, marked as such above, after an extra <code>--</code>, like</p>
+<div class="language-text codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-text codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#393A34"><span class="token plain">$ cs launch --use-bootstrap sh.almond::launcher:0.16.0 -- --scala 2.13.18 --install -- --toree-api</span><br></div></code></pre></div></div>
+<p>Run the launchers with <code>--help</code> to list all the options they accept.</p>
+<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="--scala"><code>--scala</code><a href="#--scala" class="hash-link" aria-label="Direct link to --scala" title="Direct link to --scala" translate="no">​</a></h4>
+<p>The default Scala version of the notebooks, that users can change with a <code>//&gt; using scala</code> directive.</p>
+<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="--shared-dependencies"><code>--shared-dependencies</code><a href="#--shared-dependencies" class="hash-link" aria-label="Direct link to --shared-dependencies" title="Direct link to --shared-dependencies" translate="no">​</a></h4>
+<p>Dependencies to add to the user-facing part of the Almond class path. Can be repeated.</p>
+<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="--custom-directive-group"><code>--custom-directive-group</code><a href="#--custom-directive-group" class="hash-link" aria-label="Direct link to --custom-directive-group" title="Direct link to --custom-directive-group" translate="no">​</a></h4>
+<p>Have a command handle the directives whose key starts with a prefix, like <code>spark</code> for
+<code>//&gt; using spark.version &quot;3.5.8&quot;</code>. Use like</p>
+<div class="language-bash codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-bash codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#393A34"><span class="token plain">--custom-directive-group spark:/path/to/handle-spark-directives</span><br></div></code></pre></div></div>
+<p>Can be repeated. See <a class="" href="/docs/usage-directives/#custom-directives">Custom directives</a>.</p>
+<h4 class="anchor anchorTargetStickyNavbar_Vzrq" id="--version"><code>--version</code><a href="#--version" class="hash-link" aria-label="Direct link to --version" title="Direct link to --version" translate="no">​</a></h4>
+<p>Print the Almond version and exit.</p>
+<p>Alias: <code>-v</code>.</p></div></article><nav class="docusaurus-mt-lg pagination-nav" aria-label="Docs pages"><a class="pagination-nav__link pagination-nav__link--prev" href="/docs/install-proxies/"><div class="pagination-nav__sublabel">Previous</div><div class="pagination-nav__label">Proxies and mirrors</div></a><a class="pagination-nav__link pagination-nav__link--next" href="/docs/install-advanced/"><div class="pagination-nav__sublabel">Next</div><div class="pagination-nav__label">Advanced</div></a></nav></div></div><div class="col col--3"><div class="tableOfContents_bqdL thin-scrollbar theme-doc-toc-desktop"><ul class="table-of-contents table-of-contents__left-border"><li><a href="#help" class="table-of-contents__link toc-highlight">Help</a></li><li><a href="#installation" class="table-of-contents__link toc-highlight">Installation</a></li><li><a href="#scala-related" class="table-of-contents__link toc-highlight">Scala-related</a></li><li><a href="#dependency-related" class="table-of-contents__link toc-highlight">Dependency-related</a></li><li><a href="#internals" class="table-of-contents__link toc-highlight">Internals</a></li><li><a href="#jupyter-related" class="table-of-contents__link toc-highlight">Jupyter-related</a></li><li><a href="#toree-compatibility" class="table-of-contents__link toc-highlight">Toree compatibility</a></li><li><a href="#newer-launcher-options" class="table-of-contents__link toc-highlight">Newer launcher options</a></li></ul></div></div></div></div></main></div></div></div><footer class="theme-layout-footer footer footer--dark"><div class="container container-fluid"><div class="row footer__links"><div class="theme-layout-footer-column col footer__col"><div class="footer__title">Docs</div><ul class="footer__items clean-list"><li class="footer__item"><a class="footer__link-item" href="/docs/intro/">Overview</a></li><li class="footer__item"><a class="footer__link-item" href="/docs/quick-start-install/">Installation</a></li><li class="footer__item"><a class="footer__link-item" href="/docs/usage-notebooks/">Notebook basics</a></li><li class="footer__item"><a class="footer__link-item" href="/docs/api/">User API</a></li></ul></div><div class="theme-layout-footer-column col footer__col"><div class="footer__title">Community</div><ul class="footer__items clean-list"><li class="footer__item"><a href="https://gitter.im/alexarchambault/jupyter-scala" target="_blank" rel="noopener noreferrer" class="footer__link-item">Gitter room<svg width="13.5" height="13.5" aria-label="(opens in new tab)" class="iconExternalLink_nPIU"><use href="#theme-svg-external-link"></use></svg></a></li></ul></div><div class="theme-layout-footer-column col footer__col"><div class="footer__title">More</div><ul class="footer__items clean-list"><li class="footer__item"><a class="footer__link-item" href="/blog/">Blog</a></li><li class="footer__item"><a href="https://github.com/almond-sh/almond" target="_blank" rel="noopener noreferrer" class="footer__link-item">GitHub<svg width="13.5" height="13.5" aria-label="(opens in new tab)" class="iconExternalLink_nPIU"><use href="#theme-svg-external-link"></use></svg></a></li></ul></div></div><div class="footer__bottom text--center"><div class="footer__copyright">Copyright © 2026 Almond contributors</div></div></div></footer></div>
+</body>
 </html>

@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<rss version="2.0" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:content="http://purl.org/rss/1.0/modules/content/">
+    <channel>
+        <title>Almond Blog</title>
+        <link>https://almond.sh/blog/</link>
+        <description>Almond Blog</description>
+        <lastBuildDate>Mon, 11 Mar 2019 00:00:00 GMT</lastBuildDate>
+        <docs>https://validator.w3.org/feed/docs/rss2.html</docs>
+        <generator>https://github.com/jpmonette/feed</generator>
+        <language>en</language>
+        <item>
+            <title><![CDATA[0.3.1]]></title>
+            <link>https://almond.sh/blog/2019/03/11/0.3.1/</link>
+            <guid>https://almond.sh/blog/2019/03/11/0.3.1/</guid>
+            <pubDate>Mon, 11 Mar 2019 00:00:00 GMT</pubDate>
+            <description><![CDATA[almond 0.3.1 was just released.]]></description>
+            <content:encoded><![CDATA[<p>almond <code>0.3.1</code> was just released.
+This release contains updates along with a fix to have almond work
+on <a href="https://colab.research.google.com/" target="_blank" rel="noopener noreferrer" class="">Colaboratory</a>, thanks to
+the only <a href="https://github.com/shadaj" target="_blank" rel="noopener noreferrer" class="">Shadaj Laddad</a>!</p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="updates">Updates<a href="https://almond.sh/blog/2019/03/11/0.3.1/#updates" class="hash-link" aria-label="Direct link to Updates" title="Direct link to Updates" translate="no">​</a></h2>
+<p>This release switches to <a href="https://ammonite.io/" target="_blank" rel="noopener noreferrer" class="">Ammonite</a> <code>1.6.4</code>,
+fs2 <code>1.0.4</code>, and jeromq <code>0.5.0</code>, among others.</p>
+<p>Ammonite <code>1.6.4</code> mainly replaced scalaj-http by requests-scala in the
+classpath it exposes. It also
+doesn't print back private values, e.g.</p>
+<div class="language-scala codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-scala codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#393A34"><span class="token keyword" style="color:#00009f">private</span><span class="token plain"> </span><span class="token keyword" style="color:#00009f">val</span><span class="token plain"> n </span><span class="token operator" style="color:#393A34">=</span><span class="token plain"> </span><span class="token number" style="color:#36acaa">2</span><span class="token plain"></span><br></div><div class="token-line" style="color:#393A34"><span class="token plain"></span><span class="token keyword" style="color:#00009f">val</span><span class="token plain"> m </span><span class="token operator" style="color:#393A34">=</span><span class="token plain"> n </span><span class="token operator" style="color:#393A34">+</span><span class="token plain"> </span><span class="token number" style="color:#36acaa">1</span><br></div></code></pre></div></div>
+<p>just prints back</p>
+<div class="language-text codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-text codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#393A34"><span class="token plain">m: Int = 3</span><br></div></code></pre></div></div>
+<p>rather than</p>
+<div class="language-text codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-text codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#393A34"><span class="token plain">n: Int = 2</span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">m: Int = 3</span><br></div></code></pre></div></div>
+<p>(<code>n</code> isn't accessible in subsequent code, so it doesn't make much sense to pretty-print it.)</p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="colaboratory">Colaboratory<a href="https://almond.sh/blog/2019/03/11/0.3.1/#colaboratory" class="hash-link" aria-label="Direct link to Colaboratory" title="Direct link to Colaboratory" translate="no">​</a></h2>
+<p><a href="https://github.com/shadaj" target="_blank" rel="noopener noreferrer" class="">Shadaj Laddad</a> contributed a fix allowing almond
+to run fine on <a href="https://colab.research.google.com/" target="_blank" rel="noopener noreferrer" class="">Colaboratory</a>.</p>
+<p>For the braves, the <a href="https://github.com/alexarchambault/almond-examples/blob/colab/notebooks/colab/install-almond.ipynb" target="_blank" rel="noopener noreferrer" class="">following notebook</a> (<a href="https://github.com/alexarchambault/almond-examples/blob/89eed0ff78b0b1018154ec8b391afc48a6439999/notebooks/colab/install-almond.ipynb" target="_blank" rel="noopener noreferrer" class="">more
+stable link</a>)
+allows one to setup almond in a <a href="https://colab.research.google.com/" target="_blank" rel="noopener noreferrer" class="">Colaboratory</a> environment.</p>
+<p>As using custom kernels isn't an official feature of Colaboratory yet, one
+cannot start almond sessions straightaway. Instead, an almond notebook has to
+be imported. Imported notebooks will have the right kernel.
+For example, notebooks from
+the <a href="https://github.com/almond-sh/examples" target="_blank" rel="noopener noreferrer" class="">almond examples repository</a>,
+can be imported, and modified / run, once almond is installed.</p>]]></content:encoded>
+        </item>
+        <item>
+            <title><![CDATA[0.3.0]]></title>
+            <link>https://almond.sh/blog/2019/02/18/0.3.0/</link>
+            <guid>https://almond.sh/blog/2019/02/18/0.3.0/</guid>
+            <pubDate>Mon, 18 Feb 2019 00:00:00 GMT</pubDate>
+            <description><![CDATA[almond 0.3.0 was just released.]]></description>
+            <content:encoded><![CDATA[<p>almond <code>0.3.0</code> was just released.
+This release contains mostly updates, but also notable changes in the build
+of almond, that can be of interest to you!</p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="updates">Updates<a href="https://almond.sh/blog/2019/02/18/0.3.0/#updates" class="hash-link" aria-label="Direct link to Updates" title="Direct link to Updates" translate="no">​</a></h2>
+<p>This release switches to <a href="https://ammonite.io/" target="_blank" rel="noopener noreferrer" class="">Ammonite</a> <code>1.6.3</code>, and
+<a href="https://github.com/alexarchambault/ammonite-spark" target="_blank" rel="noopener noreferrer" class="">ammonite-spark</a> <code>0.3.0</code>.
+Apart from a few internal changes, these were mostly maintaince releases.</p>
+<p>There were some minor binary incompatible changes in those,
+justifying the minor version bump here.</p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="one-liner-to-run-from-sources">One-liner to run from sources<a href="https://almond.sh/blog/2019/02/18/0.3.0/#one-liner-to-run-from-sources" class="hash-link" aria-label="Direct link to One-liner to run from sources" title="Direct link to One-liner to run from sources" translate="no">​</a></h2>
+<p>The previous "run from sources" instructions relied on publishing almond
+locally, then generating a coursier boostrap to run the locally published
+artifacts. This was a bit cumbersome overall, requiring running commands
+both inside sbt and outside of it.</p>
+<p>The almond build now defines sbt tasks making it more practical.
+These allow to run almond from sources in just one command, like</p>
+<div class="language-bash codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-bash codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#393A34"><span class="token plain">$ sbt jupyterStart shell</span><br></div></code></pre></div></div>
+<p>See the <a href="https://almond.sh/docs/dev-from-sources.html#setup" target="_blank" rel="noopener noreferrer" class="">install from sources page</a>
+for more details.</p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="new-front-page">New front page<a href="https://almond.sh/blog/2019/02/18/0.3.0/#new-front-page" class="hash-link" aria-label="Direct link to New front page" title="Direct link to New front page" translate="no">​</a></h2>
+<p>The almond website now has a shiny <a href="https://almond.sh/" target="_blank" rel="noopener noreferrer" class="">new front page</a>.
+It draws inspiration from the numerous docusaurus users out there, most
+notably the scalameta projects. Thanks to them!</p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="almond-spark-for-scala-212">almond-spark for scala 2.12<a href="https://almond.sh/blog/2019/02/18/0.3.0/#almond-spark-for-scala-212" class="hash-link" aria-label="Direct link to almond-spark for scala 2.12" title="Direct link to almond-spark for scala 2.12" translate="no">​</a></h2>
+<p>The <code>almond-spark</code> module is now published for scala 2.12, so that one can
+rely on it from an almond kernel running scala 2.12, when using spark 2.4.0.</p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="docker-images">Docker images<a href="https://almond.sh/blog/2019/02/18/0.3.0/#docker-images" class="hash-link" aria-label="Direct link to Docker images" title="Direct link to Docker images" translate="no">​</a></h2>
+<p>Docker images for almond, based on
+<a href="https://github.com/jupyter/docker-stacks" target="_blank" rel="noopener noreferrer" class="">official Jupyter images</a>,
+are now automatically generated and pushed upon each Almond release.
+These are based on <a href="https://github.com/Atry/almond-images" target="_blank" rel="noopener noreferrer" class="">previous work</a>
+by <a href="https://github.com/Atry" target="_blank" rel="noopener noreferrer" class="">@Atry</a>, and live in
+<a href="https://github.com/almond-sh/docker-images" target="_blank" rel="noopener noreferrer" class="">this repository</a>.</p>
+<p>For example you can run almond <code>0.3.0</code> with</p>
+<div class="language-bash codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-bash codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#393A34"><span class="token plain">$ </span><span class="token function" style="color:#d73a49">docker</span><span class="token plain"> run </span><span class="token parameter variable" style="color:#36acaa">-it</span><span class="token plain"> </span><span class="token parameter variable" style="color:#36acaa">--rm</span><span class="token plain"> </span><span class="token parameter variable" style="color:#36acaa">-p</span><span class="token plain"> </span><span class="token number" style="color:#36acaa">8888</span><span class="token plain">:8888 almondsh/almond:0.3.0</span><br></div></code></pre></div></div>
+<p>Then copy the token from the Jupyter logs, and head to <code>http://localhost:8888</code>.</p>
+<p>See other the images and instructions <a href="https://almond.sh/docs/try-docker" target="_blank" rel="noopener noreferrer" class="">here</a>.</p>]]></content:encoded>
+        </item>
+    </channel>
+</rss>

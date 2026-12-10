@@ -1,0 +1,1 @@
+"use strict";(globalThis.webpackChunk||=[]).push([[67472],{55513(e){e.exports=JSON.parse('{"title":"Recent posts","items":[{"title":"0.3.1","permalink":"/blog/2019/03/11/0.3.1","unlisted":false,"date":"2019-03-11T00:00:00.000Z"},{"title":"0.3.0","permalink":"/blog/2019/02/18/0.3.0","unlisted":false,"date":"2019-02-18T00:00:00.000Z"}]}')}}]);

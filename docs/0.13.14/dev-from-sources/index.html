@@ -1,353 +1,104 @@
 <!doctype html>
-<html lang="en">
- <head>
-  <meta charSet="utf-8">
-  <meta http-equiv="X-UA-Compatible" content="IE=edge">
-  <title>Installing from sources · almond</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="generator" content="Docusaurus">
-  <meta name="description" content="## Prerequisites">
-  <meta name="docsearch:version" content="0.13.14">
-  <meta name="docsearch:language" content="en">
-  <meta property="og:title" content="Installing from sources · almond">
-  <meta property="og:type" content="website">
-  <meta property="og:url" content="https://almond-sh.github.io/almond/">
-  <meta property="og:description" content="## Prerequisites">
-  <meta name="twitter:card" content="summary">
-  <link rel="shortcut icon" href="../../../undefined">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/docsearch.js/1/docsearch.min.css">
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.12.0/styles/default.min.css">
-  <link rel="alternate" type="application/atom+xml" href="https://almond-sh.github.io/almond/blog/atom.xml" title="almond Blog ATOM Feed">
-  <link rel="alternate" type="application/rss+xml" href="https://almond-sh.github.io/almond/blog/feed.xml" title="almond Blog RSS Feed">
-  <script type="text/javascript" src="https://buttons.github.io/buttons.js"></script>
-  <script src="/almond/js/scrollSpy.js"></script>
-  <link rel="stylesheet" href="../../../css/main.css">
-  <script src="/almond/js/codetabs.js"></script>
- </head>
- <body class="sideNavVisible separateOnPageNav">
-  <div class="fixedHeaderContainer">
-   <div class="headerWrapper wrapper">
-    <header>
-     <a href="../../.."><img class="logo" src="../../../logos/impure-logos-almond-0.svg" alt="almond"><h2 class="headerTitleWithLogo">almond</h2></a>
-     <a href="../../../versions"><h3>0.13.14</h3></a>
-     <div class="navigationWrapper navigationSlider">
-      <nav class="slidingNav">
-       <ul class="nav-site nav-site-internal">
-        <li class="siteNavGroupActive"><a href="../intro" target="_self">Docs</a></li>
-        <li class=""><a href="../../../blog" target="_self">Blog</a></li>
-        <li class=""><a href="https://github.com/almond-sh/almond" target="_self">GitHub</a></li>
-        <li class="navSearchWrapper reactNavSearchWrapper"><input type="text" id="search_input_react" placeholder="Search" title="Search"></li>
-       </ul>
-      </nav>
-     </div>
-    </header>
-   </div>
-  </div>
-  <div class="navPusher">
-   <div class="docMainWrapper wrapper">
-    <div class="docsNavContainer" id="docsNav">
-     <nav class="toc">
-      <div class="toggleNav">
-       <section class="navWrapper wrapper">
-        <div class="navBreadcrumb wrapper">
-         <div class="navToggle" id="navToggler">
-          <div class="hamburger-menu">
-           <div class="line1"></div>
-           <div class="line2"></div>
-           <div class="line3"></div>
-          </div>
-         </div>
-         <h2><i>›</i><span>Development</span></h2>
-         <div class="tocToggler" id="tocToggler">
-          <i class="icon-toc"></i>
-         </div>
-        </div>
-        <div class="navGroups">
-         <div class="navGroup">
-          <h3 class="navGroupCategoryTitle">Intro</h3>
-          <ul class="">
-           <li class="navListItem"><a class="navItem" href="../intro">Overview</a></li>
-          </ul>
-         </div>
-         <div class="navGroup">
-          <h3 class="navGroupCategoryTitle">Try it</h3>
-          <ul class="">
-           <li class="navListItem"><a class="navItem" href="../try-mybinder">mybinder</a></li>
-           <li class="navListItem"><a class="navItem" href="../try-docker">docker</a></li>
-           <li class="navListItem"><a class="navItem" href="../try-deepnote">deepnote</a></li>
-          </ul>
-         </div>
-         <div class="navGroup">
-          <h3 class="navGroupCategoryTitle">Installation</h3>
-          <ul class="">
-           <li class="navListItem"><a class="navItem" href="../quick-start-install">Installation</a></li>
-           <li class="navListItem"><a class="navItem" href="../install-options">Options</a></li>
-           <li class="navListItem"><a class="navItem" href="../install-multiple">Multiple kernels</a></li>
-           <li class="navListItem"><a class="navItem" href="../install-versions">Versions</a></li>
-           <li class="navListItem"><a class="navItem" href="../install-other">Other</a></li>
-          </ul>
-         </div>
-         <div class="navGroup">
-          <h3 class="navGroupCategoryTitle">Usage</h3>
-          <ul class="">
-           <li class="navListItem"><a class="navItem" href="../usage-plotting">Plotting</a></li>
-           <li class="navListItem"><a class="navItem" href="../usage-spark">Spark</a></li>
-          </ul>
-         </div>
-         <div class="navGroup">
-          <h3 class="navGroupCategoryTitle">User API</h3>
-          <ul class="">
-           <li class="navListItem"><a class="navItem" href="../api">Intro</a></li>
-           <li class="navListItem"><a class="navItem" href="../api-ammonite">Ammonite API</a></li>
-           <li class="navListItem"><a class="navItem" href="../api-jupyter">Almond Jupyter API</a></li>
-           <li class="navListItem"><a class="navItem" href="../api-access-instances">Access API instances</a></li>
-          </ul>
-         </div>
-         <div class="navGroup">
-          <h3 class="navGroupCategoryTitle">Development</h3>
-          <ul class="">
-           <li class="navListItem navListItemActive"><a class="navItem" href="">Installing from sources</a></li>
-           <li class="navListItem"><a class="navItem" href="../dev-custom-kernel">Writing custom kernels</a></li>
-           <li class="navListItem"><a class="navItem" href="../dev-libraries">Writing libraries interacting with Jupyter</a></li>
-           <li class="navListItem"><a class="navItem" href="../dev-website">Generate the website</a></li>
-          </ul>
-         </div>
-        </div>
-       </section>
-      </div>
-      <script>
-            var coll = document.getElementsByClassName('collapsible');
-            var checkActiveCategory = true;
-            for (var i = 0; i < coll.length; i++) {
-              var links = coll[i].nextElementSibling.getElementsByTagName('*');
-              if (checkActiveCategory){
-                for (var j = 0; j < links.length; j++) {
-                  if (links[j].classList.contains('navListItemActive')){
-                    coll[i].nextElementSibling.classList.toggle('hide');
-                    coll[i].childNodes[1].classList.toggle('rotate');
-                    checkActiveCategory = false;
-                    break;
-                  }
-                }
-              }
-
-              coll[i].addEventListener('click', function() {
-                var arrow = this.childNodes[1];
-                arrow.classList.toggle('rotate');
-                var content = this.nextElementSibling;
-                content.classList.toggle('hide');
-              });
-            }
-
-            document.addEventListener('DOMContentLoaded', function() {
-              createToggler('#navToggler', '#docsNav', 'docsSliderActive');
-              createToggler('#tocToggler', 'body', 'tocActive');
-
-              var headings = document.querySelector('.toc-headings');
-              headings && headings.addEventListener('click', function(event) {
-                var el = event.target;
-                while(el !== headings){
-                  if (el.tagName === 'A') {
-                    document.body.classList.remove('tocActive');
-                    break;
-                  } else{
-                    el = el.parentNode;
-                  }
-                }
-              }, false);
-
-              function createToggler(togglerSelector, targetSelector, className) {
-                var toggler = document.querySelector(togglerSelector);
-                var target = document.querySelector(targetSelector);
-
-                if (!toggler) {
-                  return;
-                }
-
-                toggler.onclick = function(event) {
-                  event.preventDefault();
-
-                  target.classList.toggle(className);
-                };
-              }
-            });
-        </script>
-     </nav>
-    </div>
-    <div class="container mainContainer docsContainer">
-     <div class="wrapper">
-      <div class="post">
-       <header class="postHeader">
-        <a class="edit-page-link button" href="https://github.com/almond-sh/almond/edit/main/docs/pages/dev-from-sources.md" target="_blank" rel="noreferrer noopener">Edit</a>
-        <h1 id="__docusaurus" class="postHeaderTitle">Installing from sources</h1>
-       </header>
-       <article>
-        <div>
-         <span><h2><a class="anchor" aria-hidden="true" id="prerequisites"></a><a href="index.html#prerequisites" aria-hidden="true" class="hash-link">
-            <svg class="hash-link-icon" aria-hidden="true" height="16" version="1.1" viewbox="0 0 16 16" width="16">
-             <path fill-rule="evenodd" d="M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z"></path>
-            </svg></a>Prerequisites</h2> <p>Ensure a JDK (Java Development Kit) is installed on your machine. Java versions 8 or 11 are recommended, with 8 as minimum version. If you don't already have a JDK installed, you can install one by following the instructions on the <a href="https://adoptopenjdk.net">AdoptOpenJDK website</a>, or by grabbing the <a href="https://get-coursier.io/docs/cli-installation.html#native-launcher">coursier</a> command-line and using its <a href="https://get-coursier.io/docs/cli-java.html#setting-a-default-jvm-version"><code>cs java</code> command</a>. Your OS package manager (<code>brew</code>, <code>apt</code>, …) may also offer to install a JDK for you.</p> <p>Once a JDK is installed, you should be able to run the <code>java</code> command, like</p> <pre><code class="hljs css language-text">$ java -version
-java version "1.8.0_121"
-Java(TM) SE Runtime Environment (build 1.8.0_121-b13)
-Java HotSpot(TM) 64-Bit Server VM (build 25.121-b13, mixed mode)
-$ javac -version
-javac 1.8.0_121
-</code></pre> <p>Check-out the sources with git:</p> <pre><code class="hljs css language-text">$ git clone https://github.com/almond-sh/almond.git
-$ cd almond
-</code></pre> <p>Almond is built with <a href="https://com-lihaoyi.github.io/mill">mill</a>. A mill launcher ships with almond, so that you don't need to install mill yourself. We list below useful commands, to help get you started using mill to build almond.</p> <h2><a class="anchor" aria-hidden="true" id="run-a-jupyter-notebook-server-without-installing-a-kernel"></a><a href="index.html#run-a-jupyter-notebook-server-without-installing-a-kernel" aria-hidden="true" class="hash-link">
-            <svg class="hash-link-icon" aria-hidden="true" height="16" version="1.1" viewbox="0 0 16 16" width="16">
-             <path fill-rule="evenodd" d="M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z"></path>
-            </svg></a>Run a Jupyter notebook server without installing a kernel</h2> <pre><code class="hljs css language-text">$ ./mill -i jupyter
-</code></pre> <p>This should</p> 
-          <ul> 
-           <li>build an almond launcher, then</li> 
-           <li>start JupyterLab in the current directory.</li> 
-          </ul> <p>From the JupyterLab instance, select the kernel "Scala (sources)".</p> <p>Optionally, pass a Scala version and / or JupyterLab options, like</p> <pre><code class="hljs css language-text">$ ./mill -i jupyter 2.12.13
-$ ./mill -i jupyter --ip=192.168.0.1
-$ ./mill -i jupyter 2.12.13 --ip=192.168.0.1
-</code></pre> <p>(If specified, the Scala version needs to be passed first.)</p> <h2><a class="anchor" aria-hidden="true" id="build-a-kernel-launcher"></a><a href="index.html#build-a-kernel-launcher" aria-hidden="true" class="hash-link">
-            <svg class="hash-link-icon" aria-hidden="true" height="16" version="1.1" viewbox="0 0 16 16" width="16">
-             <path fill-rule="evenodd" d="M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z"></path>
-            </svg></a>Build a kernel launcher</h2> <pre><code class="hljs css language-text">$ ./mill launcher
-</code></pre> <p>Once done building, this should print the path to the kernel launcher, like <code>out/scala/scala-kernel/2.13.4/unixLauncher/dest/launcher</code>.</p> <p>Optionally, pass a Scala version, like</p> <pre><code class="hljs css language-text">$ ./mill launcher 2.12.13
-</code></pre> <p>You can then run that launcher to install it on your system:</p> <pre><code class="hljs css language-text">$ out/scala/scala-kernel/2.13.4/unixLauncher/dest/launcher --install
-</code></pre> <p>Pass <code>--help</code> or see <a href="../install-options">this page</a> for the available options.</p> <h2><a class="anchor" aria-hidden="true" id="watch-for-source-changes"></a><a href="index.html#watch-for-source-changes" aria-hidden="true" class="hash-link">
-            <svg class="hash-link-icon" aria-hidden="true" height="16" version="1.1" viewbox="0 0 16 16" width="16">
-             <path fill-rule="evenodd" d="M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z"></path>
-            </svg></a>Watch for source changes</h2> <p>You can re-build a launcher upon source changes with</p> <pre><code class="hljs css language-text">$ ./mill -w launcher
-</code></pre> <p>If you <a href="index.html#run-a-jupyter-notebook-server-without-installing-a-kernel">ran a JupyterLab server from the almond sources</a>, you can restart the kernel from a notebook via JupyterLab to pick a newly built launcher. If you passed a Scala version to <code>./mill jupyter</code>, beware to pass the same version to <code>./mill -w launcher</code>.</p> <h2><a class="anchor" aria-hidden="true" id="useful-commands"></a><a href="index.html#useful-commands" aria-hidden="true" class="hash-link">
-            <svg class="hash-link-icon" aria-hidden="true" height="16" version="1.1" viewbox="0 0 16 16" width="16">
-             <path fill-rule="evenodd" d="M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z"></path>
-            </svg></a>Useful commands</h2> <h3><a class="anchor" aria-hidden="true" id="list-available-scala-versions"></a><a href="index.html#list-available-scala-versions" aria-hidden="true" class="hash-link">
-            <svg class="hash-link-icon" aria-hidden="true" height="16" version="1.1" viewbox="0 0 16 16" width="16">
-             <path fill-rule="evenodd" d="M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z"></path>
-            </svg></a>List available Scala versions</h3> <pre><code class="hljs css language-text">$ ./mill scalaVersions
-2.13.4
-2.13.3
-…
-</code></pre> <h3><a class="anchor" aria-hidden="true" id="print-the-latest-supported-scala-213-version"></a><a href="index.html#print-the-latest-supported-scala-213-version" aria-hidden="true" class="hash-link">
-            <svg class="hash-link-icon" aria-hidden="true" height="16" version="1.1" viewbox="0 0 16 16" width="16">
-             <path fill-rule="evenodd" d="M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z"></path>
-            </svg></a>Print the latest supported Scala 2.13 version</h3> <pre><code class="hljs css language-text">$ ./mill scala213
-2.13.4
-</code></pre> <h3><a class="anchor" aria-hidden="true" id="print-the-latest-supported-scala-212-version"></a><a href="index.html#print-the-latest-supported-scala-212-version" aria-hidden="true" class="hash-link">
-            <svg class="hash-link-icon" aria-hidden="true" height="16" version="1.1" viewbox="0 0 16 16" width="16">
-             <path fill-rule="evenodd" d="M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z"></path>
-            </svg></a>Print the latest supported Scala 2.12 version</h3> <pre><code class="hljs css language-text">$ ./mill scala212
-2.12.13
-</code></pre> <h3><a class="anchor" aria-hidden="true" id="compile-all-modules-for-a-scala-version"></a><a href="index.html#compile-all-modules-for-a-scala-version" aria-hidden="true" class="hash-link">
-            <svg class="hash-link-icon" aria-hidden="true" height="16" version="1.1" viewbox="0 0 16 16" width="16">
-             <path fill-rule="evenodd" d="M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z"></path>
-            </svg></a>Compile all modules for a Scala version</h3> <pre><code class="hljs css language-text">$ ./mill '__[2.13.4].compile'
-</code></pre> <h3><a class="anchor" aria-hidden="true" id="compile-all-modules-for-a-scala-version-and-watch-source-changes"></a><a href="index.html#compile-all-modules-for-a-scala-version-and-watch-source-changes" aria-hidden="true" class="hash-link">
-            <svg class="hash-link-icon" aria-hidden="true" height="16" version="1.1" viewbox="0 0 16 16" width="16">
-             <path fill-rule="evenodd" d="M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z"></path>
-            </svg></a>Compile all modules for a Scala version and watch source changes</h3> <pre><code class="hljs css language-text">$ ./mill -w '__[2.13.4].compile'
-</code></pre> <h3><a class="anchor" aria-hidden="true" id="compile-all-tests-for-a-scala-version"></a><a href="index.html#compile-all-tests-for-a-scala-version" aria-hidden="true" class="hash-link">
-            <svg class="hash-link-icon" aria-hidden="true" height="16" version="1.1" viewbox="0 0 16 16" width="16">
-             <path fill-rule="evenodd" d="M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z"></path>
-            </svg></a>Compile all tests for a Scala version</h3> <pre><code class="hljs css language-text">$ ./mill '__[2.13.4].test.compile'
-</code></pre> <h3><a class="anchor" aria-hidden="true" id="compile-all-tests-for-a-scala-version-and-watch-source-changes"></a><a href="index.html#compile-all-tests-for-a-scala-version-and-watch-source-changes" aria-hidden="true" class="hash-link">
-            <svg class="hash-link-icon" aria-hidden="true" height="16" version="1.1" viewbox="0 0 16 16" width="16">
-             <path fill-rule="evenodd" d="M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z"></path>
-            </svg></a>Compile all tests for a Scala version and watch source changes</h3> <pre><code class="hljs css language-text">$ ./mill -w '__[2.13.4].test.compile'
-</code></pre> <h3><a class="anchor" aria-hidden="true" id="run-all-tests-for-a-scala-version-and-watch-source-changes"></a><a href="index.html#run-all-tests-for-a-scala-version-and-watch-source-changes" aria-hidden="true" class="hash-link">
-            <svg class="hash-link-icon" aria-hidden="true" height="16" version="1.1" viewbox="0 0 16 16" width="16">
-             <path fill-rule="evenodd" d="M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z"></path>
-            </svg></a>Run all tests for a Scala version and watch source changes</h3> <pre><code class="hljs css language-text">$ ./mill -w '__[2.13.4].test'
-</code></pre> <h3><a class="anchor" aria-hidden="true" id="compile-specific-modules"></a><a href="index.html#compile-specific-modules" aria-hidden="true" class="hash-link">
-            <svg class="hash-link-icon" aria-hidden="true" height="16" version="1.1" viewbox="0 0 16 16" width="16">
-             <path fill-rule="evenodd" d="M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z"></path>
-            </svg></a>Compile specific modules</h3> <pre><code class="hljs css language-text">$ ./mill 'scala.scala-kernel[2.13.4].compile'
-</code></pre> <h3><a class="anchor" aria-hidden="true" id="generate-metals-configuration-files"></a><a href="index.html#generate-metals-configuration-files" aria-hidden="true" class="hash-link">
-            <svg class="hash-link-icon" aria-hidden="true" height="16" version="1.1" viewbox="0 0 16 16" width="16">
-             <path fill-rule="evenodd" d="M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z"></path>
-            </svg></a>Generate Metals configuration files</h3> <p>It is recommended to generate Metals configuration files manually, rather than letting Metals load the project itself. In order to do that, run</p> <pre><code class="hljs css language-text">$ ./mill mill.contrib.Bloop/install
-</code></pre> <p>If you're using Metals from VSCode, you can then run the "Metals: Connect to build server" command to take into account the newly generated files.</p> <p>If the command above takes too long to run, comment out Scala versions in <code>deps.sc</code>. If no 2.12 versions are left, also comment out the few 2.12-specific projects in <code>build.sc</code> (look for <code>212</code> to find them). Same if no 2.13 versions are left (look for <code>213</code> to spot 2.13-specific projects).</p> <h3><a class="anchor" aria-hidden="true" id="generate-intellij-idea-configuration-files"></a><a href="index.html#generate-intellij-idea-configuration-files" aria-hidden="true" class="hash-link">
-            <svg class="hash-link-icon" aria-hidden="true" height="16" version="1.1" viewbox="0 0 16 16" width="16">
-             <path fill-rule="evenodd" d="M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z"></path>
-            </svg></a>Generate IntelliJ IDEA configuration files</h3> <p>It is recommended to <a href="https://com-lihaoyi.github.io/mill/mill/Installation_IDE_Support.html#_intellij_idea_support">manually generate IntelliJ configuration files</a>, rather than letting IntelliJ load the project itself. In order to do that, run</p> <pre><code class="hljs css language-text">$ ./mill mill.scalalib.GenIdea/idea
-</code></pre> <p>You can then open the project in IntelliJ. IntelliJ should also automatically pick those files when they are overwritten.</p> <p>Just like for Metals above, you may benefit from disabling all but one Scala version (see above for more details).</p> <h2><a class="anchor" aria-hidden="true" id="validate-the-example-notebooks"></a><a href="index.html#validate-the-example-notebooks" aria-hidden="true" class="hash-link">
-            <svg class="hash-link-icon" aria-hidden="true" height="16" version="1.1" viewbox="0 0 16 16" width="16">
-             <path fill-rule="evenodd" d="M4 9h1v1H4c-1.5 0-3-1.69-3-3.5S2.55 3 4 3h4c1.45 0 3 1.69 3 3.5 0 1.41-.91 2.72-2 3.25V8.59c.58-.45 1-1.27 1-2.09C10 5.22 8.98 4 8 4H4c-.98 0-2 1.22-2 2.5S3 9 4 9zm9-3h-1v1h1c1 0 2 1.22 2 2.5S13.98 12 13 12H9c-.98 0-2-1.22-2-2.5 0-.83.42-1.64 1-2.09V6.25c-1.09.53-2 1.84-2 3.25C6 11.31 7.55 13 9 13h4c1.45 0 3-1.69 3-3.5S14.5 6 13 6z"></path>
-            </svg></a>Validate the example notebooks</h2> <p>Example notebooks live under <code>examples/</code>. These are run on the CI using nbconvert, and the resulting outputs are compared to the committed ones. Any difference results in the examples job on the CI to fail.</p> <p>To validate the examples locally, run</p> <pre><code class="hljs css language-text">$ ./mill -i validateExamples
-</code></pre> <p>Optionally, you can pass a glob to filter notebook names:</p> <pre><code class="hljs css language-text">$ ./mill -i validateExamples 'scalapy*'
-</code></pre> </span>
-        </div>
-       </article>
-      </div>
-      <div class="docs-prevnext">
-       <a class="docs-prev button" href="../api-access-instances"><span class="arrow-prev">← </span><span>Access API instances</span></a>
-       <a class="docs-next button" href="../dev-custom-kernel"><span>Writing custom kernels</span><span class="arrow-next"> →</span></a>
-      </div>
-     </div>
-    </div>
-    <nav class="onPageNav">
-     <ul class="toc-headings">
-      <li><a href="index.html#prerequisites">Prerequisites</a></li>
-      <li><a href="index.html#run-a-jupyter-notebook-server-without-installing-a-kernel">Run a Jupyter notebook server without installing a kernel</a></li>
-      <li><a href="index.html#build-a-kernel-launcher">Build a kernel launcher</a></li>
-      <li><a href="index.html#watch-for-source-changes">Watch for source changes</a></li>
-      <li><a href="index.html#useful-commands">Useful commands</a>
-       <ul class="toc-headings">
-        <li><a href="index.html#list-available-scala-versions">List available Scala versions</a></li>
-        <li><a href="index.html#print-the-latest-supported-scala-213-version">Print the latest supported Scala 2.13 version</a></li>
-        <li><a href="index.html#print-the-latest-supported-scala-212-version">Print the latest supported Scala 2.12 version</a></li>
-        <li><a href="index.html#compile-all-modules-for-a-scala-version">Compile all modules for a Scala version</a></li>
-        <li><a href="index.html#compile-all-modules-for-a-scala-version-and-watch-source-changes">Compile all modules for a Scala version and watch source changes</a></li>
-        <li><a href="index.html#compile-all-tests-for-a-scala-version">Compile all tests for a Scala version</a></li>
-        <li><a href="index.html#compile-all-tests-for-a-scala-version-and-watch-source-changes">Compile all tests for a Scala version and watch source changes</a></li>
-        <li><a href="index.html#run-all-tests-for-a-scala-version-and-watch-source-changes">Run all tests for a Scala version and watch source changes</a></li>
-        <li><a href="index.html#compile-specific-modules">Compile specific modules</a></li>
-        <li><a href="index.html#generate-metals-configuration-files">Generate Metals configuration files</a></li>
-        <li><a href="index.html#generate-intellij-idea-configuration-files">Generate IntelliJ IDEA configuration files</a></li>
-       </ul></li>
-      <li><a href="index.html#validate-the-example-notebooks">Validate the example notebooks</a></li>
-     </ul>
-    </nav>
-   </div>
-   <footer class="nav-footer" id="footer">
-    <section class="sitemap">
-     <a href="../../.." class="nav-home"></a>
-     <div>
-      <h5>Docs</h5>
-      <a href="../../intro.html">Quick start</a>
-     </div>
-     <div>
-      <h5>Community</h5>
-      <a href="https://gitter.im/alexarchambault/jupyter-scala">Gitter room</a>
-     </div>
-     <div>
-      <h5>More</h5>
-      <a href="https://github.com/almond-sh/almond">GitHub</a>
-      <a class="github-button" data-icon="octicon-star" data-count-href="/almond-sh/almond/stargazers" data-show-count="true" data-count-aria-label="# stargazers on GitHub" aria-label="Star this project on GitHub">Star</a>
-     </div>
-    </section>
-    <section class="copyright">
-     Copyright © 2026 almond contributors
-    </section>
-   </footer>
-  </div>
-  <script type="text/javascript" src="https://cdn.jsdelivr.net/docsearch.js/1/docsearch.min.js"></script>
-  <script>
-                document.addEventListener('keyup', function(e) {
-                  if (e.target !== document.body) {
-                    return;
-                  }
-                  // keyCode for '/' (slash)
-                  if (e.keyCode === 191) {
-                    const search = document.getElementById('search_input_react');
-                    search && search.focus();
-                  }
-                });
-              </script>
-  <script>
-              var search = docsearch({
-                
-                apiKey: '2cf058a89a451066357a2eece168e7af',
-                indexName: 'almond',
-                inputSelector: '#search_input_react'
-              });
-            </script>
- </body>
+<html lang="en" dir="ltr" class="docs-wrapper plugin-docs plugin-id-default docs-version-0.13.14 docs-doc-page docs-doc-id-dev-from-sources" data-has-hydrated="false">
+<head>
+<meta charset="UTF-8">
+<meta name="generator" content="Docusaurus v3.10.2">
+<title data-rh="true">Installing from sources | Almond</title><meta data-rh="true" name="viewport" content="width=device-width,initial-scale=1"><meta data-rh="true" name="twitter:card" content="summary_large_image"><meta data-rh="true" property="og:url" content="https://almond.sh/docs/0.13.14/dev-from-sources/"><meta data-rh="true" property="og:locale" content="en"><meta data-rh="true" name="docusaurus_locale" content="en"><meta data-rh="true" name="docsearch:language" content="en"><meta data-rh="true" name="docusaurus_version" content="0.13.14"><meta data-rh="true" name="docusaurus_tag" content="docs-default-0.13.14"><meta data-rh="true" name="docsearch:version" content="0.13.14"><meta data-rh="true" name="docsearch:docusaurus_tag" content="docs-default-0.13.14"><meta data-rh="true" property="og:title" content="Installing from sources | Almond"><meta data-rh="true" name="description" content="Prerequisites"><meta data-rh="true" property="og:description" content="Prerequisites"><link data-rh="true" rel="icon" href="/logos/impure-logos-almond-0.svg"><link data-rh="true" rel="canonical" href="https://almond.sh/docs/0.13.14/dev-from-sources/"><link data-rh="true" rel="alternate" href="https://almond.sh/docs/0.13.14/dev-from-sources/" hreflang="en"><link data-rh="true" rel="alternate" href="https://almond.sh/docs/0.13.14/dev-from-sources/" hreflang="x-default"><script data-rh="true" type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Installing from sources","item":"https://almond.sh/docs/0.13.14/dev-from-sources"}]}</script><link rel="alternate" type="application/rss+xml" href="/blog/rss.xml" title="Almond RSS Feed">
+<link rel="alternate" type="application/atom+xml" href="/blog/atom.xml" title="Almond Atom Feed"><link rel="stylesheet" href="/assets/css/styles.97f15924.css">
+<script src="/assets/js/runtime~main.89516cc3.js" defer="defer"></script>
+<script src="/assets/js/main.00070028.js" defer="defer"></script>
+</head>
+<body>
+<svg style="display: none;"><defs>
+<symbol id="theme-svg-external-link" viewBox="0 0 24 24"><path fill="currentColor" d="M21 13v10h-21v-19h12v2h-10v15h17v-8h2zm3-12h-10.988l4.035 4-6.977 7.07 2.828 2.828 6.977-7.07 4.125 4.172v-11z"/></symbol>
+</defs></svg>
+<script>!function(){var t=function(){try{return new URLSearchParams(window.location.search).get("docusaurus-theme")}catch(t){}}()||function(){try{return window.localStorage.getItem("theme")}catch(t){}}();document.documentElement.setAttribute("data-theme",t||"light"),document.documentElement.setAttribute("data-theme-choice",t||"light")}(),function(){try{const c=new URLSearchParams(window.location.search).entries();for(var[t,e]of c)if(t.startsWith("docusaurus-data-")){var a=t.replace("docusaurus-data-","data-");document.documentElement.setAttribute(a,e)}}catch(t){}}()</script><div id="__docusaurus"><link rel="preload" as="image" href="/logos/impure-logos-almond-0.svg"><div role="region" aria-label="Skip to main content"><a class="skipToContent_fXgn" href="#__docusaurus_skipToContent_fallback">Skip to main content</a></div><nav aria-label="Main" class="theme-layout-navbar navbar navbar--fixed-top navbar--dark"><div class="navbar__inner"><div class="theme-layout-navbar-left navbar__items"><button aria-label="Toggle navigation bar" aria-expanded="false" class="navbar__toggle clean-btn" type="button"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><path stroke="currentColor" stroke-linecap="round" stroke-miterlimit="10" stroke-width="2" d="M4 7h22M4 15h22M4 23h22"></path></svg></button><a class="navbar__brand" href="/"><div class="navbar__logo"><img src="/logos/impure-logos-almond-0.svg" alt="Almond logo" class="themedComponent_mlkZ themedComponent--light_NVdE"><img src="/logos/impure-logos-almond-0.svg" alt="Almond logo" class="themedComponent_mlkZ themedComponent--dark_xIcU"></div><b class="navbar__title text--truncate">Almond</b></a></div><div class="theme-layout-navbar-right navbar__items navbar__items--right"><a aria-current="page" class="navbar__item navbar__link navbar__link--active" href="/docs/0.13.14/intro/">Docs</a><a class="navbar__item navbar__link" href="/blog/">Blog</a><div class="navbar__item dropdown dropdown--hoverable dropdown--right"><a aria-current="page" class="navbar__link active" aria-haspopup="true" aria-expanded="false" role="button" href="/docs/0.13.14/dev-from-sources/">0.13.14</a><ul class="dropdown__menu"><li><a class="dropdown__link" href="/docs/next/dev-from-sources/">Next</a></li><li><a class="dropdown__link" href="/docs/dev-from-sources/">0.16.0</a></li><li><a class="dropdown__link" href="/docs/0.15.0/dev-from-sources/">0.15.0</a></li><li><a class="dropdown__link" href="/docs/0.14.1/dev-from-sources/">0.14.1</a></li><li><a class="dropdown__link" href="/docs/0.14.0-RC15/dev-from-sources/">0.14.0-RC15</a></li><li><a class="dropdown__link" href="/docs/0.14.0-RC14/dev-from-sources/">0.14.0-RC14</a></li><li><a class="dropdown__link" href="/docs/0.14.0-RC12/dev-from-sources/">0.14.0-RC12</a></li><li><a class="dropdown__link" href="/docs/0.14.0-RC11/dev-from-sources/">0.14.0-RC11</a></li><li><a class="dropdown__link" href="/docs/0.14.0-RC8/dev-from-sources/">0.14.0-RC8</a></li><li><a class="dropdown__link" href="/docs/0.14.0-RC7/dev-from-sources/">0.14.0-RC7</a></li><li><a class="dropdown__link" href="/docs/0.14.0-RC6/dev-from-sources/">0.14.0-RC6</a></li><li><a class="dropdown__link" href="/docs/0.14.0-RC5/dev-from-sources/">0.14.0-RC5</a></li><li><a class="dropdown__link" href="/docs/0.14.0-RC3/dev-from-sources/">0.14.0-RC3</a></li><li><a class="dropdown__link" href="/docs/0.14.0-RC2/dev-from-sources/">0.14.0-RC2</a></li><li><a class="dropdown__link" href="/docs/0.14.0-RC1/dev-from-sources/">0.14.0-RC1</a></li><li><a aria-current="page" class="dropdown__link dropdown__link--active" href="/docs/0.13.14/dev-from-sources/">0.13.14</a></li><li><a class="dropdown__link" href="/docs/0.13.13/dev-from-sources/">0.13.13</a></li><li><a class="dropdown__link" href="/docs/0.13.11/dev-from-sources/">0.13.11</a></li><li><a class="dropdown__link" href="/docs/0.13.8/dev-from-sources/">0.13.8</a></li><li><a class="dropdown__link" href="/docs/0.13.7/dev-from-sources/">0.13.7</a></li><li><a class="dropdown__link" href="/docs/0.13.6/dev-from-sources/">0.13.6</a></li><li><a class="dropdown__link" href="/docs/0.13.4/dev-from-sources/">0.13.4</a></li><li><a class="dropdown__link" href="/docs/0.13.3/dev-from-sources/">0.13.3</a></li><li><a class="dropdown__link" href="/docs/0.13.2/dev-from-sources/">0.13.2</a></li><li><a class="dropdown__link" href="/docs/0.13.1/dev-from-sources/">0.13.1</a></li><li><a class="dropdown__link" href="/docs/0.13.0/dev-from-sources/">0.13.0</a></li><li><a class="dropdown__link" href="/docs/0.10.9/dev-from-sources/">0.10.9</a></li><li><a class="dropdown__link" href="/docs/0.10.8/dev-from-sources/">0.10.8</a></li><li><a class="dropdown__link" href="/docs/0.10.7/dev-from-sources/">0.10.7</a></li><li><a class="dropdown__link" href="/docs/0.10.6/dev-from-sources/">0.10.6</a></li><li><a class="dropdown__link" href="/docs/0.10.3/dev-from-sources/">0.10.3</a></li><li><a class="dropdown__link" href="/docs/0.10.0/dev-from-sources/">0.10.0</a></li><li><a class="dropdown__link" href="/docs/0.9.1/dev-from-sources/">0.9.1</a></li><li><a class="dropdown__link" href="/docs/0.9.0/dev-from-sources/">0.9.0</a></li><li><a class="dropdown__link" href="/docs/0.8.2/dev-from-sources/">0.8.2</a></li><li><a class="dropdown__link" href="/docs/0.8.1/dev-from-sources/">0.8.1</a></li><li><a class="dropdown__link" href="/docs/0.6.0/dev-from-sources/">0.6.0</a></li><li><a class="dropdown__link" href="/docs/0.5.0/dev-from-sources/">0.5.0</a></li><li><a class="dropdown__link" href="/docs/0.4.0/dev-from-sources/">0.4.0</a></li><li><a class="dropdown__link" href="/docs/0.3.1/dev-from-sources/">0.3.1</a></li><li><a class="dropdown__link" href="/docs/0.3.0/dev-from-sources/">0.3.0</a></li><li><a class="dropdown__link" href="/docs/0.2.2/dev-from-sources/">0.2.2</a></li><li><a class="dropdown__link" href="/versions/">All versions</a></li></ul></div><a href="https://github.com/almond-sh/almond" target="_blank" rel="noopener noreferrer" class="navbar__item navbar__link">GitHub<svg width="13.5" height="13.5" aria-label="(opens in new tab)" class="iconExternalLink_nPIU"><use href="#theme-svg-external-link"></use></svg></a><div class="toggle_vylO colorModeToggle_DEke"><button class="clean-btn toggleButton_gllP toggleButtonDisabled_aARS darkNavbarColorModeToggle_X3D1" type="button" disabled="" title="system mode" aria-label="Switch between dark and light mode (currently system mode)"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" class="toggleIcon_g3eP lightToggleIcon_pyhR"><path fill="currentColor" d="M12,9c1.65,0,3,1.35,3,3s-1.35,3-3,3s-3-1.35-3-3S10.35,9,12,9 M12,7c-2.76,0-5,2.24-5,5s2.24,5,5,5s5-2.24,5-5 S14.76,7,12,7L12,7z M2,13l2,0c0.55,0,1-0.45,1-1s-0.45-1-1-1l-2,0c-0.55,0-1,0.45-1,1S1.45,13,2,13z M20,13l2,0c0.55,0,1-0.45,1-1 s-0.45-1-1-1l-2,0c-0.55,0-1,0.45-1,1S19.45,13,20,13z M11,2v2c0,0.55,0.45,1,1,1s1-0.45,1-1V2c0-0.55-0.45-1-1-1S11,1.45,11,2z M11,20v2c0,0.55,0.45,1,1,1s1-0.45,1-1v-2c0-0.55-0.45-1-1-1C11.45,19,11,19.45,11,20z M5.99,4.58c-0.39-0.39-1.03-0.39-1.41,0 c-0.39,0.39-0.39,1.03,0,1.41l1.06,1.06c0.39,0.39,1.03,0.39,1.41,0s0.39-1.03,0-1.41L5.99,4.58z M18.36,16.95 c-0.39-0.39-1.03-0.39-1.41,0c-0.39,0.39-0.39,1.03,0,1.41l1.06,1.06c0.39,0.39,1.03,0.39,1.41,0c0.39-0.39,0.39-1.03,0-1.41 L18.36,16.95z M19.42,5.99c0.39-0.39,0.39-1.03,0-1.41c-0.39-0.39-1.03-0.39-1.41,0l-1.06,1.06c-0.39,0.39-0.39,1.03,0,1.41 s1.03,0.39,1.41,0L19.42,5.99z M7.05,18.36c0.39-0.39,0.39-1.03,0-1.41c-0.39-0.39-1.03-0.39-1.41,0l-1.06,1.06 c-0.39,0.39-0.39,1.03,0,1.41s1.03,0.39,1.41,0L7.05,18.36z"></path></svg><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" class="toggleIcon_g3eP darkToggleIcon_wfgR"><path fill="currentColor" d="M9.37,5.51C9.19,6.15,9.1,6.82,9.1,7.5c0,4.08,3.32,7.4,7.4,7.4c0.68,0,1.35-0.09,1.99-0.27C17.45,17.19,14.93,19,12,19 c-3.86,0-7-3.14-7-7C5,9.07,6.81,6.55,9.37,5.51z M12,3c-4.97,0-9,4.03-9,9s4.03,9,9,9s9-4.03,9-9c0-0.46-0.04-0.92-0.1-1.36 c-0.98,1.37-2.58,2.26-4.4,2.26c-2.98,0-5.4-2.42-5.4-5.4c0-1.81,0.89-3.42,2.26-4.4C12.92,3.04,12.46,3,12,3L12,3z"></path></svg><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" class="toggleIcon_g3eP systemToggleIcon_QzmC"><path fill="currentColor" d="m12 21c4.971 0 9-4.029 9-9s-4.029-9-9-9-9 4.029-9 9 4.029 9 9 9zm4.95-13.95c1.313 1.313 2.05 3.093 2.05 4.95s-0.738 3.637-2.05 4.95c-1.313 1.313-3.093 2.05-4.95 2.05v-14c1.857 0 3.637 0.737 4.95 2.05z"></path></svg></button></div><div class="navbarSearchContainer_Bca1"><div class="navbar__search searchBarContainer_NW3z" dir="ltr"><svg aria-hidden="true" class="searchIcon_T3tP" focusable="false" viewBox="0 0 16 16"><path fill="currentColor" d="M6.02945 10.20327a4.17382 4.17382 0 1 1 4.17382-4.17382 4.15609 4.15609 0 0 1-4.17382 4.17382Zm9.69195 4.2199-4.8225-4.82338A5.88021 5.88021 0 0 0 12.058 6.02856 6.00467 6.00467 0 1 0 9.59979 10.8989l4.82338 4.82338a.89729.89729 0 0 0 1.29912 0 .89749.89749 0 0 0-.00087-1.29909Z"></path></svg><input placeholder="Search" aria-label="Search" class="navbar__search-input searchInput_YFbd" value=""><div class="loadingRing_RJI3 searchBarLoadingRing_YnHq"><div></div><div></div><div></div><div></div></div></div></div></div></div><div role="presentation" class="navbar-sidebar__backdrop"></div></nav><div id="__docusaurus_skipToContent_fallback" class="theme-layout-main main-wrapper mainWrapper_z2l0"><div class="docsWrapper_hBAB"><button aria-label="Scroll back to top" class="clean-btn theme-back-to-top-button backToTopButton_sjWU" type="button"></button><div class="docRoot_UBD9"><aside class="theme-doc-sidebar-container docSidebarContainer_YfHR"><div class="sidebarViewport_aRkj"><div class="sidebar_njMd"><nav aria-label="Docs sidebar" class="menu thin-scrollbar menu_SIkG"><ul class="theme-doc-sidebar-menu menu__list"><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-1 menu__list-item"><div class="menu__list-item-collapsible"><a class="categoryLink_byQd menu__link menu__link--sublist menu__link--sublist-caret" role="button" aria-expanded="true" href="/docs/0.13.14/intro/"><span class="categoryLinkLabel_W154">Intro</span></a></div><ul class="menu__list"><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class="menu__link" tabindex="0" href="/docs/0.13.14/intro/"><span class="linkLabel_WmDU">Overview</span></a></li></ul></li><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-1 menu__list-item"><div class="menu__list-item-collapsible"><a class="categoryLink_byQd menu__link menu__link--sublist menu__link--sublist-caret" role="button" aria-expanded="true" href="/docs/0.13.14/try-mybinder/"><span class="categoryLinkLabel_W154">Try it</span></a></div><ul class="menu__list"><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class="menu__link" tabindex="0" href="/docs/0.13.14/try-mybinder/"><span class="linkLabel_WmDU">mybinder</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class="menu__link" tabindex="0" href="/docs/0.13.14/try-docker/"><span class="linkLabel_WmDU">docker</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class="menu__link" tabindex="0" href="/docs/0.13.14/try-deepnote/"><span class="linkLabel_WmDU">deepnote</span></a></li></ul></li><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-1 menu__list-item"><div class="menu__list-item-collapsible"><a class="categoryLink_byQd menu__link menu__link--sublist menu__link--sublist-caret" role="button" aria-expanded="true" href="/docs/0.13.14/quick-start-install/"><span class="categoryLinkLabel_W154">Installation</span></a></div><ul class="menu__list"><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class="menu__link" tabindex="0" href="/docs/0.13.14/quick-start-install/"><span class="linkLabel_WmDU">Installation</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class="menu__link" tabindex="0" href="/docs/0.13.14/install-options/"><span class="linkLabel_WmDU">Options</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class="menu__link" tabindex="0" href="/docs/0.13.14/install-multiple/"><span class="linkLabel_WmDU">Multiple kernels</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class="menu__link" tabindex="0" href="/docs/0.13.14/install-versions/"><span class="linkLabel_WmDU">Versions</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class="menu__link" tabindex="0" href="/docs/0.13.14/install-other/"><span class="linkLabel_WmDU">Other</span></a></li></ul></li><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-1 menu__list-item"><div class="menu__list-item-collapsible"><a class="categoryLink_byQd menu__link menu__link--sublist menu__link--sublist-caret" role="button" aria-expanded="true" href="/docs/0.13.14/usage-plotting/"><span class="categoryLinkLabel_W154">Usage</span></a></div><ul class="menu__list"><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class="menu__link" tabindex="0" href="/docs/0.13.14/usage-plotting/"><span class="linkLabel_WmDU">Plotting</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class="menu__link" tabindex="0" href="/docs/0.13.14/usage-spark/"><span class="linkLabel_WmDU">Spark</span></a></li></ul></li><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-1 menu__list-item"><div class="menu__list-item-collapsible"><a class="categoryLink_byQd menu__link menu__link--sublist menu__link--sublist-caret" role="button" aria-expanded="true" href="/docs/0.13.14/api/"><span class="categoryLinkLabel_W154">User API</span></a></div><ul class="menu__list"><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class="menu__link" tabindex="0" href="/docs/0.13.14/api/"><span class="linkLabel_WmDU">Intro</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class="menu__link" tabindex="0" href="/docs/0.13.14/api-ammonite/"><span class="linkLabel_WmDU">Ammonite API</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class="menu__link" tabindex="0" href="/docs/0.13.14/api-jupyter/"><span class="linkLabel_WmDU">Almond Jupyter API</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class="menu__link" tabindex="0" href="/docs/0.13.14/api-access-instances/"><span class="linkLabel_WmDU">Access API instances</span></a></li></ul></li><li class="theme-doc-sidebar-item-category theme-doc-sidebar-item-category-level-1 menu__list-item"><div class="menu__list-item-collapsible"><a class="categoryLink_byQd menu__link menu__link--sublist menu__link--sublist-caret menu__link--active" role="button" aria-expanded="true" href="/docs/0.13.14/dev-from-sources/"><span class="categoryLinkLabel_W154">Development</span></a></div><ul class="menu__list"><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class="menu__link menu__link--active" aria-current="page" tabindex="0" href="/docs/0.13.14/dev-from-sources/"><span class="linkLabel_WmDU">Installing from sources</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class="menu__link" tabindex="0" href="/docs/0.13.14/dev-custom-kernel/"><span class="linkLabel_WmDU">Writing custom kernels</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class="menu__link" tabindex="0" href="/docs/0.13.14/dev-libraries/"><span class="linkLabel_WmDU">Writing libraries interacting with Jupyter</span></a></li><li class="theme-doc-sidebar-item-link theme-doc-sidebar-item-link-level-2 menu__list-item"><a class="menu__link" tabindex="0" href="/docs/0.13.14/dev-website/"><span class="linkLabel_WmDU">Generate the website</span></a></li></ul></li></ul></nav></div></div></aside><main class="docMainContainer_TBSr"><div class="container padding-top--md padding-bottom--lg"><div class="row"><div class="col docItemCol_VOVn"><div class="theme-doc-version-banner alert alert--warning margin-bottom--md" role="alert"><div>This is documentation for <!-- -->Almond<!-- --> <b>0.13.14</b>, which is no longer actively maintained.</div><div class="margin-top--md">For up-to-date documentation, see the <b><a href="/docs/dev-from-sources/">latest version</a></b> (<!-- -->0.16.0<!-- -->).</div></div><div class="docItemContainer_Djhp"><article><nav class="theme-doc-breadcrumbs breadcrumbsContainer_Z_bl" aria-label="Breadcrumbs"><ul class="breadcrumbs"><li class="breadcrumbs__item"><a aria-label="Home page" class="breadcrumbs__link" href="/"><svg viewBox="0 0 24 24" class="breadcrumbHomeIcon_YNFT"><path d="M10 19v-5h4v5c0 .55.45 1 1 1h3c.55 0 1-.45 1-1v-7h1.7c.46 0 .68-.57.33-.87L12.67 3.6c-.38-.34-.96-.34-1.34 0l-8.36 7.53c-.34.3-.13.87.33.87H5v7c0 .55.45 1 1 1h3c.55 0 1-.45 1-1z" fill="currentColor"></path></svg></a></li><li class="breadcrumbs__item"><span class="breadcrumbs__link">Development</span></li><li class="breadcrumbs__item breadcrumbs__item--active"><span class="breadcrumbs__link">Installing from sources</span></li></ul></nav><span class="theme-doc-version-badge badge badge--secondary">Version: 0.13.14</span><div class="tocCollapsible_ETCw theme-doc-toc-mobile tocMobile_ITEo"><button type="button" class="clean-btn tocCollapsibleButton_TO0P">On this page</button></div><div class="theme-doc-markdown markdown"><header><h1>Installing from sources</h1></header><h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="prerequisites">Prerequisites<a href="#prerequisites" class="hash-link" aria-label="Direct link to Prerequisites" title="Direct link to Prerequisites" translate="no">​</a></h2>
+<p>Ensure a JDK (Java Development Kit) is installed on your machine. Java versions 8 or 11
+are recommended, with 8 as minimum version. If you don&#x27;t already have a JDK installed,
+you can install one by following the instructions on the
+<a href="https://adoptopenjdk.net" target="_blank" rel="noopener noreferrer" class="">AdoptOpenJDK website</a>, or by grabbing the
+<a href="https://get-coursier.io/docs/cli-installation.html#native-launcher" target="_blank" rel="noopener noreferrer" class="">coursier</a> command-line
+and using its <a href="https://get-coursier.io/docs/cli-java.html#setting-a-default-jvm-version" target="_blank" rel="noopener noreferrer" class=""><code>cs java</code> command</a>.
+Your OS package manager (<code>brew</code>, <code>apt</code>, …) may also offer to install a JDK for you.</p>
+<p>Once a JDK is installed, you should be able to run the <code>java</code> command, like</p>
+<div class="language-text codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-text codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#393A34"><span class="token plain">$ java -version</span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">java version &quot;1.8.0_121&quot;</span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">Java(TM) SE Runtime Environment (build 1.8.0_121-b13)</span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">Java HotSpot(TM) 64-Bit Server VM (build 25.121-b13, mixed mode)</span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">$ javac -version</span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">javac 1.8.0_121</span><br></div></code></pre></div></div>
+<p>Check-out the sources with git:</p>
+<div class="language-text codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-text codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#393A34"><span class="token plain">$ git clone https://github.com/almond-sh/almond.git</span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">$ cd almond</span><br></div></code></pre></div></div>
+<p>Almond is built with <a href="https://com-lihaoyi.github.io/mill" target="_blank" rel="noopener noreferrer" class="">mill</a>. A mill
+launcher ships with almond, so that you don&#x27;t need to install mill yourself.
+We list below useful commands, to help get you started using mill to build almond.</p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="run-a-jupyter-notebook-server-without-installing-a-kernel">Run a Jupyter notebook server without installing a kernel<a href="#run-a-jupyter-notebook-server-without-installing-a-kernel" class="hash-link" aria-label="Direct link to Run a Jupyter notebook server without installing a kernel" title="Direct link to Run a Jupyter notebook server without installing a kernel" translate="no">​</a></h2>
+<div class="language-text codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-text codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#393A34"><span class="token plain">$ ./mill -i jupyter</span><br></div></code></pre></div></div>
+<p>This should</p>
+<ul>
+<li class="">build an almond launcher, then</li>
+<li class="">start JupyterLab in the current directory.</li>
+</ul>
+<p>From the JupyterLab instance, select the kernel &quot;Scala (sources)&quot;.</p>
+<p>Optionally, pass a Scala version and / or JupyterLab options, like</p>
+<div class="language-text codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-text codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#393A34"><span class="token plain">$ ./mill -i jupyter 2.12.13</span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">$ ./mill -i jupyter --ip=192.168.0.1</span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">$ ./mill -i jupyter 2.12.13 --ip=192.168.0.1</span><br></div></code></pre></div></div>
+<p>(If specified, the Scala version needs to be passed first.)</p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="build-a-kernel-launcher">Build a kernel launcher<a href="#build-a-kernel-launcher" class="hash-link" aria-label="Direct link to Build a kernel launcher" title="Direct link to Build a kernel launcher" translate="no">​</a></h2>
+<div class="language-text codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-text codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#393A34"><span class="token plain">$ ./mill launcher</span><br></div></code></pre></div></div>
+<p>Once done building, this should print the path to the kernel launcher, like
+<code>out/scala/scala-kernel/2.13.4/unixLauncher/dest/launcher</code>.</p>
+<p>Optionally, pass a Scala version, like</p>
+<div class="language-text codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-text codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#393A34"><span class="token plain">$ ./mill launcher 2.12.13</span><br></div></code></pre></div></div>
+<p>You can then run that launcher to install it on your system:</p>
+<div class="language-text codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-text codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#393A34"><span class="token plain">$ out/scala/scala-kernel/2.13.4/unixLauncher/dest/launcher --install</span><br></div></code></pre></div></div>
+<p>Pass <code>--help</code> or see <a class="" href="/docs/0.13.14/install-options/">this page</a> for the available options.</p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="watch-for-source-changes">Watch for source changes<a href="#watch-for-source-changes" class="hash-link" aria-label="Direct link to Watch for source changes" title="Direct link to Watch for source changes" translate="no">​</a></h2>
+<p>You can re-build a launcher upon source changes with</p>
+<div class="language-text codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-text codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#393A34"><span class="token plain">$ ./mill -w launcher</span><br></div></code></pre></div></div>
+<p>If you <a href="#run-a-jupyter-notebook-server-without-installing-a-kernel" class="">ran a JupyterLab server from the almond sources</a>,
+you can restart the kernel from a notebook via JupyterLab to pick a newly built launcher. If you passed a Scala
+version to <code>./mill jupyter</code>, beware to pass the same version to <code>./mill -w launcher</code>.</p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="useful-commands">Useful commands<a href="#useful-commands" class="hash-link" aria-label="Direct link to Useful commands" title="Direct link to Useful commands" translate="no">​</a></h2>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="list-available-scala-versions">List available Scala versions<a href="#list-available-scala-versions" class="hash-link" aria-label="Direct link to List available Scala versions" title="Direct link to List available Scala versions" translate="no">​</a></h3>
+<div class="language-text codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-text codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#393A34"><span class="token plain">$ ./mill scalaVersions</span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">2.13.4</span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">2.13.3</span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">…</span><br></div></code></pre></div></div>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="print-the-latest-supported-scala-213-version">Print the latest supported Scala 2.13 version<a href="#print-the-latest-supported-scala-213-version" class="hash-link" aria-label="Direct link to Print the latest supported Scala 2.13 version" title="Direct link to Print the latest supported Scala 2.13 version" translate="no">​</a></h3>
+<div class="language-text codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-text codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#393A34"><span class="token plain">$ ./mill scala213</span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">2.13.4</span><br></div></code></pre></div></div>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="print-the-latest-supported-scala-212-version">Print the latest supported Scala 2.12 version<a href="#print-the-latest-supported-scala-212-version" class="hash-link" aria-label="Direct link to Print the latest supported Scala 2.12 version" title="Direct link to Print the latest supported Scala 2.12 version" translate="no">​</a></h3>
+<div class="language-text codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-text codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#393A34"><span class="token plain">$ ./mill scala212</span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">2.12.13</span><br></div></code></pre></div></div>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="compile-all-modules-for-a-scala-version">Compile all modules for a Scala version<a href="#compile-all-modules-for-a-scala-version" class="hash-link" aria-label="Direct link to Compile all modules for a Scala version" title="Direct link to Compile all modules for a Scala version" translate="no">​</a></h3>
+<div class="language-text codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-text codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#393A34"><span class="token plain">$ ./mill &#x27;__[2.13.4].compile&#x27;</span><br></div></code></pre></div></div>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="compile-all-modules-for-a-scala-version-and-watch-source-changes">Compile all modules for a Scala version and watch source changes<a href="#compile-all-modules-for-a-scala-version-and-watch-source-changes" class="hash-link" aria-label="Direct link to Compile all modules for a Scala version and watch source changes" title="Direct link to Compile all modules for a Scala version and watch source changes" translate="no">​</a></h3>
+<div class="language-text codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-text codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#393A34"><span class="token plain">$ ./mill -w &#x27;__[2.13.4].compile&#x27;</span><br></div></code></pre></div></div>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="compile-all-tests-for-a-scala-version">Compile all tests for a Scala version<a href="#compile-all-tests-for-a-scala-version" class="hash-link" aria-label="Direct link to Compile all tests for a Scala version" title="Direct link to Compile all tests for a Scala version" translate="no">​</a></h3>
+<div class="language-text codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-text codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#393A34"><span class="token plain">$ ./mill &#x27;__[2.13.4].test.compile&#x27;</span><br></div></code></pre></div></div>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="compile-all-tests-for-a-scala-version-and-watch-source-changes">Compile all tests for a Scala version and watch source changes<a href="#compile-all-tests-for-a-scala-version-and-watch-source-changes" class="hash-link" aria-label="Direct link to Compile all tests for a Scala version and watch source changes" title="Direct link to Compile all tests for a Scala version and watch source changes" translate="no">​</a></h3>
+<div class="language-text codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-text codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#393A34"><span class="token plain">$ ./mill -w &#x27;__[2.13.4].test.compile&#x27;</span><br></div></code></pre></div></div>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="run-all-tests-for-a-scala-version-and-watch-source-changes">Run all tests for a Scala version and watch source changes<a href="#run-all-tests-for-a-scala-version-and-watch-source-changes" class="hash-link" aria-label="Direct link to Run all tests for a Scala version and watch source changes" title="Direct link to Run all tests for a Scala version and watch source changes" translate="no">​</a></h3>
+<div class="language-text codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-text codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#393A34"><span class="token plain">$ ./mill -w &#x27;__[2.13.4].test&#x27;</span><br></div></code></pre></div></div>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="compile-specific-modules">Compile specific modules<a href="#compile-specific-modules" class="hash-link" aria-label="Direct link to Compile specific modules" title="Direct link to Compile specific modules" translate="no">​</a></h3>
+<div class="language-text codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-text codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#393A34"><span class="token plain">$ ./mill &#x27;scala.scala-kernel[2.13.4].compile&#x27;</span><br></div></code></pre></div></div>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="generate-metals-configuration-files">Generate Metals configuration files<a href="#generate-metals-configuration-files" class="hash-link" aria-label="Direct link to Generate Metals configuration files" title="Direct link to Generate Metals configuration files" translate="no">​</a></h3>
+<p>It is recommended to generate Metals configuration files manually, rather
+than letting Metals load the project itself. In order to do that, run</p>
+<div class="language-text codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-text codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#393A34"><span class="token plain">$ ./mill mill.contrib.Bloop/install</span><br></div></code></pre></div></div>
+<p>If you&#x27;re using Metals from VSCode, you can then run the
+&quot;Metals: Connect to build server&quot; command to take into account the newly
+generated files.</p>
+<p>If the command above takes too long to run, comment out Scala versions in
+<code>deps.sc</code>. If no 2.12 versions are left, also comment out the few 2.12-specific
+projects in <code>build.sc</code> (look for <code>212</code> to find them). Same if no 2.13 versions
+are left (look for <code>213</code> to spot 2.13-specific projects).</p>
+<h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="generate-intellij-idea-configuration-files">Generate IntelliJ IDEA configuration files<a href="#generate-intellij-idea-configuration-files" class="hash-link" aria-label="Direct link to Generate IntelliJ IDEA configuration files" title="Direct link to Generate IntelliJ IDEA configuration files" translate="no">​</a></h3>
+<p>It is recommended to <a href="https://com-lihaoyi.github.io/mill/mill/Installation_IDE_Support.html#_intellij_idea_support" target="_blank" rel="noopener noreferrer" class="">manually generate IntelliJ configuration files</a>,
+rather than letting IntelliJ load the project itself. In order to do that, run</p>
+<div class="language-text codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-text codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#393A34"><span class="token plain">$ ./mill mill.scalalib.GenIdea/idea</span><br></div></code></pre></div></div>
+<p>You can then open the project in IntelliJ.
+IntelliJ should also automatically pick those files when they are overwritten.</p>
+<p>Just like for Metals above, you may benefit from disabling all but one Scala
+version (see above for more details).</p>
+<h2 class="anchor anchorTargetStickyNavbar_Vzrq" id="validate-the-example-notebooks">Validate the example notebooks<a href="#validate-the-example-notebooks" class="hash-link" aria-label="Direct link to Validate the example notebooks" title="Direct link to Validate the example notebooks" translate="no">​</a></h2>
+<p>Example notebooks live under <code>examples/</code>. These are run
+on the CI using nbconvert, and the resulting outputs are
+compared to the committed ones. Any difference results
+in the examples job on the CI to fail.</p>
+<p>To validate the examples locally, run</p>
+<div class="language-text codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-text codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#393A34"><span class="token plain">$ ./mill -i validateExamples</span><br></div></code></pre></div></div>
+<p>Optionally, you can pass a glob to filter notebook names:</p>
+<div class="language-text codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-text codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#393A34"><span class="token plain">$ ./mill -i validateExamples &#x27;scalapy*&#x27;</span><br></div></code></pre></div></div></div></article><nav class="docusaurus-mt-lg pagination-nav" aria-label="Docs pages"><a class="pagination-nav__link pagination-nav__link--prev" href="/docs/0.13.14/api-access-instances/"><div class="pagination-nav__sublabel">Previous</div><div class="pagination-nav__label">Access API instances</div></a><a class="pagination-nav__link pagination-nav__link--next" href="/docs/0.13.14/dev-custom-kernel/"><div class="pagination-nav__sublabel">Next</div><div class="pagination-nav__label">Writing custom kernels</div></a></nav></div></div><div class="col col--3"><div class="tableOfContents_bqdL thin-scrollbar theme-doc-toc-desktop"><ul class="table-of-contents table-of-contents__left-border"><li><a href="#prerequisites" class="table-of-contents__link toc-highlight">Prerequisites</a></li><li><a href="#run-a-jupyter-notebook-server-without-installing-a-kernel" class="table-of-contents__link toc-highlight">Run a Jupyter notebook server without installing a kernel</a></li><li><a href="#build-a-kernel-launcher" class="table-of-contents__link toc-highlight">Build a kernel launcher</a></li><li><a href="#watch-for-source-changes" class="table-of-contents__link toc-highlight">Watch for source changes</a></li><li><a href="#useful-commands" class="table-of-contents__link toc-highlight">Useful commands</a><ul><li><a href="#list-available-scala-versions" class="table-of-contents__link toc-highlight">List available Scala versions</a></li><li><a href="#print-the-latest-supported-scala-213-version" class="table-of-contents__link toc-highlight">Print the latest supported Scala 2.13 version</a></li><li><a href="#print-the-latest-supported-scala-212-version" class="table-of-contents__link toc-highlight">Print the latest supported Scala 2.12 version</a></li><li><a href="#compile-all-modules-for-a-scala-version" class="table-of-contents__link toc-highlight">Compile all modules for a Scala version</a></li><li><a href="#compile-all-modules-for-a-scala-version-and-watch-source-changes" class="table-of-contents__link toc-highlight">Compile all modules for a Scala version and watch source changes</a></li><li><a href="#compile-all-tests-for-a-scala-version" class="table-of-contents__link toc-highlight">Compile all tests for a Scala version</a></li><li><a href="#compile-all-tests-for-a-scala-version-and-watch-source-changes" class="table-of-contents__link toc-highlight">Compile all tests for a Scala version and watch source changes</a></li><li><a href="#run-all-tests-for-a-scala-version-and-watch-source-changes" class="table-of-contents__link toc-highlight">Run all tests for a Scala version and watch source changes</a></li><li><a href="#compile-specific-modules" class="table-of-contents__link toc-highlight">Compile specific modules</a></li><li><a href="#generate-metals-configuration-files" class="table-of-contents__link toc-highlight">Generate Metals configuration files</a></li><li><a href="#generate-intellij-idea-configuration-files" class="table-of-contents__link toc-highlight">Generate IntelliJ IDEA configuration files</a></li></ul></li><li><a href="#validate-the-example-notebooks" class="table-of-contents__link toc-highlight">Validate the example notebooks</a></li></ul></div></div></div></div></main></div></div></div><footer class="theme-layout-footer footer footer--dark"><div class="container container-fluid"><div class="row footer__links"><div class="theme-layout-footer-column col footer__col"><div class="footer__title">Docs</div><ul class="footer__items clean-list"><li class="footer__item"><a class="footer__link-item" href="/docs/intro/">Overview</a></li><li class="footer__item"><a class="footer__link-item" href="/docs/quick-start-install/">Installation</a></li><li class="footer__item"><a class="footer__link-item" href="/docs/usage-notebooks/">Notebook basics</a></li><li class="footer__item"><a class="footer__link-item" href="/docs/api/">User API</a></li></ul></div><div class="theme-layout-footer-column col footer__col"><div class="footer__title">Community</div><ul class="footer__items clean-list"><li class="footer__item"><a href="https://gitter.im/alexarchambault/jupyter-scala" target="_blank" rel="noopener noreferrer" class="footer__link-item">Gitter room<svg width="13.5" height="13.5" aria-label="(opens in new tab)" class="iconExternalLink_nPIU"><use href="#theme-svg-external-link"></use></svg></a></li></ul></div><div class="theme-layout-footer-column col footer__col"><div class="footer__title">More</div><ul class="footer__items clean-list"><li class="footer__item"><a class="footer__link-item" href="/blog/">Blog</a></li><li class="footer__item"><a href="https://github.com/almond-sh/almond" target="_blank" rel="noopener noreferrer" class="footer__link-item">GitHub<svg width="13.5" height="13.5" aria-label="(opens in new tab)" class="iconExternalLink_nPIU"><use href="#theme-svg-external-link"></use></svg></a></li></ul></div></div><div class="footer__bottom text--center"><div class="footer__copyright">Copyright © 2026 Almond contributors</div></div></div></footer></div>
+</body>
 </html>

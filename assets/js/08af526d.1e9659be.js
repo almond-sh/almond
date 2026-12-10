@@ -1,0 +1,1 @@
+"use strict";(globalThis.webpackChunk||=[]).push([[30529],{41344(t){t.exports=JSON.parse('{"metadata":{"permalink":"/blog","page":1,"postsPerPage":10,"totalPages":1,"totalCount":2,"blogDescription":"Blog","blogTitle":"Blog"}}')}}]);

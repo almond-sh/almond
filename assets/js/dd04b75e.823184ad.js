@@ -1,0 +1,1 @@
+"use strict";(globalThis.webpackChunk||=[]).push([[21672],{33024(a){a.exports=JSON.parse('{"authors":[{"name":"Alexandre Archambault","url":"https://github.com/alexarchambault","key":"alexarchambault","page":null,"count":2}]}')}}]);
