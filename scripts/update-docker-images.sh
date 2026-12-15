@@ -18,6 +18,15 @@ set -eu
 #   scripts/update-docker-images.sh merge <dir>
 #     Creates the tagged multi-platform images, from the digests and tags written under <dir> by
 #     the build command.
+#
+# Environment variables of the build command:
+#   ALMOND_VERSION: release version to build images for, like 0.16.0, instead of the one of the git
+#     tag of HEAD (or of a snapshot if HEAD has no tag). Allows to build images of a past release
+#     with the Dockerfile of HEAD, like the full images of a version that predates them. The
+#     kernels are installed for the Scala versions of HEAD, that need to be ones that version
+#     supports. The "latest" tags are only pushed if it is the latest release.
+#   DOCKER_IMAGES: images to build, among "scala" (one image per Scala version), "base", "full"
+#     and "deepnote" (all of them by default)
 
 DOCKER_REPO=almondsh/almond
 # Snapshots go to a repository of their own, so that they don't show up among the tags of releases
@@ -66,6 +75,11 @@ build_image() {
   printf '%s\n' "${tags[@]}" > "$image_dir/tags"
 }
 
+# Whether the images of kind $1 (scala, base, full or deepnote) are to be built
+wanted() {
+  [[ " ${DOCKER_IMAGES:-scala base full deepnote} " == *" $1 "* ]]
+}
+
 build() {
   DOCKER_PLATFORM="${DOCKER_PLATFORM:-$(docker version -f '{{.Server.Os}}/{{.Server.Arch}}')}"
 
@@ -74,33 +88,55 @@ build() {
   SCALA3_VERSION="$(./mill --ticker false dev.scala3)"
 
   TAG="$(git describe --exact-match --tags --always "$(git rev-parse HEAD)" || true)"
+  LATEST_RELEASE="$(git tag -l 'v*' --sort=-v:refname | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | head -n 1 | sed 's/^v//' || true)"
 
-  if [[ ${TAG} != v* ]]; then
+  local latest=true
+  if [[ -n ${ALMOND_VERSION:-} ]]; then
+    ALMOND_VERSION="${ALMOND_VERSION#v}"
+    [[ ${ALMOND_VERSION} != *-SNAPSHOT ]] || { echo "Expected a release version, got ${ALMOND_VERSION}" ; exit 1; }
+    echo "Creating release images for almond ${ALMOND_VERSION} from $(git rev-parse HEAD)"
+    if [[ ${ALMOND_VERSION} != "${LATEST_RELEASE}" ]]; then
+      echo "Not the latest release (${LATEST_RELEASE}), not updating the latest tags"
+      latest=false
+    fi
+  elif [[ ${TAG} != v* ]]; then
     echo "Not on a git tag, creating snapshot image"
     # The kernels are installed from the snapshots the release job just pushed to the Sonatype
     # Central snapshots repository (see install-kernels.sh), so nothing needs to be built here
     ALMOND_VERSION="$(./mill --ticker false show 'scala.scala-kernel[2.13].publishVersion' | jq -r .)"
     [[ ${ALMOND_VERSION} == *-SNAPSHOT ]] || { echo "Expected a snapshot version, got ${ALMOND_VERSION}" ; exit 1; }
-    build_image base "$SCALA3_VERSION $SCALA213_VERSION $SCALA212_VERSION" ${SNAPSHOT_DOCKER_REPO}:latest
-    # same kernels as the image above, so the build reuses its layers
-    build_image full "$SCALA3_VERSION $SCALA213_VERSION $SCALA212_VERSION" ${SNAPSHOT_DOCKER_REPO}:latest-full
+    if wanted base; then
+      build_image base "$SCALA3_VERSION $SCALA213_VERSION $SCALA212_VERSION" ${SNAPSHOT_DOCKER_REPO}:latest
+    fi
+    if wanted full; then
+      # same kernels as the image above, so the build reuses its layers
+      build_image full "$SCALA3_VERSION $SCALA213_VERSION $SCALA212_VERSION" ${SNAPSHOT_DOCKER_REPO}:latest-full
+    fi
+    return
   else
     ALMOND_VERSION="$(git describe --tags --abbrev=0 --match 'v*' | sed 's/^v//')"
     echo "Creating release images for almond ${ALMOND_VERSION}"
-    IMAGE_NAME=${DOCKER_REPO}:${ALMOND_VERSION}
+  fi
+
+  IMAGE_NAME=${DOCKER_REPO}:${ALMOND_VERSION}
+  if wanted scala; then
     build_image base "$SCALA3_VERSION" ${IMAGE_NAME}-scala-${SCALA3_VERSION}
     build_image base "$SCALA213_VERSION" ${IMAGE_NAME}-scala-${SCALA213_VERSION}
     build_image base "$SCALA212_VERSION" ${IMAGE_NAME}-scala-${SCALA212_VERSION}
+  fi
+  if wanted base; then
     build_image base "$SCALA3_VERSION $SCALA213_VERSION $SCALA212_VERSION" \
-      ${IMAGE_NAME} ${DOCKER_REPO}:latest
+      ${IMAGE_NAME} $([[ $latest == true ]] && echo ${DOCKER_REPO}:latest)
+  fi
+  if wanted full; then
     # same kernels as the image above, so the build reuses its layers
     build_image full "$SCALA3_VERSION $SCALA213_VERSION $SCALA212_VERSION" \
-      ${IMAGE_NAME}-full ${DOCKER_REPO}:latest-full
-    # Image for Deepnote, whose base images only exist for linux/amd64
-    if [[ $DOCKER_PLATFORM == linux/amd64 ]]; then
-      DOCKERFILE=docker/deepnote.Dockerfile build_image "" "$SCALA3_VERSION $SCALA213_VERSION $SCALA212_VERSION" \
-        ${IMAGE_NAME}-deepnote ${DOCKER_REPO}:latest-deepnote
-    fi
+      ${IMAGE_NAME}-full $([[ $latest == true ]] && echo ${DOCKER_REPO}:latest-full)
+  fi
+  # Image for Deepnote, whose base images only exist for linux/amd64
+  if wanted deepnote && [[ $DOCKER_PLATFORM == linux/amd64 ]]; then
+    DOCKERFILE=docker/deepnote.Dockerfile build_image "" "$SCALA3_VERSION $SCALA213_VERSION $SCALA212_VERSION" \
+      ${IMAGE_NAME}-deepnote $([[ $latest == true ]] && echo ${DOCKER_REPO}:latest-deepnote)
   fi
 }
 
