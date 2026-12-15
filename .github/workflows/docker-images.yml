@@ -1,0 +1,90 @@
+name: Docker images
+# Builds the Docker images on a runner of each platform, then merges them in multi-platform images
+# (see scripts/update-docker-images.sh).
+# Called by the release workflow: release images on tags, almondsh/almond-snapshot (with the
+# snapshots the release job just published) on main. Can also be run by hand, to build images of a
+# past release with the Dockerfile of the branch it's run on, like the full images of a release
+# that predates them (gh workflow run docker-images.yml -f version=0.16.0 -f images=full).
+on:
+  workflow_call:
+    secrets:
+      DOCKER_USERNAME:
+        required: false
+      DOCKER_PASSWORD:
+        required: false
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Almond release to build images for, like 0.16.0 (the latest tags are only updated if it's the latest release)"
+        required: true
+        type: string
+      images:
+        description: 'Images to build, space-separated, among "scala" (one image per Scala version), "base", "full" and "deepnote"'
+        required: true
+        default: full
+        type: string
+
+jobs:
+  build:
+    strategy:
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            arch: amd64
+          - runner: ubuntu-24.04-arm
+            arch: arm64
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    if: github.repository == 'almond-sh/almond'
+    permissions:
+      contents: read
+    steps:
+    - uses: actions/checkout@v7
+      with:
+        fetch-depth: 0
+        submodules: true
+    - uses: coursier/setup-action@v3.1
+      with:
+        jvm: 21
+    - uses: docker/setup-buildx-action@v4
+    - run: scripts/update-docker-images.sh build docker-images
+      shell: bash
+      env:
+        DOCKER_USERNAME: ${{ secrets.DOCKER_USERNAME }}
+        DOCKER_PASSWORD: ${{ secrets.DOCKER_PASSWORD }}
+        DOCKER_PLATFORM: linux/${{ matrix.arch }}
+        # both empty when called by the release workflow: version from git, all the images
+        ALMOND_VERSION: ${{ inputs.version }}
+        DOCKER_IMAGES: ${{ inputs.images }}
+    - uses: actions/upload-artifact@v7
+      with:
+        name: docker-images-${{ matrix.arch }}
+        path: docker-images
+        # Nothing gets built on arm64 if only the (amd64-only) deepnote image is asked
+        if-no-files-found: ${{ inputs.images == 'deepnote' && 'warn' || 'error' }}
+        retention-days: 1
+
+  merge:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    # So that the images of an older commit don't replace those of a newer one under the same tags
+    # (almondsh/almond-snapshot:latest)
+    concurrency:
+      group: update-docker-images-${{ github.repository }}-${{ inputs.version || github.ref }}
+      cancel-in-progress: false
+    steps:
+    - uses: actions/checkout@v7
+    - uses: actions/download-artifact@v8
+      with:
+        pattern: docker-images-*
+        merge-multiple: true
+        path: docker-images
+    - uses: docker/setup-buildx-action@v4
+    - run: scripts/update-docker-images.sh merge docker-images
+      shell: bash
+      env:
+        DOCKER_USERNAME: ${{ secrets.DOCKER_USERNAME }}
+        DOCKER_PASSWORD: ${{ secrets.DOCKER_PASSWORD }}

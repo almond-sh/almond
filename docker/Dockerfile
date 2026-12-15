@@ -1,7 +1,12 @@
 # Dockerfile with support for creating images with kernels for multiple Scala versions.
 # Expects ALMOND_VERSION and SCALA_VERSIONS to be set as build arg, like this:
-# docker build -f docker/Dockerfile --build-arg ALMOND_VERSION=0.13.11 --build-arg SCALA_VERSIONS="2.12.19 2.13.11" .
+# docker build -f docker/Dockerfile --build-arg ALMOND_VERSION=0.13.11 --build-arg SCALA_VERSIONS="2.12.19 2.13.11" --target base .
 # (from the root of the repository, which is the build context)
+#
+# It has two targets:
+# - base: JupyterLab and the almond kernels
+# - full: the base image, plus the JupyterLab extensions and the Jupyter AI setup of the
+#   dev.jupyter* Mill commands (see the end of this file). This is the default target.
 
 # Set LOCAL_IVY=yes to have the contents of ivy-local copied into the image.
 # Can be used to create an image with a locally built almond that isn't on maven central yet.
@@ -53,7 +58,7 @@ ONBUILD COPY --chown=1000:100 ivy-local/ .ivy2/local/
 
 FROM coursier_base AS local_ivy_no
 
-FROM local_ivy_${LOCAL_IVY}
+FROM local_ivy_${LOCAL_IVY} AS base
 ARG ALMOND_VERSION
 # Set to a single Scala version string or list of Scala versions separated by a space.
 # i.e SCALA_VERSIONS="2.12.19 2.13.11"
@@ -69,3 +74,56 @@ RUN ./install-kernels.sh && \
 COPY --chown=1000:100 examples/jupyterlab-overrides.json jupyterlab-overrides.json
 RUN mkdir -p "${CONDA_DIR}/share/jupyter/lab/settings/overrides.d" && \
     mv jupyterlab-overrides.json "${CONDA_DIR}/share/jupyter/lab/settings/overrides.d/almond.json"
+
+# uv, to install the Python packages of the full image from examples/uv.lock (same version as
+# Versions.uv in mill-build)
+FROM ghcr.io/astral-sh/uv:0.13.15@sha256:9e1afff0fa28872489c48436636abdb8b81f1a7cb4ad2052e73cb28b834f0027 AS uv
+
+# The full image: the base one, plus what the dev.jupyter* Mill commands set up in JupyterLab,
+# from examples/: the JupyterLab extensions (variable inspector, almond-scalafmt, plotly, …) and
+# Jupyter AI, with its Claude and Codex personas
+FROM base AS full
+
+USER root
+# Node.js, for the ACP agents below, that need Node.js 22 or later. The SHA-256 checksums are those
+# of the NODE_VERSION archives, listed in https://nodejs.org/dist/v<NODE_VERSION>/SHASUMS256.txt,
+# and need to be updated along with it.
+ARG NODE_VERSION=24.22.2
+ARG NODE_X64_SHA256=361718c444e49af2ca5a110c83ba6a8901143f23ab285ebbef0341f391f482a9
+ARG NODE_ARM64_SHA256=95c264150aceb7f3437a29fd6984924f5f8d1511ea3cbd6c508b83f6c555dae2
+RUN set -eu; \
+    case "$(uname -m)" in \
+      x86_64) NODE_ARCH=x64; NODE_SHA256="$NODE_X64_SHA256" ;; \
+      aarch64) NODE_ARCH=arm64; NODE_SHA256="$NODE_ARM64_SHA256" ;; \
+      *) echo "Unsupported CPU architecture: $(uname -m)" >&2; exit 1 ;; \
+    esac; \
+    curl -fLo /tmp/node.tar.gz "https://nodejs.org/dist/v${NODE_VERSION}/node-v${NODE_VERSION}-linux-${NODE_ARCH}.tar.gz"; \
+    echo "$NODE_SHA256  /tmp/node.tar.gz" | sha256sum --strict -c -; \
+    mkdir -p /opt/node; \
+    tar -xzf /tmp/node.tar.gz -C /opt/node --strip-components=1 --no-same-owner; \
+    rm -f /tmp/node.tar.gz; \
+    mkdir -p /opt/acp-agents; \
+    chown "${NB_UID}:${NB_GID}" /opt/acp-agents
+USER $NB_UID
+ENV PATH="/opt/acp-agents/node_modules/.bin:/opt/node/bin:${PATH}"
+
+# The ACP agents Jupyter AI uses for its Claude and Codex personas. They use the ANTHROPIC_API_KEY
+# and OPENAI_API_KEY environment variables (or the credentials of 'codex login', for Codex).
+COPY --chown=1000:100 examples/acp-agents/package.json examples/acp-agents/package-lock.json /opt/acp-agents/
+RUN cd /opt/acp-agents && \
+    npm ci --no-audit --no-fund --loglevel=error --cache /tmp/npm-cache && \
+    rm -rf /tmp/npm-cache
+
+# JupyterLab, its extensions and Jupyter AI, at the versions of examples/uv.lock (the main
+# dependencies and the lab and ai groups of examples/pyproject.toml)
+COPY --from=uv --chown=1000:100 /uv /tmp/uv
+COPY --chown=1000:100 examples/pyproject.toml examples/uv.lock /tmp/almond-jupyter/
+RUN /tmp/uv export --project /tmp/almond-jupyter --frozen --no-hashes --no-emit-project --no-header \
+      --group lab --group ai -o /tmp/almond-jupyter/requirements.txt && \
+    pip install --no-cache-dir -r /tmp/almond-jupyter/requirements.txt && \
+    rm -rf /tmp/almond-jupyter /tmp/uv
+
+# Makes the kernels track variables from the start, for the variable inspector
+COPY --chown=1000:100 scripts/add-kernel-options.py /tmp/add-kernel-options.py
+RUN python /tmp/add-kernel-options.py --variable-inspector && \
+    rm -f /tmp/add-kernel-options.py

@@ -104,7 +104,9 @@ their types and values.
 It also comes with the
 [almond-scalafmt](usage-extensions.md#formatting-cells-with-scalafmt) extension, which
 formats Scala cells with scalafmt (see
-[below](#use-the-scalafmt-extension-from-its-sources) to use it from its sources instead).
+[below](#use-the-scalafmt-extension-from-its-sources) to use it from its sources instead),
+and with the JupyterLab extension of [plotly](https://pypi.org/project/plotly/), which renders
+the charts of [plotly-scala](https://github.com/alexarchambault/plotly-scala).
 
 JupyterLab also comes with [Jupyter AI](https://jupyter-ai.readthedocs.io/), which lets
 you chat with Claude and Codex. Open the "Jupyter Chat" panel from the left sidebar
@@ -165,7 +167,8 @@ port the proxy forwards to) are passed to JupyterLab as is.
 ### Use the scalafmt extension from its sources
 
 To work on [almond-scalafmt](https://github.com/almond-sh/almond-scalafmt), the
-JupyterLab extension formatting cells with scalafmt, point the `ALMOND_SCALAFMT_EXTENSION`
+JupyterLab extension formatting cells with scalafmt (whose PyPI release JupyterLab otherwise
+comes with), point the `ALMOND_SCALAFMT_EXTENSION`
 environment variable at its sources (an absolute path, or a path relative to the Almond
 sources):
 ```text
@@ -173,7 +176,8 @@ $ git clone https://github.com/almond-sh/almond-scalafmt.git work/almond-scalafm
 $ ALMOND_SCALAFMT_EXTENSION=work/almond-scalafmt ./mill -i dev.jupyter
 ```
 `dev.jupyter` and `dev.jupyterCmd` then build
-the extension, and enable it in JupyterLab and in the Jupyter Notebook UI. The extension
+the extension, and enable it in JupyterLab and in the Jupyter Notebook UI, in place of the
+PyPI release. The extension
 needs to be a JupyterLab 4 prebuilt extension (with a `jupyterlab.outputDir` field in its
 `package.json`), and building it requires Node.js on the `PATH`. Its sources are copied
 under `out/dev/scalafmtExtension.dest` and built there, with the `jlpm` command of the

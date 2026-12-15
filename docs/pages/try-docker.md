@@ -46,6 +46,33 @@ JupyterLab in these images is preconfigured to show
 [completions while typing](usage-completion.md#completions-while-typing), follow the system
 theme, and indent with 2 spaces.
 
+## Full images
+
+The images above only have JupyterLab and the almond kernels. Each version also gets a "full"
+image, with tags ending with `-full`, that adds a few JupyterLab extensions:
+- the [variable inspector](https://github.com/jupyterlab-contrib/jupyterlab-variableInspector)
+  (open it with "Open Variable Inspector", from the context menu of a notebook), with the kernels
+  started with `--variable-inspector`
+- [almond-scalafmt](https://github.com/almond-sh/almond-scalafmt), to format cells with scalafmt
+- the extension of [plotly](https://pypi.org/project/plotly/), rendering the charts of
+  [plotly-scala](https://github.com/alexarchambault/plotly-scala)
+- [Jupyter AI](https://jupyter-ai.readthedocs.io/), with its Claude and Codex personas
+
+These are the same extensions as the ones of the JupyterLab started by the
+[commands running almond from its sources](dev-from-sources.md).
+Run the latest full image with
+```
+$ docker run -it --rm -p 8888:8888 almondsh/almond:latest-full
+```
+or a specific version with
+```
+$ docker run -it --rm -p 8888:8888 almondsh/almond:@LATEST_RELEASE@-full
+```
+For Jupyter AI to chat with Claude or Codex, pass their API keys to the container, like
+```
+$ docker run -it --rm -p 8888:8888 -e ANTHROPIC_API_KEY -e OPENAI_API_KEY almondsh/almond:latest-full
+```
+
 ## Memory
 
 The kernels in the Docker images do not set a fixed maximum heap size, so the JVM defaults to a

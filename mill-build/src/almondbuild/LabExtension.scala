@@ -8,7 +8,10 @@ package almondbuild
   * Extensions are built in a directory of the build, where their sources are copied, rather than in
   * their source directory. The built extensions are then copied under the `labextensions` directory
   * of a `JUPYTER_PATH` entry, where JupyterLab and the Jupyter Notebook UI pick them up, without
-  * having to install anything in the Python environment.
+  * having to install anything in the Python environment. `JUPYTER_PATH` entries coming first in the
+  * paths JupyterLab looks for extensions in, these take precedence over the extensions of the
+  * Python environment with the same name (like almond-scalafmt, installed from PyPI via the lab
+  * dependency group).
   */
 object LabExtension {
 
