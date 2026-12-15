@@ -27,16 +27,16 @@ See [Supported versions](install-versions.md) for compatible Almond and Scala ve
 
 ## Example notebooks
 
-The [example notebooks](https://github.com/almond-sh/examples) come with a `Dockerfile` that adds
-them to the latest release image, along with what they need (Python libraries, Graphviz, Spark
-settings, …). Docker can build it straight from GitHub, without cloning the repository first:
+Run the [example notebooks](https://github.com/almond-sh/examples), along with what they need
+(Python libraries, Graphviz, Spark settings, …), on top of the latest release image:
 ```bash
-docker build -t almond-examples https://github.com/almond-sh/examples.git
-docker run -it --rm -p 8888:8888 almond-examples
+docker run -it --rm -p 8888:8888 almondsh/examples
 ```
 
-The first build takes a few minutes. To try the examples without installing anything, run them
-[on Binder](try-online.md) instead.
+The [`almondsh/examples`](https://hub.docker.com/r/almondsh/examples) images are published from the
+`main` branch of the examples repository after their notebooks ran fine. `almondsh/examples:next`
+runs them with the latest snapshot of Almond instead. To try the examples without installing
+anything, run them [on Binder](try-online.md).
 
 ## Mounting local notebooks
 
