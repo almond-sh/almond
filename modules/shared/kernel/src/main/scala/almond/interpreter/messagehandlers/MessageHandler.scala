@@ -3,6 +3,7 @@ package almond.interpreter.messagehandlers
 import fs2.Stream
 import almond.channels.{Channel, Message => RawMessage}
 import almond.interpreter.{KernelSession, Message}
+import almond.interpreter.util.FastUnboundedQueue
 import almond.logger.{Logger, LoggerContext}
 import almond.protocol.{MessageType, RawJson, Status}
 import cats.effect.IO
@@ -364,7 +365,7 @@ object MessageHandler {
 
     val task = for {
       publishStatus <- publishStatus0
-      queue         <- Queue.unbounded[IO, (Channel, RawMessage)]
+      queue         <- IO(new FastUnboundedQueue[(Channel, RawMessage)])
       main = run(queue)
       _ <- {
         val t = for {
@@ -423,7 +424,7 @@ object MessageHandler {
 
     val task =
       for {
-        queue <- Queue.unbounded[IO, Either[Throwable, (Channel, RawMessage)]]
+        queue <- IO(new FastUnboundedQueue[Either[Throwable, (Channel, RawMessage)]])
         main = run(queue)
         _ <- {
           val t = for {

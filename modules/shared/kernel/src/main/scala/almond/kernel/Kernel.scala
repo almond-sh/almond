@@ -14,6 +14,7 @@ import almond.interpreter.{
 }
 import almond.interpreter.comm.DefaultCommHandler
 import almond.interpreter.input.InputHandler
+import almond.interpreter.util.FastUnboundedQueue
 import almond.interpreter.messagehandlers.{
   CloseExecutionException,
   CommMessageHandlers,
@@ -817,7 +818,7 @@ object Kernel {
     session: KernelSession
   ): IO[Kernel] =
     for {
-      backgroundMessagesQueue <- Queue.unbounded[IO, (Channel, RawMessage)]
+      backgroundMessagesQueue <- IO(new FastUnboundedQueue[(Channel, RawMessage)])
       executeQueue <- Queue.unbounded[IO, Option[(
         Option[(Channel, RawMessage)],
         Stream[IO, (Channel, RawMessage)]

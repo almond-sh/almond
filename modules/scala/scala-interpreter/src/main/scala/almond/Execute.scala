@@ -117,7 +117,7 @@ final class Execute(
   private val resultVariables = new mutable.HashMap[String, String]
   private val resultOutput    = new StringBuilder
   private val resultStream =
-    new FunctionOutputStream(20, 20, UTF_8, resultOutput.append(_)).printStream()
+    new FunctionOutputStream(1024, 1024, UTF_8, resultOutput.append(_)).printStream()
 
   private var currentLine0          = initialCellCount
   private var currentNoHistoryLine0 = Int.MaxValue / 2

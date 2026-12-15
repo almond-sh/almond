@@ -6,18 +6,24 @@ import almond.interpreter.comm.DefaultCommHandler
 import almond.interpreter.input.InputHandler
 import almond.interpreter.messagehandlers.MessageHandler.{blocking0, blockingWithStatus}
 import almond.interpreter.util.DisplayDataOps._
-import almond.interpreter.util.Uninterruptible
+import almond.interpreter.util.{FastUnboundedQueue, Uninterruptible}
 import almond.interpreter.{IOInterpreter, IsCompleteResult, KernelSession, Message}
 import almond.logger.LoggerContext
 import almond.protocol._
 import almond.protocol.Codecs.unitCodec
+import almond.util.ThreadUtil
 import cats.effect.IO
 import cats.effect.std.Queue
 import cats.effect.unsafe.IORuntime
 import cats.syntax.apply._
 import fs2.concurrent.SignallingRef
 
-import java.util.concurrent.ConcurrentLinkedQueue
+import java.util.concurrent.{
+  ConcurrentLinkedQueue,
+  ScheduledFuture,
+  ScheduledThreadPoolExecutor,
+  TimeUnit
+}
 import java.util.concurrent.atomic.AtomicInteger
 
 import scala.concurrent.ExecutionContext
@@ -119,7 +125,7 @@ final case class InterpreterMessageHandlers(
       payloads.asScala.toList
 
     lazy val inputManagerOpt = inputHandlerOpt.map { h =>
-      h.inputManager(message, (c, m) => queue.offer(Right((c, m))))
+      h.inputManager(message, (c, m) => IO(handler.flush()) *> queue.offer(Right((c, m))))
     }
 
     // silent requests must not publish execute_input / execute_result, and must not
@@ -166,11 +172,12 @@ final case class InterpreterMessageHandlers(
             // errors of the cell instead
             .handleError(unexpectedErrorResult)
           // comm messages sent while the cell is running go along with its outputs
-          commHandlerOpt match {
+          val withComm = commHandlerOpt match {
             case Some(commHandler: DefaultCommHandler) =>
-              commHandler.sendingTo(queue, message.header)(run)
+              commHandler.sendingTo(queue, message.header, () => handler.flush())(run)
             case _ => run
           }
+          withComm.guarantee(IO(handler.close()))
         }
       }
       countAfter <- interpreter.executionCount
@@ -439,6 +446,20 @@ object InterpreterMessageHandlers {
     else if (charIdx >= s.length) s.codePointCount(0, s.length) + (charIdx - s.length)
     else s.codePointCount(0, charIdx)
 
+  // Leading-edge coalescing for bursty stdout/stderr writes (like IPython's OutStream):
+  // the first write after idle is emitted immediately, while rapid subsequent writes to the same
+  // stream are batched up to 10ms or 8KB and flushed before other outputs or cell completion.
+  private val streamFlushIntervalMs = 10L
+  private val streamFlushIntervalNs = streamFlushIntervalMs * 1000000L
+  private val streamMaxBufferChars  = 8192
+
+  private lazy val streamFlushScheduler: ScheduledThreadPoolExecutor = {
+    val exec =
+      new ScheduledThreadPoolExecutor(1, ThreadUtil.daemonThreadFactory("almond-output-flush"))
+    exec.setRemoveOnCancelPolicy(true)
+    exec
+  }
+
   private final class QueueOutputHandler(
     message: Message[_],
     session: KernelSession,
@@ -448,22 +469,101 @@ object InterpreterMessageHandlers {
     ioRuntime: IORuntime
   ) extends OutputHandler {
 
+    private val fastQueueOpt: FastUnboundedQueue[Either[Throwable, (Channel, RawMessage)]] =
+      queue match {
+        case fast: FastUnboundedQueue[Either[Throwable, (Channel, RawMessage)]] => fast
+        case _                                                                  => null
+      }
+
+    // Guards buffered stream state and ensures strict FIFO ordering between user threads and
+    // scheduled flushes. Never invokes user code while held.
+    private val streamLock                         = new Object
+    private var closed                             = false
+    private var pendingStream: String              = null
+    private val pendingBuf                         = new java.lang.StringBuilder()
+    private var lastFlushNs: Long                  = 0L
+    private var scheduledFlush: ScheduledFuture[_] = null
+
+    private val flushRunnable: Runnable = () => flush()
+
     // These are called from the thread running user code, whose interrupt flag might be set
     // if users interrupted a cell running code that doesn't check for interruptions
-    private def publish(io: IO[Unit]): Unit =
-      Uninterruptible.unsafeRunSync(io)(ioRuntime)
+    private def offerRaw(channel: Channel, raw: RawMessage): Unit =
+      if (fastQueueOpt != null)
+        fastQueueOpt.offerSync(Right((channel, raw)))
+      else
+        Uninterruptible.unsafeRunSync(queue.offer(Right((channel, raw))))(ioRuntime)
+
+    private def emitStreamLocked(on: String, text: String): Unit = {
+      val raw = message
+        .publish(
+          session,
+          Execute.streamType,
+          Execute.Stream(name = on, text = text),
+          ident = Some(on)
+        )
+        .asRawMessage
+      offerRaw(Channel.Publish, raw)
+    }
+
+    private def flushLocked(now: Long): Unit = {
+      if (scheduledFlush != null) {
+        scheduledFlush.cancel(false)
+        scheduledFlush = null
+      }
+      if (pendingBuf.length() > 0) {
+        val name = pendingStream
+        val text = pendingBuf.toString
+        pendingBuf.setLength(0)
+        pendingStream = null
+        lastFlushNs = now
+        emitStreamLocked(name, text)
+      }
+    }
+
+    def flush(): Unit =
+      streamLock.synchronized {
+        if (pendingBuf.length() > 0 || scheduledFlush != null)
+          flushLocked(System.nanoTime())
+      }
+
+    def close(): Unit =
+      streamLock.synchronized {
+        closed = true
+        flushLocked(System.nanoTime())
+      }
 
     private def print(on: String, s: String): Unit =
-      publish {
-        message
-          .publish(
-            session,
-            Execute.streamType,
-            Execute.Stream(name = on, text = s),
-            ident = Some(on)
-          )
-          .enqueueOn0(Channel.Publish, queue)
-      }
+      if (s.nonEmpty)
+        streamLock.synchronized {
+          val now = System.nanoTime()
+          if (closed)
+            emitStreamLocked(on, s)
+          else {
+            if (pendingStream != null && pendingStream != on)
+              flushLocked(now)
+
+            if (
+              pendingBuf.length() == 0 &&
+              (lastFlushNs == 0L || (now - lastFlushNs) >= streamFlushIntervalNs)
+            ) {
+              lastFlushNs = now
+              emitStreamLocked(on, s)
+            }
+            else {
+              pendingStream = on
+              pendingBuf.append(s)
+              if (pendingBuf.length() >= streamMaxBufferChars)
+                flushLocked(now)
+              else if (scheduledFlush == null)
+                scheduledFlush = streamFlushScheduler.schedule(
+                  flushRunnable,
+                  streamFlushIntervalMs,
+                  TimeUnit.MILLISECONDS
+                )
+            }
+          }
+        }
 
     def stdout(s: String): Unit =
       print("stdout", s)
@@ -478,25 +578,31 @@ object InterpreterMessageHandlers {
         Execute.DisplayData.Transient(data.idOpt)
       )
 
-      publish {
-        message
+      streamLock.synchronized {
+        flushLocked(System.nanoTime())
+        val raw = message
           .publish(session, Execute.displayDataType, content)
-          .enqueueOn0(Channel.Publish, queue)
+          .asRawMessage
+        offerRaw(Channel.Publish, raw)
       }
     }
 
     def clearOutput(waitForNewOutput: Boolean): Unit =
-      publish {
-        message
+      streamLock.synchronized {
+        flushLocked(System.nanoTime())
+        val raw = message
           .publish(session, Execute.clearOutputType, Execute.ClearOutput(waitForNewOutput))
-          .enqueueOn0(Channel.Publish, queue)
+          .asRawMessage
+        offerRaw(Channel.Publish, raw)
       }
 
-    def updateDisplay(displayData: DisplayData): Unit =
+    def updateDisplay(displayData: DisplayData): Unit = {
+      flush()
       // Using the commHandler rather than pushing a message through our own queue, so that
       // messages sent after the originating cell is done running, are still sent to the client.
       // TODO Warn if no commHandler is available
       commHandlerOpt.foreach(_.updateDisplay(displayData))
+    }
 
     def canOutput(): Boolean = true
 
