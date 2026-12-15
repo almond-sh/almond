@@ -386,8 +386,8 @@ final class ZeromqConnection(
         } yield iopubOk && shellOk
       }
 
-  private val handleSubscriptionEvent: IO[Unit] =
-    publish0.readSubscriptionEvent.flatMap {
+  private def handleSubscriptionEvent(eventOpt: Option[ZeromqSocket.SubscriptionEvent]): IO[Unit] =
+    eventOpt match {
       case Some(event) if event.subscribe =>
         iopubSubscribed.trySuccess(())
         welcomeMessage(event.topic) match {
@@ -399,6 +399,9 @@ final class ZeromqConnection(
       case _ =>
         IO.unit
     }
+
+  private val readAndHandleSubscriptionEvent: IO[Unit] =
+    publish0.readSubscriptionEvent.flatMap(handleSubscriptionEvent)
 
   /** Selector for a set of channels that are polled together
     *
@@ -419,8 +422,12 @@ final class ZeromqConnection(
 
   // None if the connection isn't opened, or got closed. Only updated while holding the lock of
   // this connection.
-  @volatile private var pollersOpt = Option.empty[Map[Set[Channel], Poller]]
-  private var actualParams         = params
+  @volatile private var pollersOpt     = Option.empty[Map[Set[Channel], Poller]]
+  @volatile private var requestsPoller = null: Poller
+  @volatile private var controlPoller  = null: Poller
+  @volatile private var publishPoller  = null: Poller
+  @volatile private var stdinPoller    = null: Poller
+  private var actualParams             = params
 
   private def pollerFor(channels: Set[Channel]): Option[Poller] =
     synchronized {
@@ -434,6 +441,28 @@ final class ZeromqConnection(
         )
       }
     }
+
+  private def pollerForSingle(channel: Channel): Option[Poller] = {
+    val cached = channel match {
+      case Channel.Requests => requestsPoller
+      case Channel.Control  => controlPoller
+      case Channel.Publish  => publishPoller
+      case Channel.Input    => stdinPoller
+    }
+    if (cached != null) Some(cached)
+    else
+      synchronized {
+        val pollerOpt = pollerFor(Set(channel))
+        for (poller <- pollerOpt)
+          channel match {
+            case Channel.Requests => requestsPoller = poller
+            case Channel.Control  => controlPoller = poller
+            case Channel.Publish  => publishPoller = poller
+            case Channel.Input    => stdinPoller = poller
+          }
+        pollerOpt
+      }
+  }
 
   val open: IO[Map[Option[Channel], Int]] = {
 
@@ -489,27 +518,28 @@ final class ZeromqConnection(
     }
   }
 
+  private def wakeUpPollers(channel: Channel): Unit =
+    for {
+      pollers <- pollersOpt
+      poller  <- pollers.valuesIterator
+      if poller.channels(channel)
+    }
+      poller.selector.wakeup()
+
   def send(channel: Channel, message: Message): IO[Unit] = {
-
-    val log0 = IO(log.debug(s"Sending message on $actualParams from $channel"))
-
     // Sending processes the commands pending for the socket, possibly consuming the one that
     // made its file descriptor readable, and that tryRead might be waiting for. So we wake
     // tryRead up if input is pending after sending.
-    val sendAndMaybeWakeUpPolling = channelSocket0(channel).sendAndCheckInput(message).flatMap {
+    val sendAndMaybeWakeUpPolling = channelSocket0(channel).sendAndCheckInput(message).map {
       pendingInput =>
-        IO {
-          if (pendingInput)
-            for {
-              pollers <- pollersOpt
-              poller  <- pollers.valuesIterator
-              if poller.channels(channel)
-            }
-              poller.selector.wakeup()
-        }
+        if (pendingInput)
+          wakeUpPollers(channel)
     }
 
-    log0 *> sendAndMaybeWakeUpPolling
+    if (log.underlying.debugEnabled)
+      IO(log.debug(s"Sending message on $actualParams from $channel")) *> sendAndMaybeWakeUpPolling
+    else
+      sendAndMaybeWakeUpPolling
   }
 
   /** Waits for the file descriptors of the sockets of poller to be readable, for at most timeout */
@@ -525,10 +555,86 @@ final class ZeromqConnection(
       selector.selectedKeys().clear()
     }
 
+  private val closedReadErrors
+    : PartialFunction[Throwable, Option[Either[Unit, (Channel, Message)]]] = {
+    case _: ClosedSelectorException                                               => Some(Left(()))
+    case _: ClosedChannelException                                                => Some(Left(()))
+    case e: ZError.IOException if e.getCause.isInstanceOf[ClosedChannelException] => Some(Left(()))
+    // keys get cancelled when sockets get closed
+    case _: CancelledKeyException => Some(Left(()))
+  }
+
+  private def tryReadSingle(
+    channel: Channel,
+    impl: ZeromqSocketImpl,
+    pollingDelay: Duration
+  ): IO[Option[Either[Unit, (Channel, Message)]]] = {
+    def waitForDeadline(
+      poller: Poller,
+      deadlineOpt: Option[Deadline]
+    )(
+      retry: => IO[Option[Either[Unit, (Channel, Message)]]]
+    ): IO[Option[Either[Unit, (Channel, Message)]]] = {
+      val timeLeft = deadlineOpt.fold[Duration](Duration.Inf)(_.timeLeft)
+      if (timeLeft <= Duration.Zero) IO.pure(None)
+      else IO.blocking(waitForCommands(poller, timeLeft)) *> retry
+    }
+
+    def loopMessage(
+      poller: Poller,
+      deadlineOpt: Option[Deadline]
+    ): IO[Option[Either[Unit, (Channel, Message)]]] =
+      impl.readIfPending.flatMap {
+        case Some(Some(msg)) => IO.pure(Some(Right((channel, msg))))
+        case Some(None)      => IO.pure(None)
+        case None => waitForDeadline(poller, deadlineOpt)(loopMessage(poller, deadlineOpt))
+      }
+
+    def loopSubscription(
+      poller: Poller,
+      deadlineOpt: Option[Deadline]
+    ): IO[Option[Either[Unit, (Channel, Message)]]] =
+      impl.readSubscriptionEventIfPending.flatMap {
+        case Some(eventOpt) =>
+          handleSubscriptionEvent(eventOpt).as(Option.empty[Either[Unit, (Channel, Message)]])
+        case None =>
+          waitForDeadline(poller, deadlineOpt)(loopSubscription(poller, deadlineOpt))
+      }
+
+    IO.defer {
+      pollerForSingle(channel) match {
+        case None =>
+          log.debug("Connection not opened")
+          IO.pure(Some(Left(())))
+        case Some(poller) =>
+          val deadlineOpt = pollingDelay match {
+            case d: FiniteDuration => Some(d.fromNow)
+            case _                 => None
+          }
+          if (channel == Channel.Publish && bind)
+            loopSubscription(poller, deadlineOpt)
+          else
+            loopMessage(poller, deadlineOpt)
+      }
+    }.recover(closedReadErrors)
+  }
+
   def tryRead(
     channels: Seq[Channel],
     pollingDelay: Duration
   ): IO[Option[Either[Unit, (Channel, Message)]]] = {
+
+    // Fast path for single-channel reads (used by Connection.stream): avoids Set allocation,
+    // poller map synchronization, Parallel.parTraverse fiber overhead, and merges hasPendingInput
+    // + read into a single evalOn(ec) hop.
+    if (channels.size == 1) {
+      val channel = channels.head
+      channelSocket0(channel) match {
+        case impl: ZeromqSocketImpl =>
+          return tryReadSingle(channel, impl, pollingDelay)
+        case _ =>
+      }
+    }
 
     // log.debug(s"Trying to read on $actualParams from $channels") // un-comment if you're, like, really debugging hard
 
@@ -589,7 +695,7 @@ final class ZeromqConnection(
           IO.pure(None)
         case Right(Some(Channel.Publish)) if bind =>
           // the only things we can read on our XPUB socket are subscription events
-          handleSubscriptionEvent.as(Option.empty[Either[Unit, (Channel, Message)]])
+          readAndHandleSubscriptionEvent.as(Option.empty[Either[Unit, (Channel, Message)]])
         case Right(Some(channel)) =>
           channelSocket0(channel)
             .read
@@ -620,6 +726,10 @@ final class ZeromqConnection(
         for (pollers <- pollersOpt; poller <- pollers.valuesIterator)
           poller.selector.close()
         pollersOpt = None
+        requestsPoller = null
+        controlPoller = null
+        publishPoller = null
+        stdinPoller = null
       }
 
       log.debug(s"Closed channels for $actualParams" + (if (partial) " (partial)" else ""))
