@@ -34,6 +34,12 @@ Run a JupyterLab instance with Almond kernels for Scala 3, Scala 2.13, and Scala
 docker run -it --rm -p 8888:8888 almondsh/almond:latest
 ```
 
+To get the [example notebooks](https://github.com/almond-sh/examples) too, run:
+
+```bash
+docker run -it --rm -p 8888:8888 almondsh/examples
+```
+
 See the [Docker documentation](https://almond.sh/docs/try-docker) for specific versions, mounting local notebooks, and memory settings.
 
 ## Installation
