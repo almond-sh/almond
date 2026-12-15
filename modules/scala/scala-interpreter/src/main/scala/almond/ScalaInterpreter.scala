@@ -151,9 +151,9 @@ final class ScalaInterpreter(
 
   private var commHandlerOpt = Option.empty[CommHandler]
 
-  private val storage =
+  private val cachingStorageOpt =
     if (params.disableCache)
-      Storage.InMemory()
+      None
     else {
       val windows =
         if (coursier.paths.Util.useJni())
@@ -161,10 +161,16 @@ final class ScalaInterpreter(
         else
           Windows.getDefaultSupplier()
       val projDirs = ProjectDirectories.from(null, null, "Almond", windows)
-      new Storage.Folder(
-        os.Path(projDirs.cacheDir) / "ammonite"
+      Some(
+        new CachingHistoryStorage(
+          new Storage.Folder(os.Path(projDirs.cacheDir) / "ammonite"),
+          logCtx
+        )
       )
     }
+
+  private val storage: Storage =
+    cachingStorageOpt.getOrElse(Storage.InMemory())
 
   private val execute0 = new Execute(
     params.trapOutput,
@@ -631,6 +637,8 @@ final class ScalaInterpreter(
       frame.pluginClassloader.close()
       frame.classloader.close()
     }
+
+    cachingStorageOpt.foreach(_.close())
 
     super.shutdown()
   }
