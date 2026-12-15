@@ -215,6 +215,8 @@ final class ScalaInterpreterInspections(
 
 object ScalaInterpreterInspections {
 
+  private[almond] val needsBackgroundSourceIndexing: Boolean = false
+
   // Jupyter front-ends send the cursor position, which is often right after an opening
   // parenthesis, like in `xs.map(|`: like IPython, inspect the called method there, rather
   // than the whole (erroneous) application

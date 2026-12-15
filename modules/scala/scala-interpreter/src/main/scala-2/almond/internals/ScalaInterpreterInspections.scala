@@ -62,6 +62,9 @@ final class ScalaInterpreterInspections(
     res
   }
 
+  private val sourceIndexUpdateLock  = new Object
+  private var lastIndexedFramesState = Option.empty[List[(Frame, Int)]]
+
   /** Schedules the indexing of the source JARs of the session that haven't been indexed yet, in the
     * background
     *
@@ -70,8 +73,15 @@ final class ScalaInterpreterInspections(
     */
   def updateSourceIndex(): Unit =
     try
-      for (sourceIndex <- sourceIndexOpt)
-        sourceIndex.update(SourcePath.session(frames, log))
+      sourceIndexUpdateLock.synchronized {
+        val currentFrames = frames
+        val state         = currentFrames.map(f => (f, f.version))
+        if (!lastIndexedFramesState.contains(state)) {
+          for (sourceIndex <- sourceIndexOpt)
+            sourceIndex.update(SourcePath.session(currentFrames, log))
+          lastIndexedFramesState = Some(state)
+        }
+      }
     catch {
       case NonFatal(e) =>
         log.warn("Error looking for the source JARs of the session", e)
@@ -238,6 +248,8 @@ final class ScalaInterpreterInspections(
 }
 
 object ScalaInterpreterInspections {
+
+  private[almond] val needsBackgroundSourceIndexing: Boolean = true
 
   // Picks the tree to inspect out of the one askTypeAt returned, on the PC thread, as
   // checking for errors reads types. When the cursor sits right after a '.', like in

@@ -289,7 +289,8 @@ final class ScalaInterpreter(
     // eagerly initialize ammInterp
     ammInterp
     // and start indexing source JARs in the background (Scala 2), for inspections
-    inspections.updateSourceIndex()
+    if (ScalaInterpreterInspections.needsBackgroundSourceIndexing)
+      inspections.updateSourceIndex()
   }
 
   override def interruptSupported: Boolean =
@@ -356,7 +357,8 @@ final class ScalaInterpreter(
       currentExecuteRequestOpt0 = None
       currentCellCode = None
       // index the source JARs of the dependencies the cell added, if any
-      inspections.updateSourceIndex()
+      if (ScalaInterpreterInspections.needsBackgroundSourceIndexing)
+        inspections.updateSourceIndex()
     }
 
   def currentLine(): Int =
