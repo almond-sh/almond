@@ -75,7 +75,7 @@ final class ScalaInterpreterInspections(
           ScalaInterpreterCompletions.tryTypeCheck(
             compiler.compiler,
             compiler.initialCtx,
-            allCode.getBytes(StandardCharsets.UTF_8),
+            allCode,
             "<inspect>"
           )
         )

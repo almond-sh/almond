@@ -14,6 +14,30 @@ import scala.util.Try
 
 object ScalaInterpreterCompletions {
 
+  private val blacklistedPackages = Set("shaded")
+
+  private val blacklist = Set(
+    "scala.Predef.any2stringadd.+",
+    "scala.Any.##",
+    "java.lang.Object.##",
+    "scala.<byname>",
+    "scala.<empty>",
+    "scala.<repeated>",
+    "scala.<repeated...>",
+    "scala.Predef.StringFormat.formatted",
+    "scala.Predef.Ensuring.ensuring",
+    "scala.Predef.ArrowAssoc.->",
+    "scala.Predef.ArrowAssoc.→",
+    "java.lang.Object.synchronized",
+    "java.lang.Object.ne",
+    "java.lang.Object.eq",
+    "java.lang.Object.wait",
+    "java.lang.Object.notifyAll",
+    "java.lang.Object.notify"
+  )
+
+  private val cacheObjectRegex = "cache[a-f0-9]{32}".r
+
   // Based on https://github.com/com-lihaoyi/Ammonite/blob/7699698ecedd4e01912df373f250b6a4e20c9a33/amm/compiler/src/main/scala-2/ammonite/compiler/Pressy.scala#L312-L313
   // and around.
   // Most changes revolve around keeping "kind" info ("method", "class", "value", etc.)
@@ -101,40 +125,19 @@ object ScalaInterpreterCompletions {
 
     val log = logCtx(getClass)
 
-    val blacklistedPackages = Set("shaded")
-
     /** Dumb things that turn up in the autocomplete that nobody needs or wants
       */
-    def blacklisted(s: pressy.Symbol) = {
-      val blacklist = Set(
-        "scala.Predef.any2stringadd.+",
-        "scala.Any.##",
-        "java.lang.Object.##",
-        "scala.<byname>",
-        "scala.<empty>",
-        "scala.<repeated>",
-        "scala.<repeated...>",
-        "scala.Predef.StringFormat.formatted",
-        "scala.Predef.Ensuring.ensuring",
-        "scala.Predef.ArrowAssoc.->",
-        "scala.Predef.ArrowAssoc.→",
-        "java.lang.Object.synchronized",
-        "java.lang.Object.ne",
-        "java.lang.Object.eq",
-        "java.lang.Object.wait",
-        "java.lang.Object.notifyAll",
-        "java.lang.Object.notify"
-      )
-
-      blacklist(s.fullNameAsName('.').decoded) ||
+    def blacklisted(s: pressy.Symbol) =
       s.isImplicit ||
-      // Cache objects, which you should probably never need to
-      // access directly, and apart from that have annoyingly long names
-      "cache[a-f0-9]{32}".r.findPrefixMatchOf(s.name.decoded).isDefined ||
-      s.isDeprecated ||
-      s.decodedName == "<init>" ||
-      s.decodedName.contains('$')
-    }
+      s.isDeprecated || {
+        val decoded = s.decodedName
+        decoded == "<init>" ||
+        decoded.contains('$') ||
+        // Cache objects, which you should probably never need to
+        // access directly, and apart from that have annoyingly long names
+        (decoded.startsWith("cache") && cacheObjectRegex.findPrefixMatchOf(decoded).isDefined) ||
+        blacklist(s.fullNameAsName('.').decoded)
+      }
 
     private val memberToString = {
       // Some hackery here to get at the protected CodePrinter.printedName which was the only

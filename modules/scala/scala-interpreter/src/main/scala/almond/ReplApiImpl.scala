@@ -42,7 +42,8 @@ final class ReplApiImpl(
     else render
 
   // Names Ammonite gives to the results of bare expressions, like "res2" or "res2_1"
-  private val expressionResultName = "res\\d+(_\\d+)?"
+  private def isExpressionResultName(ident: String): Boolean =
+    ReplApiImpl.isExpressionResultName(ident)
 
   // Whether values of type T are rendered via rich displays (almond.display.Display, jvm-repr)
   private def isRichDisplay[T](classTagT: ClassTag[T]): Boolean =
@@ -76,12 +77,13 @@ final class ReplApiImpl(
       case None =>
         None
       case Some(p) =>
+        val isExpr = isExpressionResultName(ident)
         val displayedOpt =
-          resultDisplayMode(classTagT, ident.matches(expressionResultName)) match {
+          resultDisplayMode(classTagT, isExpr) match {
             case ResultDisplay.Mode.Hidden => Some(Iterator())
             case ResultDisplay.Mode.Text   => None
             case ResultDisplay.Mode.Default =>
-              displayRich(value, p, definition = !ident.matches(expressionResultName))(classTagT)
+              displayRich(value, p, definition = !isExpr)(classTagT)
           }
         displayedOpt.orElse {
           for (
@@ -357,7 +359,7 @@ final class ReplApiImpl(
           // Markdown("…") or Html("…"), are still displayed (they're typically
           // written for their display), while still hiding earlier values
           case p: ValuePrinter
-              if ident.matches(expressionResultName) && isRichDisplay(classTagT) &&
+              if isExpressionResultName(ident) && isRichDisplay(classTagT) &&
               resultDisplayMode(classTagT, expression = true) == ResultDisplay.Mode.Default =>
             p.force()
           case _ =>
@@ -369,4 +371,30 @@ final class ReplApiImpl(
 
 object ReplApiImpl {
   private class Foo
+
+  /** Allocation-free equivalent of `ident.matches("res\\d+(_\\d+)?")` */
+  private[almond] def isExpressionResultName(ident: String): Boolean = {
+    val len = ident.length
+    if (len < 4 || ident.charAt(0) != 'r' || ident.charAt(1) != 'e' || ident.charAt(2) != 's')
+      false
+    else {
+      var i = 3
+      if (!isAsciiDigit(ident.charAt(i))) false
+      else {
+        while (i < len && isAsciiDigit(ident.charAt(i))) i += 1
+        if (i == len) true
+        else if (ident.charAt(i) != '_') false
+        else {
+          i += 1
+          if (i >= len || !isAsciiDigit(ident.charAt(i))) false
+          else {
+            while (i < len && isAsciiDigit(ident.charAt(i))) i += 1
+            i == len
+          }
+        }
+      }
+    }
+  }
+
+  private def isAsciiDigit(c: Char): Boolean = c >= '0' && c <= '9'
 }
