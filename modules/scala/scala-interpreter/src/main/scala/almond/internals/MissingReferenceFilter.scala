@@ -100,6 +100,22 @@ object MissingReferenceFilter {
         flushLine()
     }
 
+    override def write(b: Array[Byte], off: Int, len: Int): Unit = {
+      var start = off
+      val end   = off + len
+      var i     = off
+      while (i < end) {
+        if (b(i) == '\n') {
+          buffer.write(b, start, i - start + 1)
+          flushLine()
+          start = i + 1
+        }
+        i += 1
+      }
+      if (start < end)
+        buffer.write(b, start, end - start)
+    }
+
     /** Passes what's left of the last line, if it doesn't end with a line separator */
     def flushPartialLine(): Unit =
       flushLine()

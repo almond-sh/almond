@@ -265,6 +265,7 @@ object ScalaKernel extends CaseApp[Options] {
         try {
           log.debug("Initializing interpreter (background)")
           interpreter.ammInterp
+          interpreter.warmup()
           log.debug("Initialized interpreter (background)")
         }
         catch {
