@@ -122,10 +122,6 @@ const config = {
             ],
           },
           {
-            title: 'Community',
-            items: [{label: 'Gitter room', href: 'https://gitter.im/alexarchambault/jupyter-scala'}],
-          },
-          {
             title: 'More',
             items: [
               {label: 'Blog', to: '/blog'},
