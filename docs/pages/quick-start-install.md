@@ -8,13 +8,59 @@ Almond is a kernel for [Jupyter](https://jupyter.org), so you need a Jupyter fro
 [JupyterLab](https://jupyterlab.readthedocs.io),
 [Jupyter Notebook](https://jupyter-notebook.readthedocs.io), or
 [VS Code's Jupyter extension](https://code.visualstudio.com/docs/datascience/jupyter-notebooks).
-For example, to install JupyterLab:
+For example, to install JupyterLab with [uv](https://docs.astral.sh/uv/getting-started/installation/)
+(see [JupyterLab with uv](#jupyterlab-with-uv) below for details):
+```bash
+uv tool install jupyterlab --with-executables-from jupyter-core,jupyter-client
+```
+or with pip:
 ```bash
 pip install jupyterlab
 ```
 (See the
 [JupyterLab installation guide](https://jupyterlab.readthedocs.io/en/stable/getting_started/installation.html)
-for other installation methods such as `uv`, `conda`, or `pipx`.)
+for other installation methods such as `conda` or `pipx`.)
+
+### JupyterLab with uv
+
+`uv tool install` installs JupyterLab in its own Python environment, and adds its commands to
+`~/.local/bin` (`%USERPROFILE%\.local\bin` on Windows):
+```bash
+uv tool install jupyterlab --with-executables-from jupyter-core,jupyter-client
+```
+Run `uv tool update-shell`, then open a new terminal, if uv warns that this directory isn't on your
+`PATH`. `--with-executables-from` also adds the `jupyter` command, from `jupyter-core`, and
+`jupyter kernelspec`, from `jupyter-client`; without it, uv only adds the commands of the
+`jupyterlab` package itself, like `jupyter-lab`. The Almond installation below runs `jupyter` to
+find where to install the kernel.
+
+Then [install the Almond kernel](#install-the-almond-kernel) with `cs`, and start JupyterLab:
+```bash
+cs launch --use-bootstrap almond -- --install
+jupyter lab
+```
+Upgrade JupyterLab with `uv tool upgrade jupyterlab`, and remove it with
+`uv tool uninstall jupyterlab`. Almond kernels are installed in your user kernel directory (see
+[Where the kernel gets installed](install-advanced.md#where-the-kernel-gets-installed)), outside of
+the JupyterLab environment, so upgrading or re-installing JupyterLab keeps them.
+
+You can also run JupyterLab with uv without installing it:
+```bash
+uvx --from jupyterlab jupyter-lab
+```
+or, to add Python packages to the environment of Jupyter (for
+[ScalaPy and `%%python` cells](usage-python.md#python-environment), for example):
+```bash
+uv run --with jupyterlab --with numpy jupyter lab
+```
+Jupyter looks for kernels in your user kernel directory whichever environment it runs from, so
+these find Almond kernels installed with `cs` too. If no `jupyter` command is on your `PATH` when
+installing Almond, Almond warns that it can't run it and installs the kernel in the default user
+kernel directory, which works for these too. To avoid the warning, run the Almond installation
+from such an environment:
+```bash
+uv run --with jupyterlab cs launch --use-bootstrap almond -- --install
+```
 
 ## Install the Almond kernel
 
