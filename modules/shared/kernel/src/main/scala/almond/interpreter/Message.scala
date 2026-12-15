@@ -66,7 +66,7 @@ final case class Message[T](
     RawMessage(
       idents,
       writeToArray(header),
-      parent_header.fold("{}".getBytes(StandardCharsets.UTF_8))(h => writeToArray(h)),
+      parent_header.fold(Message.emptyObjBytes)(h => writeToArray(h)),
       writeToArray(metadata),
       writeToArray(content),
       buffers
@@ -142,13 +142,41 @@ object Message {
       metadata
     )
 
+  private val emptyObjBytes: Array[Byte] =
+    "{}".getBytes(StandardCharsets.UTF_8)
+
+  private def isAsciiWhitespace(b: Byte): Boolean =
+    b == ' ' || b == '\t' || b == '\n' || b == '\r'
+
+  /** Fast check for empty or `{}` JSON objects (with optional ASCII whitespace), avoiding throwing
+    * a JsonReaderException on every incoming message whose parent_header is `{}`.
+    */
+  private[interpreter] def isEmptyJsonObject(bytes: Array[Byte]): Boolean = {
+    val len = bytes.length
+    var i   = 0
+    while (i < len && isAsciiWhitespace(bytes(i))) i += 1
+    if (i == len) true
+    else if (bytes(i) != '{') false
+    else {
+      i += 1
+      while (i < len && isAsciiWhitespace(bytes(i))) i += 1
+      if (i >= len || bytes(i) != '}') false
+      else {
+        i += 1
+        while (i < len && isAsciiWhitespace(bytes(i))) i += 1
+        i == len
+      }
+    }
+  }
+
   def parse[T: JsonValueCodec](rawMessage: RawMessage): Either[Throwable, Message[T]] =
     for {
       header  <- Try(readFromArray[Header](rawMessage.header)).toEither
       content <- Try(readFromArray[T](rawMessage.content)).toEither
     } yield {
-      // FIXME Parent header is optional, but this unnecessarily traps errors
-      val parentHeaderOpt = Try(readFromArray[Header](rawMessage.parentHeader)).toOption
+      val parentHeaderOpt =
+        if (isEmptyJsonObject(rawMessage.parentHeader)) None
+        else Try(readFromArray[Header](rawMessage.parentHeader)).toOption
 
       Message(
         header,

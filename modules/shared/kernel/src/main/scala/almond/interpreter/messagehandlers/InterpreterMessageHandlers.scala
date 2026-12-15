@@ -91,7 +91,7 @@ final case class InterpreterMessageHandlers(
     }
 
   def executeHandler: MessageHandler =
-    blocking0(Channel.Requests, Execute.requestType, session, logCtx) {
+    MessageHandler.blocking0Lazy(Channel.Requests, Execute.requestType, session, logCtx) {
       (rawMessage, message, queue) =>
         val main = executeMain(rawMessage, message, queue)
         IO(executingCount.incrementAndGet())
@@ -99,7 +99,7 @@ final case class InterpreterMessageHandlers(
     }
 
   private def executeMain(
-    rawMessage: RawMessage,
+    rawMessage: () => RawMessage,
     message: Message[Execute.Request],
     queue: Queue[IO, Either[Throwable, (Channel, RawMessage)]]
   ): IO[Unit] = {
@@ -230,7 +230,7 @@ final case class InterpreterMessageHandlers(
           val payload = Execute.Reply.Success.AskExitPayload("ask_exit", false)
           Right(Execute.Reply.Success(countAfter, Map(), List(RawJson(writeToArray(payload)))))
         case ExecuteResult.Close =>
-          Left(new CloseExecutionException(Seq((Channel.Requests, rawMessage))))
+          Left(new CloseExecutionException(Seq((Channel.Requests, rawMessage()))))
       }
       _ <- {
         respOpt match {

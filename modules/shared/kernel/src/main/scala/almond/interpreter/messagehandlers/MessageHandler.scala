@@ -58,6 +58,18 @@ final case class MessageHandler(
       case Right(s) => s
     }
 
+  private[almond] def handleOrLogError(
+    channel: Channel,
+    message: Message[RawJson],
+    log: Logger
+  ): Option[Stream[IO, (Channel, RawMessage)]] =
+    handle(channel, message).map {
+      case Left(e) =>
+        log.error(s"Ignoring error decoding message${System.lineSeparator()}$message", e)
+        Stream.empty
+      case Right(s) => s
+    }
+
 }
 
 object MessageHandler {
@@ -274,6 +286,27 @@ object MessageHandler {
       blockingTaskStream0(message, session, logCtx) { queue =>
         handler(rawMessage, message, queue)
       }
+    }
+
+  private[almond] def blocking0Lazy[T: JsonValueCodec](
+    channel: Channel,
+    messageType: MessageType[T],
+    session: KernelSession,
+    logCtx: LoggerContext
+  )(
+    handler: (
+      () => RawMessage,
+      Message[T],
+      Queue[IO, Either[Throwable, (Channel, RawMessage)]]
+    ) => IO[Unit]
+  ): MessageHandler =
+    MessageHandler {
+      case (`channel`, message) if message.messageType == messageType =>
+        tryDecode[T](message).map { m =>
+          blockingTaskStream0(m, session, logCtx) { queue =>
+            handler(() => message.asRawMessage, m, queue)
+          }
+        }
     }
 
   @deprecated("The queueEc parameter is unused, use the overload without it", "0.15.1")
