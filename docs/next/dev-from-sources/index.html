@@ -5,7 +5,7 @@
 <meta name="generator" content="Docusaurus v3.10.2">
 <title data-rh="true">Installing from sources | Almond</title><meta data-rh="true" name="viewport" content="width=device-width,initial-scale=1"><meta data-rh="true" name="twitter:card" content="summary_large_image"><meta data-rh="true" property="og:url" content="https://almond.sh/docs/next/dev-from-sources/"><meta data-rh="true" property="og:locale" content="en"><meta data-rh="true" name="docusaurus_locale" content="en"><meta data-rh="true" name="docsearch:language" content="en"><meta data-rh="true" name="docusaurus_version" content="current"><meta data-rh="true" name="docusaurus_tag" content="docs-default-current"><meta data-rh="true" name="docsearch:version" content="current"><meta data-rh="true" name="docsearch:docusaurus_tag" content="docs-default-current"><meta data-rh="true" property="og:title" content="Installing from sources | Almond"><meta data-rh="true" name="description" content="Prerequisites"><meta data-rh="true" property="og:description" content="Prerequisites"><link data-rh="true" rel="icon" href="/logos/impure-logos-almond-0.svg"><link data-rh="true" rel="canonical" href="https://almond.sh/docs/next/dev-from-sources/"><link data-rh="true" rel="alternate" href="https://almond.sh/docs/next/dev-from-sources/" hreflang="en"><link data-rh="true" rel="alternate" href="https://almond.sh/docs/next/dev-from-sources/" hreflang="x-default"><script data-rh="true" type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Installing from sources","item":"https://almond.sh/docs/next/dev-from-sources"}]}</script><link rel="alternate" type="application/rss+xml" href="/blog/rss.xml" title="Almond RSS Feed">
 <link rel="alternate" type="application/atom+xml" href="/blog/atom.xml" title="Almond Atom Feed"><link rel="stylesheet" href="/assets/css/styles.97f15924.css">
-<script src="/assets/js/runtime~main.1bf90d8a.js" defer="defer"></script>
+<script src="/assets/js/runtime~main.e1340d2c.js" defer="defer"></script>
 <script src="/assets/js/main.8d129750.js" defer="defer"></script>
 </head>
 <body>
@@ -91,7 +91,9 @@ their types and values.</p>
 <p>It also comes with the
 <a class="" href="/docs/next/usage-extensions/#formatting-cells-with-scalafmt">almond-scalafmt</a> extension, which
 formats Scala cells with scalafmt (see
-<a href="#use-the-scalafmt-extension-from-its-sources" class="">below</a> to use it from its sources instead).</p>
+<a href="#use-the-scalafmt-extension-from-its-sources" class="">below</a> to use it from its sources instead),
+and with the JupyterLab extension of <a href="https://pypi.org/project/plotly/" target="_blank" rel="noopener noreferrer" class="">plotly</a>, which renders
+the charts of <a href="https://github.com/alexarchambault/plotly-scala" target="_blank" rel="noopener noreferrer" class="">plotly-scala</a>.</p>
 <p>JupyterLab also comes with <a href="https://jupyter-ai.readthedocs.io/" target="_blank" rel="noopener noreferrer" class="">Jupyter AI</a>, which lets
 you chat with Claude and Codex. Open the &quot;Jupyter Chat&quot; panel from the left sidebar
 (speech bubbles icon), click &quot;New chat&quot;, then pick an agent from the menu at the
@@ -134,12 +136,14 @@ proxy. Other options (like <code>--no-browser</code> above, or <code>--port=…<
 port the proxy forwards to) are passed to JupyterLab as is.</p>
 <h3 class="anchor anchorTargetStickyNavbar_Vzrq" id="use-the-scalafmt-extension-from-its-sources">Use the scalafmt extension from its sources<a href="#use-the-scalafmt-extension-from-its-sources" class="hash-link" aria-label="Direct link to Use the scalafmt extension from its sources" title="Direct link to Use the scalafmt extension from its sources" translate="no">​</a></h3>
 <p>To work on <a href="https://github.com/almond-sh/almond-scalafmt" target="_blank" rel="noopener noreferrer" class="">almond-scalafmt</a>, the
-JupyterLab extension formatting cells with scalafmt, point the <code>ALMOND_SCALAFMT_EXTENSION</code>
+JupyterLab extension formatting cells with scalafmt (whose PyPI release JupyterLab otherwise
+comes with), point the <code>ALMOND_SCALAFMT_EXTENSION</code>
 environment variable at its sources (an absolute path, or a path relative to the Almond
 sources):</p>
 <div class="language-text codeBlockContainer_Ckt0 theme-code-block" style="--prism-color:#393A34;--prism-background-color:#f6f8fa"><div class="codeBlockContent_QJqH"><pre tabindex="0" class="prism-code language-text codeBlock_bY9V thin-scrollbar" style="color:#393A34;background-color:#f6f8fa"><code class="codeBlockLines_e6Vv"><div class="token-line" style="color:#393A34"><span class="token plain">$ git clone https://github.com/almond-sh/almond-scalafmt.git work/almond-scalafmt</span><br></div><div class="token-line" style="color:#393A34"><span class="token plain">$ ALMOND_SCALAFMT_EXTENSION=work/almond-scalafmt ./mill -i dev.jupyter</span><br></div></code></pre></div></div>
 <p><code>dev.jupyter</code> and <code>dev.jupyterCmd</code> then build
-the extension, and enable it in JupyterLab and in the Jupyter Notebook UI. The extension
+the extension, and enable it in JupyterLab and in the Jupyter Notebook UI, in place of the
+PyPI release. The extension
 needs to be a JupyterLab 4 prebuilt extension (with a <code>jupyterlab.outputDir</code> field in its
 <code>package.json</code>), and building it requires Node.js on the <code>PATH</code>. Its sources are copied
 under <code>out/dev/scalafmtExtension.dest</code> and built there, with the <code>jlpm</code> command of the
