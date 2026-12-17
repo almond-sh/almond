@@ -46,9 +46,7 @@ const config = {
               ? `https://github.com/almond-sh/almond/edit/main/docs/pages/${docPath}`
               : undefined,
         },
-        blog: {
-          showReadingTime: false,
-        },
+        blog: false,
         theme: {
           customCss: require.resolve('./src/css/custom.css'),
         },
@@ -84,6 +82,8 @@ const config = {
         // Only used to compute that hash
         docsDir: ['../processed-pages', 'versioned_docs'],
         highlightSearchTermsOnTargetPage: true,
+        // The website has no blog
+        indexBlog: false,
       },
     ],
   ],
@@ -100,7 +100,6 @@ const config = {
         },
         items: [
           {type: 'doc', docId: 'intro', label: 'Docs', position: 'right'},
-          {to: '/blog', label: 'Blog', position: 'right'},
           {
             type: 'docsVersionDropdown',
             position: 'right',
@@ -124,7 +123,6 @@ const config = {
           {
             title: 'More',
             items: [
-              {label: 'Blog', to: '/blog'},
               {label: 'GitHub', href: 'https://github.com/almond-sh/almond'},
             ],
           },
