@@ -91,8 +91,10 @@ final class Scalafmt(
       .render(ConfigRenderOptions.concise())
   }
 
+  private val sessionsMap = new ConcurrentHashMap[String, ScalafmtSession]
+
   private def session(conf: String): ScalafmtSession =
-    interface.createSession(confFile(conf))
+    sessionsMap.computeIfAbsent(conf, conf0 => interface.createSession(confFile(conf0)))
 
   private def errorMessage(e: Throwable): String =
     Option(e.getMessage).getOrElse(e.toString)

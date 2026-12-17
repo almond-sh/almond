@@ -3,7 +3,7 @@ package almond.interpreter.comm
 import almond.channels.{Channel, Message => RawMessage}
 import almond.interpreter.api.{CommHandler, CommTarget, DisplayData}
 import almond.interpreter.util.DisplayDataOps._
-import almond.interpreter.util.Uninterruptible
+import almond.interpreter.util.{FastUnboundedQueue, Uninterruptible}
 import almond.interpreter.{KernelSession, Message}
 import almond.protocol._
 import cats.effect.IO
@@ -68,7 +68,7 @@ final class DefaultCommHandler(
   // display_data message that shows it. Like the outputs of the cell, these messages have the
   // execute request as parent (some clients, like nbclient, rely on that to process them).
   private var executeOpt =
-    Option.empty[(Queue[IO, Either[Throwable, (Channel, RawMessage)]], Header)]
+    Option.empty[(Queue[IO, Either[Throwable, (Channel, RawMessage)]], Header, () => Unit)]
   private val executeLock = new Object
 
   /** Runs `io`, sending the messages published in the meantime to `executeQueue`
@@ -81,15 +81,18 @@ final class DefaultCommHandler(
     */
   private[almond] def sendingTo[T](
     executeQueue: Queue[IO, Either[Throwable, (Channel, RawMessage)]],
-    parent: Header
+    parent: Header,
+    beforeEnqueue: () => Unit = () => ()
   )(io: IO[T]): IO[T] = {
-    def set(value: Option[(Queue[IO, Either[Throwable, (Channel, RawMessage)]], Header)]) =
+    def set(
+      value: Option[(Queue[IO, Either[Throwable, (Channel, RawMessage)]], Header, () => Unit)]
+    ) =
       IO {
         executeLock.synchronized {
           executeOpt = value
         }
       }
-    set(Some((executeQueue, parent))).bracket(_ => io)(_ => set(None))
+    set(Some((executeQueue, parent, beforeEnqueue))).bracket(_ => io)(_ => set(None))
   }
 
   private def publish[T: JsonValueCodec](
@@ -105,18 +108,25 @@ final class DefaultCommHandler(
     executeLock.synchronized {
       // messages sent from comm targets have the message they process as parent
       val callbackParent = IOCommTarget.currentParent.get()
-      val enqueue = executeOpt match {
-        case Some((executeQueue, executeParent)) =>
-          msg
-            .copy(parent_header = callbackParent.orElse(Some(executeParent)))
-            .enqueueOn0(Channel.Publish, executeQueue)
+      executeOpt match {
+        case Some((executeQueue, executeParent, beforeEnqueue)) =>
+          beforeEnqueue()
+          val m = msg.copy(parent_header = callbackParent.orElse(Some(executeParent)))
+          executeQueue match {
+            case fast: FastUnboundedQueue[Either[Throwable, (Channel, RawMessage)]] =>
+              fast.offerSync(Right((Channel.Publish, m.asRawMessage)))
+            case _ =>
+              Uninterruptible.unsafeRunSync(m.enqueueOn0(Channel.Publish, executeQueue))(ioRuntime)
+          }
         case None =>
-          msg
-            .copy(parent_header = callbackParent)
-            .enqueueOn(Channel.Publish, queue)
+          val m = msg.copy(parent_header = callbackParent)
+          queue match {
+            case fast: FastUnboundedQueue[(Channel, RawMessage)] =>
+              fast.offerSync((Channel.Publish, m.asRawMessage))
+            case _ =>
+              Uninterruptible.unsafeRunSync(m.enqueueOn(Channel.Publish, queue))(ioRuntime)
+          }
       }
-      // possibly called from the thread running user code, whose interrupt flag might be set
-      Uninterruptible.unsafeRunSync(enqueue)(ioRuntime)
     }
   }
 

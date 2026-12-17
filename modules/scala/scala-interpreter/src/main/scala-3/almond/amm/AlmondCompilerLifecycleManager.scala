@@ -31,6 +31,15 @@ class AlmondCompilerLifecycleManager(
       initialSettings ++ AlmondCompilerLifecycleManager.extraInitialSettings
     ) {
 
+  // Eagerly initialize the Scala 3 compiler context (which scans classpath entries and
+  // initializes symbol tables) so that background interpreter initialization pays this cost
+  // instead of the first cell or completion request.
+  override def init(force: Boolean = false): Unit = synchronized {
+    super.init(force)
+    if (compiler != null)
+      compiler.initialCtx
+  }
+
   override def preprocess(fileName: String): iface.Preprocessor = synchronized {
     init()
     new AlmondPreprocessor(

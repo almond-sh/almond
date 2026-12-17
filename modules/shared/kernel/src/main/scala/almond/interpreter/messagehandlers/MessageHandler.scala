@@ -3,6 +3,7 @@ package almond.interpreter.messagehandlers
 import fs2.Stream
 import almond.channels.{Channel, Message => RawMessage}
 import almond.interpreter.{KernelSession, Message}
+import almond.interpreter.util.FastUnboundedQueue
 import almond.logger.{Logger, LoggerContext}
 import almond.protocol.{MessageType, RawJson, Status}
 import cats.effect.IO
@@ -49,6 +50,18 @@ final case class MessageHandler(
   def handleOrLogError(
     channel: Channel,
     message: RawMessage,
+    log: Logger
+  ): Option[Stream[IO, (Channel, RawMessage)]] =
+    handle(channel, message).map {
+      case Left(e) =>
+        log.error(s"Ignoring error decoding message${System.lineSeparator()}$message", e)
+        Stream.empty
+      case Right(s) => s
+    }
+
+  private[almond] def handleOrLogError(
+    channel: Channel,
+    message: Message[RawJson],
     log: Logger
   ): Option[Stream[IO, (Channel, RawMessage)]] =
     handle(channel, message).map {
@@ -276,6 +289,27 @@ object MessageHandler {
       }
     }
 
+  private[almond] def blocking0Lazy[T: JsonValueCodec](
+    channel: Channel,
+    messageType: MessageType[T],
+    session: KernelSession,
+    logCtx: LoggerContext
+  )(
+    handler: (
+      () => RawMessage,
+      Message[T],
+      Queue[IO, Either[Throwable, (Channel, RawMessage)]]
+    ) => IO[Unit]
+  ): MessageHandler =
+    MessageHandler {
+      case (`channel`, message) if message.messageType == messageType =>
+        tryDecode[T](message).map { m =>
+          blockingTaskStream0(m, session, logCtx) { queue =>
+            handler(() => message.asRawMessage, m, queue)
+          }
+        }
+    }
+
   @deprecated("The queueEc parameter is unused, use the overload without it", "0.15.1")
   def blocking0[T: JsonValueCodec](
     channel: Channel,
@@ -331,7 +365,7 @@ object MessageHandler {
 
     val task = for {
       publishStatus <- publishStatus0
-      queue         <- Queue.unbounded[IO, (Channel, RawMessage)]
+      queue         <- IO(new FastUnboundedQueue[(Channel, RawMessage)])
       main = run(queue)
       _ <- {
         val t = for {
@@ -390,7 +424,7 @@ object MessageHandler {
 
     val task =
       for {
-        queue <- Queue.unbounded[IO, Either[Throwable, (Channel, RawMessage)]]
+        queue <- IO(new FastUnboundedQueue[Either[Throwable, (Channel, RawMessage)]])
         main = run(queue)
         _ <- {
           val t = for {

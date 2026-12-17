@@ -65,5 +65,20 @@ object CompilerReuseTests extends TestSuite {
         assert(manager.compiler eq configuredCompiler)
       }
     }
+
+    test("warmup leaves session state clean and reuses compiler") {
+      withInterpreter { interpreter =>
+        val importsBefore = interpreter.ammInterp.frameImports
+        interpreter.warmup()
+        assert(interpreter.currentLine() == 0)
+        assert(interpreter.ammInterp.frameImports == importsBefore)
+        val compiler = interpreter.ammInterp.compilerManager.compiler
+
+        val res = interpreter.execute("1 + 1")
+        assert(res == ExecuteResult.Success(DisplayData.text("res1: Int = 2")))
+        assert(interpreter.currentLine() == 1)
+        assert(interpreter.ammInterp.compilerManager.compiler eq compiler)
+      }
+    }
   }
 }

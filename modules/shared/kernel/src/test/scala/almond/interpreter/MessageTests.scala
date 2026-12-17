@@ -100,6 +100,15 @@ object MessageTests extends TestSuite {
         assert(res == expectedRes)
         assert(res.map(_.header.date) == Right(None))
       }
+
+      test("isEmptyJsonObject") {
+        assert(Message.isEmptyJsonObject("".bytes))
+        assert(Message.isEmptyJsonObject("{}".bytes))
+        assert(Message.isEmptyJsonObject(" { \n\t } ".bytes))
+        assert(!Message.isEmptyJsonObject("""{"a":1}""".bytes))
+        assert(!Message.isEmptyJsonObject("{".bytes))
+        assert(!Message.isEmptyJsonObject("{}}".bytes))
+      }
     }
   }
 

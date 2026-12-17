@@ -151,9 +151,9 @@ final class ScalaInterpreter(
 
   private var commHandlerOpt = Option.empty[CommHandler]
 
-  private val storage =
+  private val cachingStorageOpt =
     if (params.disableCache)
-      Storage.InMemory()
+      None
     else {
       val windows =
         if (coursier.paths.Util.useJni())
@@ -161,10 +161,16 @@ final class ScalaInterpreter(
         else
           Windows.getDefaultSupplier()
       val projDirs = ProjectDirectories.from(null, null, "Almond", windows)
-      new Storage.Folder(
-        os.Path(projDirs.cacheDir) / "ammonite"
+      Some(
+        new CachingHistoryStorage(
+          new Storage.Folder(os.Path(projDirs.cacheDir) / "ammonite"),
+          logCtx
+        )
       )
     }
+
+  private val storage: Storage =
+    cachingStorageOpt.getOrElse(Storage.InMemory())
 
   private val execute0 = new Execute(
     params.trapOutput,
@@ -283,7 +289,8 @@ final class ScalaInterpreter(
     // eagerly initialize ammInterp
     ammInterp
     // and start indexing source JARs in the background (Scala 2), for inspections
-    inspections.updateSourceIndex()
+    if (ScalaInterpreterInspections.needsBackgroundSourceIndexing)
+      inspections.updateSourceIndex()
   }
 
   override def interruptSupported: Boolean =
@@ -295,7 +302,35 @@ final class ScalaInterpreter(
   override def setCommHandler(commHandler0: CommHandler): Unit =
     commHandlerOpt = Some(commHandler0)
 
-  private var upfrontOptionsLoaded = false
+  private var upfrontOptionsLoaded       = false
+  @volatile private var executeRequested = false
+  private val warmupLock                 = new Object
+
+  /** Warms up the Scala compiler and JIT by silently compiling a tiny private snippet in the
+    * background, unless a cell execution has already been requested or upfront options/compileOnly
+    * mode are active.
+    */
+  private[almond] def warmup(): Unit =
+    if (!executeRequested && params.upfrontKernelOptions.isEmpty && !params.compileOnly) {
+      val ammInterp0 = ammInterp
+      warmupLock.synchronized {
+        if (!executeRequested)
+          try {
+            val code = "private val _almond_warmup = Seq(1, 2).map(_ + 1).sum"
+            ammInterp0.processLine(
+              code,
+              Seq(code),
+              Int.MaxValue / 4,
+              silent = true,
+              incrementLine = () => ()
+            )
+          }
+          catch {
+            case NonFatal(e) =>
+              log.debug("Ignoring error during background compiler warmup", e)
+          }
+      }
+    }
 
   /** Loads the upfront kernel options, if that wasn't done already
     *
@@ -320,38 +355,43 @@ final class ScalaInterpreter(
     inputManager: Option[InputManager],
     outputHandler: Option[OutputHandler],
     messageOpt: Option[Message[ProtocolExecute.Request]]
-  ): ExecuteResult =
-    try {
-      currentExecuteRequestOpt0 = messageOpt
-      currentCellCode = Some(code)
-      val ammInterp0 = ammInterp
-      // If the upfront options can't be loaded, we report it in the cell and don't run it (like
-      // when the directives of a cell can't be loaded). Users can then run the cell holding
-      // the faulty directives again, once fixed.
-      loadUpfrontOptions(ammInterp0, outputHandler).getOrElse {
-        execute0(
-          ammInterp0,
-          code,
-          inputManager,
-          outputHandler,
-          colors0,
-          storeHistory,
-          // after the hooks of users, so that they can handle magics unknown to the Toree ones
-          if (params.toreeMagics)
-            jupyterApi.executeHooks :+ LineMagicHook.unrecognizedMagicsHook
-          else
-            jupyterApi.executeHooks,
-          jupyterApi.postRunHooks(),
-          jupyterApi
-        )
+  ): ExecuteResult = {
+    executeRequested = true
+    warmupLock.synchronized {
+      try {
+        currentExecuteRequestOpt0 = messageOpt
+        currentCellCode = Some(code)
+        val ammInterp0 = ammInterp
+        // If the upfront options can't be loaded, we report it in the cell and don't run it (like
+        // when the directives of a cell can't be loaded). Users can then run the cell holding
+        // the faulty directives again, once fixed.
+        loadUpfrontOptions(ammInterp0, outputHandler).getOrElse {
+          execute0(
+            ammInterp0,
+            code,
+            inputManager,
+            outputHandler,
+            colors0,
+            storeHistory,
+            // after the hooks of users, so that they can handle magics unknown to the Toree ones
+            if (params.toreeMagics)
+              jupyterApi.executeHooks :+ LineMagicHook.unrecognizedMagicsHook
+            else
+              jupyterApi.executeHooks,
+            jupyterApi.postRunHooks(),
+            jupyterApi
+          )
+        }
+      }
+      finally {
+        currentExecuteRequestOpt0 = None
+        currentCellCode = None
+        // index the source JARs of the dependencies the cell added, if any
+        if (ScalaInterpreterInspections.needsBackgroundSourceIndexing)
+          inspections.updateSourceIndex()
       }
     }
-    finally {
-      currentExecuteRequestOpt0 = None
-      currentCellCode = None
-      // index the source JARs of the dependencies the cell added, if any
-      inspections.updateSourceIndex()
-    }
+  }
 
   def currentLine(): Int =
     execute0.currentLine
@@ -631,6 +671,8 @@ final class ScalaInterpreter(
       frame.pluginClassloader.close()
       frame.classloader.close()
     }
+
+    cachingStorageOpt.foreach(_.close())
 
     super.shutdown()
   }

@@ -24,6 +24,9 @@ object ScalaInterpreterCompletions {
 
   private def newLine = System.lineSeparator()
 
+  private val blacklistedPackages = Set("shaded")
+  private val cacheObjectRegex    = "cache[a-f0-9]{32}".r
+
   private val blacklist = {
     val scalaList = Seq(
       "Predef.any2stringadd.+",
@@ -95,7 +98,7 @@ object ScalaInterpreterCompletions {
     //   compiler/src/dotty/tools/repl/ReplDriver.scala/#L179-L191
 
     val (typeCheckedUnit, ctx0) =
-      tryTypeCheck(compiler, initialCtx, allCode.getBytes("UTF-8"), "<completions>")
+      tryTypeCheck(compiler, initialCtx, allCode, "<completions>")
     val ctx  = ctx0.fresh
     val file = SourceFile.virtual("<completions>", allCode, maybeIncomplete = true)
     val unit = CompilationUnit(file)(using ctx)
@@ -133,8 +136,6 @@ object ScalaInterpreterCompletions {
           (index, Nil)
       }
 
-    val blacklistedPackages = Set("shaded")
-
     def deepCompletion(name: String): List[String] = {
       given Context = ctx1
       def rec(t: Symbol): Seq[Symbol] =
@@ -165,14 +166,15 @@ object ScalaInterpreterCompletions {
     def blacklisted(s: Symbol) = {
       given Context = ctx1
 
-      blacklist(s.showFullName) ||
-      s.isOneOf(Flags.GivenOrImplicit) ||
-      // Cache objects, which you should probably never need to
-      // access directly, and apart from that have annoyingly long names
-      "cache[a-f0-9]{32}".r.findPrefixMatchOf(s.name.decode.toString).isDefined ||
-      // s.isDeprecated ||
-      s.name.decode.toString == "<init>" ||
-      s.name.decode.toString.contains('$')
+      s.isOneOf(Flags.GivenOrImplicit) || {
+        val decoded = s.name.decode.toString
+        decoded == "<init>" ||
+        decoded.contains('$') ||
+        // Cache objects, which you should probably never need to
+        // access directly, and apart from that have annoyingly long names
+        (decoded.startsWith("cache") && cacheObjectRegex.findPrefixMatchOf(decoded).isDefined) ||
+        blacklist(s.showFullName)
+      }
     }
 
     val completionsWithKinds = {
@@ -193,10 +195,10 @@ object ScalaInterpreterCompletions {
   private[internals] def tryTypeCheck(
     compiler: DottyCompiler,
     initialCtx: Context,
-    src: Array[Byte],
+    src: String,
     fileName: String
-  ): (CompilationUnit, Context) =
-    val sourceFile = SourceFile.virtual(fileName, new String(src, StandardCharsets.UTF_8))
+  ): (CompilationUnit, Context) = {
+    val sourceFile = SourceFile.virtual(fileName, src)
 
     val reporter0 = Compiler.newStoreReporter()
     val run = new Run(
@@ -214,4 +216,13 @@ object ScalaInterpreterCompletions {
       .compileUnits(unit :: Nil, ctx)
 
     (unit, ctx)
+  }
+
+  private[internals] def tryTypeCheck(
+    compiler: DottyCompiler,
+    initialCtx: Context,
+    src: Array[Byte],
+    fileName: String
+  ): (CompilationUnit, Context) =
+    tryTypeCheck(compiler, initialCtx, new String(src, StandardCharsets.UTF_8), fileName)
 }

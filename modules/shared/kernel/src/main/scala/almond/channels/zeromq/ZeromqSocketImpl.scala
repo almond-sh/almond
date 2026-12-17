@@ -112,18 +112,21 @@ final class ZeromqSocketImpl(
     mac
   }
 
-  private def hmac(args: Array[Byte]*): String =
+  private def hmacBytes(
+    header: Array[Byte],
+    parentHeader: Array[Byte],
+    metadata: Array[Byte],
+    content: Array[Byte]
+  ): Array[Byte] =
     macInstanceOpt match {
       case Some(macInstance) =>
-        for (b <- args)
-          macInstance.update(b)
-
-        macInstance
-          .doFinal()
-          .map(s => f"$s%02x")
-          .mkString
+        macInstance.update(header)
+        macInstance.update(parentHeader)
+        macInstance.update(metadata)
+        macInstance.update(content)
+        ZeromqSocketImpl.toHexBytes(macInstance.doFinal())
       case None =>
-        ""
+        Array.emptyByteArray
     }
 
   val channel = context.socket(socketType)
@@ -276,7 +279,7 @@ final class ZeromqSocketImpl(
 
         channel.send(delimiterBytes, ZMQ.SNDMORE)
         channel.send(
-          hmac(message.header, message.parentHeader, message.metadata, message.content),
+          hmacBytes(message.header, message.parentHeader, message.metadata, message.content),
           ZMQ.SNDMORE
         )
         channel.send(message.header, ZMQ.SNDMORE)
@@ -291,39 +294,48 @@ final class ZeromqSocketImpl(
       }.evalOn(ec)
     )
 
+  private def readFrames(): Vector[Array[Byte]] = {
+    val b = Vector.newBuilder[Array[Byte]]
+    b += channel.recv()
+    while (channel.hasReceiveMore)
+      b += channel.recv()
+    b.result()
+  }
+
+  private def read0(): Option[Message] =
+    // Reading exactly the frames of one ZeroMQ message. ZeroMQ delivers multipart messages
+    // atomically, so once its first frame is there, the following ones can be read without
+    // blocking. We mustn't read past the last frame (when hasReceiveMore is false), as that
+    // would block until another message arrives, and take its frames, that may come from
+    // another peer, as part of this message.
+    parseFramesRaw(readFrames()) match {
+      case Left(err) =>
+        log.warn(s"Ignoring malformed message on $uri: $err")
+        None
+      case Right((message, signature)) =>
+        checkSignature(message, signature)
+    }
+
   val read: IO[Option[Message]] = delayedCondition(
     !closed && opened,
     "Channel is not opened in read"
   )(
-    IO {
-      // Reading exactly the frames of one ZeroMQ message. ZeroMQ delivers multipart messages
-      // atomically, so once its first frame is there, the following ones can be read without
-      // blocking. We mustn't read past the last frame (when hasReceiveMore is false), as that
-      // would block until another message arrives, and take its frames, that may come from
-      // another peer, as part of this message.
-      val frames =
-        Iterator(channel.recv()) ++
-          Iterator.continually(channel)
-            .takeWhile(_.hasReceiveMore)
-            .map(_.recv())
-      parseFrames(frames.toVector) match {
-        case Left(err) =>
-          log.warn(s"Ignoring malformed message on $uri: $err")
-          None
-        case Right((message, signature)) =>
-          checkSignature(message, signature)
-      }
-    }.evalOn(ec)
+    IO(read0()).evalOn(ec)
   )
 
-  private def checkSignature(message: Message, signature: String): Option[Message] = {
+  private[zeromq] val readIfPending: IO[Option[Option[Message]]] =
+    IO {
+      if (hasPendingInput0()) Some(read0())
+      else None
+    }.evalOn(ec)
+
+  private def checkSignature(message: Message, signature: Array[Byte]): Option[Message] = {
 
     // Constant-time comparison, so that response times don't leak how much of the
     // signature is correct
     def validSignature = signature != null && MessageDigest.isEqual(
-      hmac(message.header, message.parentHeader, message.metadata, message.content)
-        .getBytes(UTF_8),
-      signature.getBytes(UTF_8)
+      hmacBytes(message.header, message.parentHeader, message.metadata, message.content),
+      signature
     )
 
     if (macInstanceOpt.isEmpty || validSignature) {
@@ -349,41 +361,45 @@ final class ZeromqSocketImpl(
     else {
       // Never log the expected signature: anyone reading the logs could use it to get the
       // message they sent accepted
-      log.error(s"Invalid HMAC signature, got ${signatureForLog(signature)}")
+      val sigStr = if (signature == null) null else new String(signature, UTF_8)
+      log.error(s"Invalid HMAC signature, got ${signatureForLog(sigStr)}")
       None
     }
   }
+
+  private def readSubscriptionEvent0(): Option[ZeromqSocket.SubscriptionEvent] =
+    // subscription events are single frames: 1 (subscribe) or 0 (unsubscribe), then the topic
+    readFrames() match {
+      case Vector(frame) if frame != null && frame.nonEmpty && (frame(0) == 0 || frame(0) == 1) =>
+        val event = ZeromqSocket.SubscriptionEvent(
+          subscribe = frame(0) == 1,
+          topic = frame.toSeq.drop(1)
+        )
+        log.debug {
+          val topic = Try(new String(event.topic.toArray, UTF_8)).getOrElse(event.topic.toString)
+          "Received " +
+            (if (event.subscribe) "subscription" else "unsubscription") +
+            s" for '$topic' on $uri"
+        }
+        Some(event)
+      case other =>
+        log.warn(s"Ignoring unrecognized subscription event (${other.length} frame(s)) on $uri")
+        None
+    }
 
   val readSubscriptionEvent: IO[Option[ZeromqSocket.SubscriptionEvent]] = delayedCondition(
     !closed && opened,
     "Channel is not opened in readSubscriptionEvent"
   )(
-    IO {
-      // subscription events are single frames: 1 (subscribe) or 0 (unsubscribe), then the topic
-      val frames =
-        Iterator(channel.recv()) ++
-          Iterator.continually(channel)
-            .takeWhile(_.hasReceiveMore)
-            .map(_.recv())
-      frames.toVector match {
-        case Vector(frame) if frame != null && frame.nonEmpty && (frame(0) == 0 || frame(0) == 1) =>
-          val event = ZeromqSocket.SubscriptionEvent(
-            subscribe = frame(0) == 1,
-            topic = frame.toSeq.drop(1)
-          )
-          log.debug {
-            val topic = Try(new String(event.topic.toArray, UTF_8)).getOrElse(event.topic.toString)
-            "Received " +
-              (if (event.subscribe) "subscription" else "unsubscription") +
-              s" for '$topic' on $uri"
-          }
-          Some(event)
-        case other =>
-          log.warn(s"Ignoring unrecognized subscription event (${other.length} frame(s)) on $uri")
-          None
-      }
-    }.evalOn(ec)
+    IO(readSubscriptionEvent0()).evalOn(ec)
   )
+
+  private[zeromq] val readSubscriptionEventIfPending
+    : IO[Option[Option[ZeromqSocket.SubscriptionEvent]]] =
+    IO {
+      if (hasPendingInput0()) Some(readSubscriptionEvent0())
+      else None
+    }.evalOn(ec)
 
   private def hasPendingInput0(): Boolean = {
     if (closed)
@@ -437,6 +453,21 @@ object ZeromqSocketImpl {
   private val delimiterBytes: Array[Byte] =
     "<IDS|MSG>".getBytes(UTF_8)
 
+  private val hexBytes: Array[Byte] =
+    "0123456789abcdef".getBytes(UTF_8)
+
+  private[zeromq] def toHexBytes(bytes: Array[Byte]): Array[Byte] = {
+    val out = new Array[Byte](bytes.length * 2)
+    var i   = 0
+    while (i < bytes.length) {
+      val b = bytes(i) & 0xff
+      out(i * 2) = hexBytes(b >>> 4)
+      out(i * 2 + 1) = hexBytes(b & 0x0f)
+      i += 1
+    }
+    out
+  }
+
   /** Parses the frames of a single ZeroMQ message
     *
     * @return
@@ -446,8 +477,17 @@ object ZeromqSocketImpl {
     */
   private[zeromq] def parseFrames(
     frames: Seq[Array[Byte]]
-  ): Either[String, (Message, String)] = {
-    val delimiterIdx = frames.indexWhere(f => f != null && f.sameElements(delimiterBytes))
+  ): Either[String, (Message, String)] =
+    parseFramesRaw(frames).map {
+      case (message, signature) =>
+        (message, new String(signature, UTF_8))
+    }
+
+  private[zeromq] def parseFramesRaw(
+    frames: Seq[Array[Byte]]
+  ): Either[String, (Message, Array[Byte])] = {
+    val delimiterIdx =
+      frames.indexWhere(f => f != null && java.util.Arrays.equals(f, delimiterBytes))
     if (frames.contains(null))
       Left(s"got null frame among ${frames.length} frame(s)")
     else if (delimiterIdx < 0)
@@ -465,7 +505,7 @@ object ZeromqSocketImpl {
             // Extra frames after content are binary buffers (not covered by the signature)
             buffers
           )
-          Right((message, new String(signature, UTF_8)))
+          Right((message, signature))
         case _ =>
           Left(s"expected at least 5 frames after delimiter, got ${afterDelimiter.length}")
       }

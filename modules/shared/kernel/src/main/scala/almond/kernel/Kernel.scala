@@ -14,6 +14,7 @@ import almond.interpreter.{
 }
 import almond.interpreter.comm.DefaultCommHandler
 import almond.interpreter.input.InputHandler
+import almond.interpreter.util.FastUnboundedQueue
 import almond.interpreter.messagehandlers.{
   CloseExecutionException,
   CommMessageHandlers,
@@ -22,7 +23,7 @@ import almond.interpreter.messagehandlers.{
   MessageHandler
 }
 import almond.logger.LoggerContext
-import almond.protocol.{Registration, Status, Connection => JsonConnection}
+import almond.protocol.{RawJson, Registration, Status, Connection => JsonConnection}
 import cats.effect.IO
 import cats.effect.std.Queue
 import com.github.plokhotnyuk.jsoniter_scala.core.writeToArray
@@ -149,37 +150,46 @@ final case class Kernel(
         val scatterMessages: Stream[IO, Unit] =
           requests0.evalMap {
             case (channel, rawMessage) =>
-              val outputOpt = interpreterMessageHandler.executeHandler.handleOrLogError(
-                channel,
-                rawMessage,
-                log
-              )
-              outputOpt match {
-                case None =>
-                  // interpreter message handler passes, try with the other handlers
-
-                  immediateHandlers.handleOrLogError(channel, rawMessage, log) match {
+              Message.parse[RawJson](rawMessage) match {
+                case Left(e) =>
+                  log.error(
+                    s"Ignoring error decoding message${System.lineSeparator()}$rawMessage",
+                    e
+                  )
+                  IO.unit
+                case Right(parsedMessage) =>
+                  val outputOpt = interpreterMessageHandler.executeHandler.handleOrLogError(
+                    channel,
+                    parsedMessage,
+                    log
+                  )
+                  outputOpt match {
                     case None =>
-                      log.warn(
-                        s"Ignoring unhandled message on $channel:${System.lineSeparator()}$rawMessage"
-                      )
-                      IO.unit
+                      // interpreter message handler passes, try with the other handlers
+
+                      immediateHandlers.handleOrLogError(channel, parsedMessage, log) match {
+                        case None =>
+                          log.warn(
+                            s"Ignoring unhandled message on $channel:${System.lineSeparator()}$rawMessage"
+                          )
+                          IO.unit
+
+                        case Some(output) =>
+                          // process these messages and send their responses back straightaway,
+                          // in order on each channel, but independently of the other channels
+                          val queue = channel match {
+                            case Channel.Control => controlQueue
+                            case Channel.Input   => inputQueue
+                            case _               => otherQueue
+                          }
+                          queue.offer(Some(output))
+                      }
 
                     case Some(output) =>
-                      // process these messages and send their responses back straightaway,
-                      // in order on each channel, but independently of the other channels
-                      val queue = channel match {
-                        case Channel.Control => controlQueue
-                        case Channel.Input   => inputQueue
-                        case _               => otherQueue
-                      }
-                      queue.offer(Some(output))
+                      // enqueue stream that processes the incoming message, so that the main messages are
+                      // still processed and answered in order
+                      executeQueue.offer(Some(Some((channel, rawMessage)), output))
                   }
-
-                case Some(output) =>
-                  // enqueue stream that processes the incoming message, so that the main messages are
-                  // still processed and answered in order
-                  executeQueue.offer(Some(Some((channel, rawMessage)), output))
               }
           }
 
@@ -808,7 +818,7 @@ object Kernel {
     session: KernelSession
   ): IO[Kernel] =
     for {
-      backgroundMessagesQueue <- Queue.unbounded[IO, (Channel, RawMessage)]
+      backgroundMessagesQueue <- IO(new FastUnboundedQueue[(Channel, RawMessage)])
       executeQueue <- Queue.unbounded[IO, Option[(
         Option[(Channel, RawMessage)],
         Stream[IO, (Channel, RawMessage)]

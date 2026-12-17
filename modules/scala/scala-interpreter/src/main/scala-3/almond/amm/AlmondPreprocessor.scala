@@ -91,12 +91,11 @@ class AlmondPreprocessor(
   private def lastExpressionPrinter(stmts: Seq[String], resultIndex: String): Option[String] =
     if (PythonOutputStyle.endsWithSemicolon(stmts.mkString)) None
     else
-      stmts
-        .iterator
-        .zipWithIndex
-        .flatMap { case (stmt, idx) => parse(stmt).filter(_.nonEmpty).map((_, idx)) }
-        .toVector
-        .lastOption
+      stmts.indices.reverseIterator
+        .flatMap { idx =>
+          parse(stmts(idx)).filter(_.nonEmpty).map((_, idx))
+        }
+        .nextOption()
         .collect {
           case (Seq(tree), idx) if isExpression(tree) =>
             PythonOutputStyle.printerCode(PythonOutputStyle.resultName(

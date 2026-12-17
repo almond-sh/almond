@@ -123,22 +123,27 @@ class AlmondPreprocessor(
     */
   private def lastExpressionPrinter(stmts: Seq[String], resultIndex: String): Option[String] =
     if (PythonOutputStyle.endsWithSemicolon(stmts.mkString)) None
-    else
-      stmts
-        .iterator
-        .zipWithIndex
-        .map { case (stmt, idx) => (parse(stmt), idx) }
-        .collect { case (Right(trees), idx) if trees.nonEmpty => (trees, idx) }
-        .toVector
-        .lastOption
-        .collect {
-          case (Seq(tree), idx) if isExpression(tree) =>
-            PythonOutputStyle.printerCode(PythonOutputStyle.resultName(
-              resultIndex,
-              idx,
-              stmts.length
-            ))
+    else {
+      val it = stmts.indices.reverseIterator.flatMap { idx =>
+        parse(stmts(idx)) match {
+          case Right(trees) if trees.nonEmpty => Iterator.single((trees, idx))
+          case _                              => Iterator.empty
         }
+      }
+      if (!it.hasNext) None
+      else
+        it.next() match {
+          case (Seq(tree), idx) if isExpression(tree) =>
+            Some(
+              PythonOutputStyle.printerCode(PythonOutputStyle.resultName(
+                resultIndex,
+                idx,
+                stmts.length
+              ))
+            )
+          case _ => None
+        }
+    }
 
   /** Whether the Ammonite preprocessor handles a tree as an expression, whose result it puts in a
     * `res…` variable
@@ -190,6 +195,7 @@ class AlmondPreprocessor(
     case (_, code, t: G#ValDef)
         if autoUpdateVars &&
         AlmondCompilerLifecycleManager.isAtLeast_2_12_7 && // https://github.com/scala/bug/issues/10886
+        t.mods.hasFlag(Flags.MUTABLE) &&
         !DefaultPreprocessor.isPrivate(t) &&
         !t.name.decoded.contains("$") &&
         !t.mods.hasFlag(Flags.LAZY) =>

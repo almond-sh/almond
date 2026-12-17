@@ -45,6 +45,13 @@ object ZeromqSocketTests extends TestSuite {
 
   val tests = Tests {
 
+    test("toHexBytes") {
+      val allBytes = (0 to 255).map(_.toByte).toArray
+      val expected = allBytes.map(b => f"$b%02x").mkString
+      val actual   = new String(ZeromqSocketImpl.toHexBytes(allBytes), StandardCharsets.UTF_8)
+      assert(actual == expected)
+    }
+
     test("signatureForLog") {
       val signature = "0123456789abcdef" * 4
       val logged    = ZeromqSocketImpl.signatureForLog(signature)

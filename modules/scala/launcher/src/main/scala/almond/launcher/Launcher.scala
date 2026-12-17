@@ -141,12 +141,11 @@ object Launcher extends CaseApp[LauncherOptions] {
       .withResolutionParams(resolutionParams)
     def fetch(
       dep: coursierapi.Dependency,
-      extraDeps: Seq[coursierapi.Dependency] = Nil,
-      sources: Boolean = false
+      extraDeps: Seq[coursierapi.Dependency] = Nil
     ) = {
       var fetcher0 = fetcher
-      if (sources)
-        fetcher0 = fetcher0.addClassifiers("sources")
+        .withMainArtifacts(true)
+        .addClassifiers("sources")
       fetcher0 = fetcher0.addDependencies(dep)
       for (dep0 <- extraDeps)
         fetcher0 = fetcher0.addDependencies(dep0)
@@ -174,7 +173,7 @@ object Launcher extends CaseApp[LauncherOptions] {
         s"scala-kernel-api_${scalaParams.scalaBinaryVersion}",
         Properties.version
       )
-      fetch(dep, extraDeps = extraDeps) ++ fetch(dep, extraDeps = extraDeps, sources = true)
+      fetch(dep, extraDeps = extraDeps)
     }
     val kernelFiles = userError(s"Error fetching the Almond kernel for Scala $scalaVersion") {
       val dep = coursierapi.Dependency.of(
@@ -182,7 +181,7 @@ object Launcher extends CaseApp[LauncherOptions] {
         s"scala-kernel_${scalaParams.scalaBinaryVersion}",
         Properties.version
       )
-      val files = fetch(dep) ++ fetch(dep, sources = true)
+      val files = fetch(dep)
       files.filter {
         val set = apiFiles.map(_._2).toSet
         t =>

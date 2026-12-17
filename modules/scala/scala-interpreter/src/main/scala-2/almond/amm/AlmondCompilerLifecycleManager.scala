@@ -28,16 +28,28 @@ class AlmondCompilerLifecycleManager(
       outputDir,
       initialSettings
     ) {
-  override def preprocess(fileName: String): iface.Preprocessor =
-    synchronized {
-      if (compiler == null) init(force = true)
+  private var cachedParseMethod: (Class[_], java.lang.reflect.Method) = null
+
+  private def parseMethod(cls: Class[_]): java.lang.reflect.Method = {
+    val cached = cachedParseMethod
+    if (cached != null && (cached._1 eq cls)) cached._2
+    else {
       // parse method that needs to be put back in Ammonite's public API
-      val m = compiler.getClass.getMethod(
+      val m = cls.getMethod(
         "$anonfun$preprocessor$2",
-        compiler.getClass,
+        cls,
         classOf[String],
         classOf[String]
       )
+      cachedParseMethod = (cls, m)
+      m
+    }
+  }
+
+  override def preprocess(fileName: String): iface.Preprocessor =
+    synchronized {
+      if (compiler == null) init(force = true)
+      val m = parseMethod(compiler.getClass)
       new AlmondPreprocessor(
         m.invoke(null, compiler, fileName, _)
           .asInstanceOf[Either[String, Seq[scala.tools.nsc.Global#Tree]]],
