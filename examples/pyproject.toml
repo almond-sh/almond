@@ -2,7 +2,7 @@
 name = "almond-examples"
 version = "0.0.0"
 description = "Jupyter environment used to run the almond example notebooks and the dev.jupyter* mill commands"
-requires-python = ">=3.10"
+requires-python = ">=3.12"
 dependencies = [
   "jupyter-client>=8",
   "jupyter-console>=6.6",
