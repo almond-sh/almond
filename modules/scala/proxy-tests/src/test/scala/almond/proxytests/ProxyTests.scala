@@ -33,8 +33,8 @@ class ProxyTests extends munit.FunSuite {
     // The build context: the Dockerfile, and the uv project that provides Jupyter to the example
     // notebooks
     os.copy(dockerDir / "runner" / "Dockerfile", contextDir / "Dockerfile")
-    os.copy(examplesDir / "pyproject.toml", contextDir / "pyproject.toml")
-    os.copy(examplesDir / "uv.lock", contextDir / "uv.lock")
+    os.copy(examplesPyproject, contextDir / "pyproject.toml")
+    os.copy(examplesUvLock, contextDir / "uv.lock")
     Docker.ensureImage(
       "almond-proxy-tests-runner",
       contextDir,

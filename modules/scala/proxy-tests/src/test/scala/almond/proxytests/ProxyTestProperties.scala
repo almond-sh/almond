@@ -29,8 +29,11 @@ object ProxyTestProperties {
   /** Version of uv the runner image installs Jupyter with */
   lazy val uvVersion: String = prop("uv-version")
 
-  /** Directory of the example notebooks, whose uv project provides Jupyter */
-  lazy val examplesDir: os.Path = pathProp("examples-dir")
+  /** pyproject.toml of the uv project of the example notebooks, that provides Jupyter */
+  lazy val examplesPyproject: os.Path = pathProp("examples-pyproject")
+
+  /** uv.lock of the uv project of the example notebooks */
+  lazy val examplesUvLock: os.Path = pathProp("examples-uv-lock")
 
   /** Directory with the Docker files of the tests */
   lazy val dockerDir: os.Path = pathProp("docker-dir")

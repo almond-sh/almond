@@ -824,8 +824,12 @@ trait ProxyTests extends SbtModule {
   /** The Dockerfiles and server configurations of the tests */
   def dockerDir = Task.Source(moduleDir / "docker")
 
-  /** The example notebooks: their uv project provides the Jupyter the tests run notebooks with */
-  def examplesDir = Task.Source(BuildCtx.workspaceRoot / "examples")
+  /** The uv project of the example notebooks, that provides the Jupyter the tests run notebooks
+    * with. Only its files are sources here, rather than the whole examples directory, so that
+    * changes to the notebooks don't trigger these tests with selective testing.
+    */
+  def examplesPyproject = Task.Source(BuildCtx.workspaceRoot / "examples" / "pyproject.toml")
+  def examplesUvLock    = Task.Source(BuildCtx.workspaceRoot / "examples" / "uv.lock")
 
   object test extends SbtTests {
     def testFramework = "munit.Framework"
@@ -851,7 +855,8 @@ trait ProxyTests extends SbtModule {
         s"-Dalmond.proxy-tests.scala-version=$kernelScalaVersion",
         s"-Dalmond.proxy-tests.cs-version=${Deps.csVersion}",
         s"-Dalmond.proxy-tests.uv-version=${Versions.uv}",
-        s"-Dalmond.proxy-tests.examples-dir=${examplesDir().path}",
+        s"-Dalmond.proxy-tests.examples-pyproject=${examplesPyproject().path}",
+        s"-Dalmond.proxy-tests.examples-uv-lock=${examplesUvLock().path}",
         s"-Dalmond.proxy-tests.docker-dir=${dockerDir().path}",
         s"-Dalmond.proxy-tests.tmp-dir=${tmpDirBase().path}",
         s"-Dalmond.proxy-tests.maven-snapshots=${`local-repo`.useMavenSnapshots()}"
