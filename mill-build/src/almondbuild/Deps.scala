@@ -112,7 +112,7 @@ object Deps {
     mvn"org.scalameta:mtags_$mtagsScalaVersion:$mtagsVersion"
       .exclude(guavaListenableFuture)
   }
-  def munit                    = mvn"org.scalameta::munit:1.3.6"
+  def munit                    = mvn"org.scalameta::munit:1.3.7"
   def osLib                    = mvn"com.lihaoyi::os-lib:0.11.10"
   def pprint                   = mvn"com.lihaoyi::pprint:0.9.6"
   def scalafmtDynamic          = mvn"org.scalameta::scalafmt-dynamic:${Versions.scalafmt}"
