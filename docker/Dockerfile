@@ -77,7 +77,7 @@ RUN mkdir -p "${CONDA_DIR}/share/jupyter/lab/settings/overrides.d" && \
 
 # uv, to install the Python packages of the full image from examples/uv.lock (same version as
 # Versions.uv in mill-build)
-FROM ghcr.io/astral-sh/uv:0.13.17@sha256:8378047194bd6f361220fb1a9af9cebb3f348ae967f2c7d5997d47fc3dd64fe9 AS uv
+FROM ghcr.io/astral-sh/uv:0.14.0@sha256:63f073253f2826c7776cfd6072c08003422c4ada0ed87c7edc734ad2358f2c7f AS uv
 
 # The full image: the base one, plus what the dev.jupyter* Mill commands set up in JupyterLab,
 # from examples/: the JupyterLab extensions (variable inspector, almond-scalafmt, plotly, …) and
