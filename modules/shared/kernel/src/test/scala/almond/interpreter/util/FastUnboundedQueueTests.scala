@@ -28,10 +28,18 @@ object FastUnboundedQueueTests extends TestSuite {
 
     test("wakes suspended takers") {
       val q = new FastUnboundedQueue[Int]
+      // Wait for each taker to actually be suspended in the queue before going on,
+      // so that f1 is guaranteed to be registered before f2
+      def awaitTakers(n: Int): IO[Unit] =
+        IO(q.waitingTakers).flatMap { count =>
+          if (count >= n) IO.unit
+          else IO.sleep(1.millis) *> awaitTakers(n)
+        }
       val res = (for {
         f1 <- q.take.start
+        _  <- awaitTakers(1).timeout(10.seconds)
         f2 <- q.take.start
-        _  <- IO.sleep(20.millis)
+        _  <- awaitTakers(2).timeout(10.seconds)
         _  <- IO { q.offerSync(10); q.offerSync(20) }
         v1 <- f1.joinWithNever
         v2 <- f2.joinWithNever
