@@ -115,6 +115,10 @@ private[almond] final class FastUnboundedQueue[A] extends Queue[IO, A] {
 
   def size: IO[Int] =
     IO(lock.synchronized(items.size()))
+
+  /** Number of suspended takers currently waiting for an element (for tests) */
+  private[util] def waitingTakers: Int =
+    lock.synchronized(takers.size())
 }
 
 private[almond] object FastUnboundedQueue {
